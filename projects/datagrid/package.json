@@ -41,6 +41,27 @@
   ],
   "type": "module",
   "exports": {
-    ".": "./src/public-api.ts"
+    ".": "./src/public-api.ts",
+    "./headless": "./headless/public-api.ts",
+    "./angular-query": "./angular-query/public-api.ts",
+    "./styles.css": "./styles.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "directory": "../../dist/datagrid",
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/cdk": ">=22.0.0",
+    "@angular/common": ">=22.0.0",
+    "@angular/core": ">=22.0.0",
+    "@tanstack/angular-query": ">=5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tanstack/angular-query": {
+      "optional": true
+    }
   }
 }
