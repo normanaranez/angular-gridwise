@@ -1,0 +1,19 @@
+packages:
+  - '.'
+  - projects/datagrid
+
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true
+
+minimumReleaseAgeExclude:
+  - '@angular-devkit/architect@0.2203.2'
+  - '@angular-devkit/core@22.3.2'
+  - '@angular-devkit/schematics@22.3.2'
+  - '@angular/build@22.3.2'
+  - '@angular/cli@22.3.2'
+  - '@schematics/angular@22.3.2'
+
+ignoreWorkspaceRootCheck: true

@@ -1,0 +1,46 @@
+{
+  "name": "@gridwise/angular",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AG Grid-style data grid for Angular built on TanStack Table, Virtual and Tailwind CSS",
+  "keywords": [
+    "angular",
+    "datagrid",
+    "data-grid",
+    "angular-data-grid",
+    "data-table",
+    "table",
+    "grid",
+    "tanstack-table",
+    "virtualization",
+    "tailwind",
+    "ag-grid-alternative",
+    "typescript",
+    "tree-data",
+    "excel-export"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/normanaranez/angular-gridwise.git",
+    "directory": "projects/datagrid"
+  },
+  "homepage": "https://normanaranez.github.io/angular-gridwise/",
+  "bugs": {
+    "url": "https://github.com/normanaranez/angular-gridwise/issues"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/normanaranez"
+    },
+    {
+      "type": "buymeacoffee",
+      "url": "https://buymeacoffee.com/normanaranez"
+    }
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

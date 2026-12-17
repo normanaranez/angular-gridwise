@@ -1,0 +1,44 @@
+{
+  "name": "angular-gridwise",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "dev": "ng serve docs",
+    "build": "pnpm build:lib && ng build docs",
+    "build:lib": "ng build datagrid",
+    "typecheck": "tsc -p projects/datagrid/tsconfig.lib.json --noEmit && tsc -p projects/datagrid/tsconfig.spec.json --noEmit && tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit",
+    "test": "ng test datagrid --watch=false && ng test docs --watch=false",
+    "lint": "ng lint"
+  },
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular-eslint/builder": "22.8.0",
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.14.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "8.72.2",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "type": "module"
+}

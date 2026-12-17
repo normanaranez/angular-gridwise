@@ -1,0 +1,107 @@
+# CLAUDE.md
+
+How to work in this repo. Read it at the start of every session. `CONTRIBUTING.md` is the human guide; this file adds the rules and lessons an agent needs. When they disagree, this file wins (and fix the other one).
+
+## The project
+
+`@gridwise/angular`: an AG Grid-style Angular data grid built on TanStack Table v9 (`@tanstack/angular-table`), TanStack Virtual, Angular CDK drag-drop and Tailwind v4. It is a port of `@gridwise/react` ([react-gridwise](https://github.com/normanaranez/react-gridwise)); the design is `docs/superpowers/specs/2026-12-17-angular-port-design.md`. Angular CLI workspace, pnpm.
+
+| Path | What |
+| --- | --- |
+| `projects/datagrid/` | The published library (`ng build datagrid` → `dist/datagrid`) |
+| `projects/datagrid/src/lib/types.ts` | Public inputs and types. **Any change here is a public API change** |
+| `projects/datagrid/headless/`, `angular-query/` | Secondary entry points (`@gridwise/angular/headless`, `/angular-query`) |
+| `projects/datagrid/tests/{unit,components,contracts,ssr}` | Vitest + Angular Testing Library (jsdom), run by `ng test` |
+| `projects/docs/` | Docs site (Angular + Router + Markdown), deployed to https://normanaranez.github.io/angular-gridwise/ |
+| `projects/repro-template/` | Minimal app for bug reports; builds against `dist/datagrid`, not source |
+| `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
+| `scripts/check-core-drift.mjs` | Checks files copied from React against the pinned React commit |
+| `docs/FEATURE_PARITY.md` | Every React prop, method, test, example and page, and its Angular status |
+| `docs/DECISIONS.md` | Every dependency choice and intentional difference from React, with the reason |
+| `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
+
+Naming: the product is **GridWise**; the npm package is `@gridwise/angular`; the component class is `DataGrid`, selector `gw-data-grid`. Selector prefix `gw` everywhere.
+
+Default branch: `master`. Releases come from Changesets via `.github/workflows/release.yml`.
+
+## Rules (always)
+
+1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGrid` inputs, outputs and templates, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` and must stay byte-compatible with React's), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes.
+2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
+3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
+5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it.
+6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
+7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change.
+8. **Run the full test suites for any feature a change touches**: `pnpm test` and the whole `pnpm test:e2e:docker` run, and read the output, before calling a step done.
+9. **Never modify `react-gridwise`.** Read it only at the commit pinned in `scripts/core-drift.json` (`git -C ../react-gridwise show <commit>:<path>`). Anything in React that looks like a bug is flagged in `docs/FEATURE_PARITY.md` and asked about, never silently fixed or copied.
+10. **Use the official Angular packages**: `@tanstack/angular-*` for every TanStack library, Angular CDK where React uses dnd-kit. Bridge gaps on top of the adapter; never swap in a core package to avoid one.
+
+## Commands
+
+Run from the repo root.
+
+| Command | When |
+| --- | --- |
+| `pnpm dev` | Docs site with the library from source at http://localhost:4200 |
+| `pnpm ng test datagrid --watch=false [--include tests/unit/x.spec.ts]` | Library tests; pass a file while iterating |
+| `pnpm typecheck` | Library, its tests and the docs with `tsc` |
+| `pnpm lint` | angular-eslint on every project |
+| `pnpm test` | Library and docs tests |
+| `pnpm build` | Library (`dist/datagrid`, incl. `styles.css`), then docs |
+| `pnpm size` | Bundle budgets in `projects/datagrid/.size-limit.json` |
+| `pnpm check:drift` | Copied files still match React at the pinned commit |
+| `pnpm test:e2e:docker [spec…]` | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
+| `pnpm changeset` | Add a changeset for any user-visible change |
+
+The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm check:drift` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+
+## Testing standards
+
+- **Test behaviour through the public surface.** Render `<gw-data-grid>` with Angular Testing Library, act like a user, and assert on what's on screen (roles, names, text, ARIA attributes) and on output payloads. Unit-test pure modules directly.
+- **Every React test has an Angular twin** with the same name and the same assertions; the twin's path is recorded in `docs/FEATURE_PARITY.md`. A twin that can't assert the same thing is a finding, not a skip.
+- **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
+- **Where tests go:** `tests/components/<Feature>.spec.ts` for UI behaviour, `tests/unit/<module>.spec.ts` for pure logic, `tests/contracts/*.contract.spec.ts` for what we rely on from TanStack/CDK, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout).
+- **Zoneless by default.** Tests run without Zone.js; wait for signals and effects with `await fixture.whenStable()` / Testing Library's `findBy*`, never with `fakeAsync` zones.
+- **Flaky means broken.** Re-run a new async test three times before calling it green.
+
+## Code conventions
+
+- TypeScript strict, `strictTemplates`. Standalone components only, `ChangeDetectionStrategy.OnPush`, signal `input()` / `output()` / `model()`, `inject()` over constructor injection.
+- Logic shared between components lives in `inject*` functions on signals (the counterpart of React's hooks); browser-only code is guarded (`afterNextRender`, `isPlatformBrowser`).
+- Every UI string goes in the locale (`GridLocale` + `en`), never hard-coded.
+- New behaviour is opt-in, and disabled features render nothing extra.
+- Development-only warnings use the prefix `[angular-gridwise]`.
+- Comments explain *why*, not *what*. Keep JSDoc on everything in `types.ts`; the docs inputs tables are generated from it.
+- Commits: Conventional Commits, `type(scope): imperative lower-case summary`.
+- Changesets: `minor` for features, `patch` for fixes (on `0.x`, breaking changes are `minor` and called out).
+
+## How features get built
+
+1. **Design:** a spec in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, approved by the user, including the exact public API.
+2. **Plan:** `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`.
+3. **Build** task by task with TDD. Progress and judgment calls go in the git-ignored ledger `.superpowers/sdd/<plan>/progress.md`.
+4. **Review** the whole branch with a fresh reviewer, fix Critical/Important findings with a test each.
+
+## Lessons learned
+
+Framework-free lessons carried over from react-gridwise (they apply to the same copied code):
+
+- TanStack keys groups by `` `${value}` ``, so `null` becomes `"null"`. Normalise in `getGroupingValue`, not in the label.
+- `autoResetExpanded` must stay `false` grid-wide, or new data collapses every opened group.
+- Server group nodes aren't `getIsGrouped()`; always test with `grid.isGroupRow(row)`.
+- Export and copy use data rows in display order, never the rendered rows (collapsed groups hide selected rows).
+- Server group path keys are `JSON.stringify(path)`; build CSS selectors with `CSS.escape` and Playwright selectors with `JSON.stringify(id)`.
+- Compare server cursors by value (`sameCursor`), never `Object.is`.
+- Column filter values are objects (`{ kind: 'text', op: 'equals', value }`); a bare string filters nothing.
+- `sanitizeConfig` stamps `schemaVersion`; anything comparing configs must ignore it, and stored configs go through `upgradeSchema` before merging.
+- TanStack hotkeys match modifiers exactly: test Ctrl *or* Meta, never both.
+- ARIA allows `aria-expanded` on a row only in a `treegrid`; detail panels sit in a spanning `gridcell`.
+- `vite preview`-style SPA servers answer unknown paths with `index.html` and a 200; an e2e that checks a static file must also check its content type.
+- Visual snapshots allow a 1% pixel diff, so small UI changes pass against stale baselines. Re-record with `--update-snapshots=all` inside the Playwright image and look at the images.
+- `pkill` patterns can match the shell running them. Stop processes by PID.
+
+Angular port:
+
+- 2026-12-17: Angular 22's CLI builds libraries with `@angular/build:library` (APF, no separate ng-packagr dependency); secondary entry points come from the library `package.json` `exports` map pointing at `.ts` files.
+- 2026-12-17: Angular 22's compiler needs TypeScript `>=6.0 <6.1`; the workspace pins `~6.0`.
