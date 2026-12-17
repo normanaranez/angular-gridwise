@@ -63,5 +63,12 @@
     "@tanstack/angular-query": {
       "optional": true
     }
+  },
+  "dependencies": {
+    "@tanstack/angular-hotkeys": "^1.0.0",
+    "@tanstack/angular-pacer": "^0.27.0",
+    "@tanstack/angular-table": "^9.3.2",
+    "@tanstack/angular-virtual": "^6.2.2",
+    "write-excel-file": "^4.1.17"
   }
 }

@@ -15,5 +15,9 @@ minimumReleaseAgeExclude:
   - '@angular/build@22.3.2'
   - '@angular/cli@22.3.2'
   - '@schematics/angular@22.3.2'
+  - '@tanstack/angular-hotkeys@1.0.0'
+  - '@tanstack/angular-virtual@6.2.2'
+  - '@tanstack/hotkeys@1.0.0'
+  - '@tanstack/virtual-core@3.22.0'
 
 ignoreWorkspaceRootCheck: true
