@@ -70,5 +70,8 @@
     "@tanstack/angular-table": "^9.3.2",
     "@tanstack/angular-virtual": "^6.2.2",
     "write-excel-file": "^4.1.17"
+  },
+  "devDependencies": {
+    "@angular/cdk": "^22.3.3"
   }
 }

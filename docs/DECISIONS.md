@@ -1,0 +1,87 @@
+# Decisions
+
+Every dependency choice and every intentional difference from `@gridwise/react`, with the reason. The design is
+[`superpowers/specs/2026-12-17-angular-port-design.md`](superpowers/specs/2026-12-17-angular-port-design.md); this file
+records what was decided or found while building it. The port follows React at the commit pinned in
+`scripts/core-drift.json` (`ab7d19b`, `@gridwise/react` 4.6.1).
+
+## Dependencies
+
+| React | Angular | Why |
+| --- | --- | --- |
+| `@tanstack/react-table` | `@tanstack/angular-table` ^9.3.2 | Official Angular adapter, same 9.x line |
+| `@tanstack/react-virtual` | `@tanstack/angular-virtual` ^6.2.2 | Official Angular adapter (same `virtual-core`) |
+| `@tanstack/react-hotkeys` | `@tanstack/angular-hotkeys` ^1.0.0 | Official Angular adapter |
+| `@tanstack/react-pacer` | `@tanstack/angular-pacer` ^0.27.0 | Official Angular adapter (no `*Callback` helpers; see Spike) |
+| `@tanstack/react-query` (optional peer) | `@tanstack/angular-query` (optional peer) | Official Angular adapter |
+| `@dnd-kit/core`, `sortable`, `modifiers`, `utilities` | `@angular/cdk/drag-drop` (peer `>=22`) | No Angular dnd-kit exists; CDK is Angular's official drag and drop |
+| `write-excel-file` | same | Framework-free |
+| Testing Library React | `@testing-library/angular` + `@testing-library/user-event` | Official counterpart; same queries keep assertions identical |
+| MDX + React Router | Markdown (`ngx-markdown`) + Angular Router | Angular has no MDX; see Docs |
+
+React's row drag is hand-rolled (pointer and keyboard, `features/rowDrag/useRowDrag.ts`), not dnd-kit, so CDK only
+replaces dnd-kit where React uses it: column reordering in the header and the columns sidebar, and group-panel chips.
+
+## Tooling
+
+- **Angular CLI workspace (2026-12-17).** `ng new` + `ng generate library/application`, pnpm. Angular 22's CLI builds
+  libraries with `@angular/build:library` (Angular Package Format, partial compilation); there is no separate
+  `ng-packagr` dependency. Secondary entry points (`headless`, `angular-query`) come from the library `package.json`
+  `exports` map pointing at `.ts` files.
+- **TypeScript `~6.0` (2026-12-17).** The Angular 22 compiler requires `>=6.0 <6.1`. React's root uses TypeScript 7.
+- **angular-eslint, not oxlint.** oxlint can't lint Angular templates. Configs are ESM (`"type": "module"`).
+- **Unit tests: `ng test`** (`@angular/build:unit-test`, Vitest runner, jsdom), zoneless by default.
+- **Playwright pinned exactly to 1.65.2** with the `mcr.microsoft.com/playwright:v1.65.2-noble` image, as in React.
+  Run e2e with `pnpm test:e2e:docker`; afterwards run `pnpm install --frozen-lockfile` on the host (the container
+  relinks `node_modules`).
+- **Unpublishable until released.** `projects/datagrid/package.json` has `"private": true` (pinned by
+  `tests/unit/packageManifest.spec.ts`) because `release.yml` runs `changeset publish` on every push to `master`.
+  Changesets publishes `dist/datagrid` through `publishConfig.directory`.
+- **Size budgets at the repo root** (`.size-limit.json`, `pnpm size`): the library `package.json` is copied into
+  `dist`, so it carries no scripts. Limits start at React's (128 kB / 46 kB / 4.5 kB) and are re-measured in Phase 4.
+- **Drift check** (`pnpm check:drift`): every file under React's `packages/datagrid/{src,tests}` is listed as `same`,
+  `patch` or `exempt` in `scripts/core-drift.json`; React is read at the pinned commit only.
+
+## Phase 1 spike (2026-12-17)
+
+Each gate is a test that fails when the one option it depends on is changed (the "mutation").
+
+| Gate | Result | Evidence | Mutation that fails it |
+| --- | --- | --- | --- |
+| `@tanstack/angular-table` 9.3.2 | **GO** | `tests/contracts/table.contract.spec.ts`, 4/4: rows follow a `data` signal; a `null` group is keyed `"null"`; `autoResetExpanded: false` keeps opened groups; a feature after `rowExpandingFeature` can wrap `row.toggleExpanded` (React's `serverGroupExpandingFeature`) | `autoResetExpanded: true`; dropping the wrapping feature |
+| `@tanstack/angular-virtual` 6.2.2 | **GO** | `tests/contracts/virtual.contract.spec.ts`, 6/6 (overscan and count follow signals, measured sizes change the total, `scrollToIndex` honours `scrollPaddingStart`/`End`) + browser check in `e2e/spike-cdk-drag.spec.ts` (real `measureElement`, `scrollToIndex(end)` lands above the sticky bottom stack) | no `scrollPaddingEnd` |
+| `@tanstack/angular-hotkeys` 1.0.0 | **GO** | `tests/contracts/hotkeys.contract.spec.ts`, 9/9: element-target scoping, exact modifiers (Ctrl+Meta+Z doesn't fire Mod+Z), `ignoreInputs`, `event.target` reaches the handler, `Shift+/` fires, unregistered on destroy, `formatForDisplay` strings identical to `@tanstack/react-hotkeys` (`⌘ Z`, `Ctrl+Z`, `Shift+/`) | `ignoreInputs: false`; `target: document` |
+| `@tanstack/angular-pacer` 0.27 | **GO with bridge** | `tests/contracts/pacer.contract.spec.ts`, 4/4. No `useDebouncedCallback`/`useThrottledCallback` counterparts. Bridge: `injectDebouncer(fn, { wait }).maybeExecute(...)` and `injectThrottler(fn, { wait: 16, leading: true, trailing: true }).maybeExecute(...)`. Timelines match React's (throttle a,b,c → a then c; debounce a,b → b); pending calls are cancelled on destroy | `trailing: false` |
+| `@angular/cdk/drag-drop` 22.3 | **GO with bridge** | `e2e/spike-cdk-drag.spec.ts`, 6/6, clean on `--repeat-each=5` and again on `=3` after the snap-back test was tightened: no drag before 6 px (`CDK_DRAG_CONFIG` `dragStartThreshold: 6`), pointer reorder, axis lock when there is no group panel (React: `restrictToHorizontalAxis`; free with the group panel), separate drop lists per column group keep a column inside its group, a header dropped on a connected group panel reports the item and insert index (`event.currentIndex`) | threshold 2 px; no `cdkDropListLockAxis` |
+
+### Bridges and findings for Phase 4
+
+- **Keyboard dragging (CDK has none).** React uses dnd-kit's `KeyboardSensor` with `sortableKeyboardCoordinates`
+  (Space picks a column up, arrows move it among its siblings, Space or Enter drops, Escape cancels) plus spoken
+  announcements and screen-reader instructions. The Angular grid implements this itself on the header cells and
+  group chips, calls the same move function as a pointer drop, and announces through the grid's live region with the
+  same locale strings.
+- **Drop outside the list snaps back.** Drop handlers ignore a drop when `event.isPointerOverContainer` is false, as
+  React snaps back. One spike run without this guard reordered a column dropped over another group; it couldn't be
+  reproduced on purpose (without the guard, CDK snapped back in all 6 deliberate runs), so the guard stays and the Phase 4 header e2e
+  runs with `--repeat-each`.
+- **Axis lock depends on the group panel**: `cdkDropListLockAxis="x"` only when the group panel is off, as React
+  switches between `'horizontal'` and `'free'`.
+- **CDK sorts with transforms**; the DOM order changes only on drop. Its preview (a `popover` in the top layer) and
+  placeholder are clones carrying the same attributes as the header, and the original element is detached while
+  dragging: e2e locators must exclude `.cdk-drag-preview` / `.cdk-drag-placeholder` and measure before the drag.
+- **`@tanstack/angular-table` schedules auto resets in a microtask** when the row model is read after a change. Tests
+  settle (read, macrotask, `whenStable()`) before asserting.
+- **jsdom limits for the virtualizer**: virtual-core clamps scrolling to the element's real scroll range and measures
+  rows with a `ResizeObserver`. Unit tests stub `clientHeight`/`scrollHeight` and use `resizeItem`; real measuring is
+  checked in the browser.
+
+The spike pages (`projects/docs/src/app/spike/`) and `e2e/spike-cdk-drag.spec.ts` stay as regression checks until
+Phase 4's header, group-panel and virtualization e2e specs replace them.
+
+## Repro template
+
+`projects/repro-template` is a CLI project that imports the **built** package (`paths` → `dist/datagrid`), so a
+broken export fails `e2e/repro-template.spec.ts` even when the docs (which use source) build. A folder of a CLI
+workspace can't be forked on StackBlitz alone, so its README starts from StackBlitz's Angular starter and the npm
+package.
