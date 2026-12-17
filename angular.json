@@ -28,6 +28,13 @@
                 "input": ".",
                 "output": "."
               }
+            ],
+            "allowedNonPeerDependencies": [
+              "@tanstack/angular-hotkeys",
+              "@tanstack/angular-pacer",
+              "@tanstack/angular-table",
+              "@tanstack/angular-virtual",
+              "write-excel-file"
             ]
           },
           "configurations": {
@@ -152,6 +159,7 @@
               }
             ],
             "styles": [
+              "dist/datagrid/styles.css",
               "projects/repro-template/src/styles.css"
             ]
           },
@@ -190,9 +198,6 @@
             }
           },
           "defaultConfiguration": "development"
-        },
-        "test": {
-          "builder": "@angular/build:unit-test"
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

@@ -1,9 +1,12 @@
-/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
-/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+/* The template imports the built package (dist/datagrid), like a user's app; run `pnpm build:lib` first. */
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "paths": {
+      "@gridwise/angular": ["../../dist/datagrid"],
+      "@gridwise/angular/*": ["../../dist/datagrid/*"]
+    }
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/**/*.spec.ts"]

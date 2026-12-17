@@ -43,9 +43,6 @@
     },
     {
       "path": "./projects/repro-template/tsconfig.app.json"
-    },
-    {
-      "path": "./projects/repro-template/tsconfig.spec.json"
     }
   ]
 }
