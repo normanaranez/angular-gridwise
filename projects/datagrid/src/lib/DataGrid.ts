@@ -59,6 +59,10 @@ import { resolveTheme, themeToCssVars } from './theme/tokens';
 import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
 import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
+import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { FooterTotals } from './features/grouping/FooterTotals';
+import { Announcer } from './components/Announcer';
+import type { EditingInternal } from './features/editing/useCellEditing';
 
 function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
   let s = 0;
@@ -86,7 +90,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: GRID_UI, useFactory: () => inject(DataGrid).ui }],
   host: {
@@ -104,6 +108,20 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       [class]="'dg-root relative flex flex-col overflow-hidden border border-dg-border ' + (classNamesValue().root ?? '')"
       [style]="rootStyle()"
     >
+      @if (showSelectAllAcrossPages()) {
+        <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+          <span>{{ grid.locale.rowsSelected(grid.selection.state.mode === 'some' ? grid.selection.state.selectedIds.length : 0) }}</span>
+          <button type="button" class="font-semibold text-dg-accent underline" (click)="grid.selection.selectAllAcrossPages()">
+            {{ grid.locale.selectAllAcrossPages(grid.data.totalCount) }}
+          </button>
+        </div>
+      }
+      @if (grid.selection.state.mode === 'all') {
+        <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
+          <span>{{ grid.locale.allRowsSelected(grid.selection.count) }}</span>
+          <button type="button" class="font-semibold text-dg-accent underline" (click)="grid.selection.clear()">{{ grid.locale.clearSelection }}</button>
+        </div>
+      }
       <div class="flex min-h-0 flex-1">
         <div
           #scroll
@@ -148,8 +166,18 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           @if (grid.data.status === 'error' && grid.rows.length > 0) {
             <div gw-error-state [error]="grid.data.error" [retry]="grid.data.retry" [render]="errorTemplate()"></div>
           }
+          @if (showFooterTotals()) {
+            <div gw-footer-totals></div>
+          }
         </div>
       </div>
+      <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
+        <span>{{ footerText() }}</span>
+        <span>{{ grid.data.status === 'loadingMore' ? grid.locale.loadingMore : '' }}{{ grid.selection.count ? ' ' + grid.locale.rowsSelected(grid.selection.count) : '' }}</span>
+      </div>
+      @if (hasEditableColumns() || rowDrag()) {
+        <div gw-announcer></div>
+      }
       <div #portal></div>
     </div>
   `,
@@ -365,7 +393,7 @@ export class DataGrid<TData extends RowData> implements OnInit {
 
   // React's destructuring defaults.
   protected readonly selectionModeValue = computed(() => this.selectionMode() ?? 'none');
-  private readonly checkboxSelectionValue = computed(() => this.checkboxSelection() ?? this.selectionModeValue() === 'multiple');
+  protected readonly checkboxSelectionValue = computed(() => this.checkboxSelection() ?? this.selectionModeValue() === 'multiple');
   private readonly overscanValue = computed(() => this.overscan() ?? 8);
   private readonly columnOverscanValue = computed(() => this.columnOverscan() ?? 2);
   protected readonly loadMoreThresholdValue = computed(() => this.loadMoreThreshold() ?? 10);
@@ -380,7 +408,8 @@ export class DataGrid<TData extends RowData> implements OnInit {
 
   private readonly systemColumns = computed(() => {
     const cols: GridColumnDef<TData>[] = [];
-    void this.checkboxSelectionValue();
+    // Angular: the drag (rowDrag) and expand (renderDetail) columns come with 4c.
+    if (this.checkboxSelectionValue() && this.selectionModeValue() !== 'none') cols.push(createSelectionColumn<TData>());
     return cols;
   });
 
@@ -763,6 +792,15 @@ export class DataGrid<TData extends RowData> implements OnInit {
     return grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length));
   });
   protected readonly isEmpty = computed(() => !this.isInitialLoading() && this.grid.rows.length === 0 && this.grid.data.status !== 'error');
+  protected readonly hasEditableColumns = computed(() => (this.grid.editing as EditingInternal<TData>).hasEditableColumns);
+  protected readonly showSelectAllAcrossPages = computed(() => {
+    const { selection, rows, data } = this.grid;
+    const loadedSelected = rows.length > 0 && rows.every((r) => selection.isSelected(r.id));
+    const moreThanLoaded = data.hasNextPage || (data.totalCount !== undefined && data.totalCount > rows.length);
+    return (
+      selection.state.mode === 'some' && this.checkboxSelectionValue() && this.selectionModeValue() === 'multiple' && loadedSelected && moreThanLoaded
+    );
+  });
   protected readonly footerText = computed(() =>
     this.grid.pagination
       ? this.grid.locale.rowsCount(this.grid.pagination.rowCount ?? this.grid.rows.length, undefined)

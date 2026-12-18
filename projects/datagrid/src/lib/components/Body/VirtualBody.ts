@@ -4,14 +4,16 @@ import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../GridContext';
 import { Row, SkeletonRow } from './Row';
 import { isNearEnd } from '../../features/infinite/useInfiniteRows';
-import { isServerNode } from '../../features/grouping/serverGroups';
+import { isServerNode, type ServerNode } from '../../features/grouping/serverGroups';
+import { GroupCells } from '../../features/grouping/GroupRow';
+import { GroupStatusRow } from '../../features/grouping/GroupStatusRow';
 
 export const LOADING_MORE_ROWS = 3;
 
 /** The virtualized body. Triggers the next page when the user scrolls near the end. */
 @Component({
   selector: '[gw-virtual-body]',
-  imports: [Row, SkeletonRow],
+  imports: [Row, SkeletonRow, GroupCells, GroupStatusRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'rowgroup',
@@ -22,7 +24,22 @@ export const LOADING_MORE_ROWS = 3;
   template: `
     @for (item of items(); track item.key) {
       @if (ui.grid.rows[item.index]; as row) {
-        <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="ui.grid.selection.isSelected(row.id)"></div>
+        @if (moreNode(row.original); as node) {
+          <div gw-group-status-row [node]="node" [start]="item.start" [index]="item.index"></div>
+        } @else if (ui.grid.isGroupRow(row)) {
+          <!-- React's GroupRow: a Row whose children replace the cells. -->
+          <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="false" [cells]="false">
+            @if (ui.layout().start.length) {
+              <div gw-group-cells class="sticky start-0 z-10 flex" [style.width.px]="ui.layout().startWidth" [row]="row" [columns]="ui.layout().start" [first]="firstColumn()"></div>
+            }
+            <div gw-group-cells class="flex" [style.width.px]="ui.layout().centerWidth" [row]="row" [columns]="ui.layout().visibleCenter" [first]="firstColumn()" [offset]="ui.layout().centerOffset"></div>
+            @if (ui.layout().end.length) {
+              <div gw-group-cells class="sticky end-0 z-10 flex" [style.width.px]="ui.layout().endWidth" [row]="row" [columns]="ui.layout().end" [first]="firstColumn()"></div>
+            }
+          </div>
+        } @else {
+          <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="ui.grid.selection.isSelected(row.id)"></div>
+        }
       } @else {
         <div gw-skeleton-row [start]="item.start" [index]="item.index"></div>
       }
@@ -48,6 +65,11 @@ export class VirtualBody<TData extends RowData> {
     return items[items.length - 1]?.index ?? -1;
   });
   private endFired = false;
+  protected readonly firstColumn = computed(() => this.ui.layout().displayColumns.find((c) => !c.id.startsWith('__'))?.id);
+
+  protected moreNode(original: unknown): Extract<ServerNode, { __dgServer: 'more' }> | null {
+    return isServerNode(original) && original.__dgServer === 'more' ? original : null;
+  }
 
   protected readonly showEnd = computed(() => {
     const { data, rows } = this.ui.grid;
