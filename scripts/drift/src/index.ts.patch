@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 6677943..5f3a49e 100644
+index 6677943..ee76df6 100644
 --- a/react
 +++ b/angular
-@@ -1,22 +1,15 @@
+@@ -1,15 +1,9 @@
  /**
 - * @gridwise/angular — an AG Grid-style data grid for React.
 + * @gridwise/angular — an AG Grid-style data grid for Angular.
@@ -19,22 +19,7 @@ index 6677943..5f3a49e 100644
  export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
  export type { ThemeName } from './theme/presets';
  export { defaultDensity } from './theme/tokens';
- export type { GridTokens, DensityTokens, ThemeOverrides } from './theme/tokens';
- 
- export { en } from './features/i18n/locales/en';
--export { mergeLocale } from './features/i18n/LocaleProvider';
- 
- export {
-   localStorageAdapter,
-@@ -26,7 +19,6 @@ export {
- } from './features/persistence/storageAdapters';
- export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
- 
--export { defaultHotkeys } from './features/hotkeys/useGridHotkeys';
- export { aggregations } from './features/grouping/aggregations';
- export type {
-   TextFilterValue,
-@@ -39,4 +31,3 @@ export { matchFilter } from './features/filter/filterFns';
+@@ -39,4 +33,3 @@ export { matchFilter } from './features/filter/filterFns';
  export { TREE_COLUMN_ID } from './features/tree/treeData';
  
  export type * from './types';

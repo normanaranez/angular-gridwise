@@ -10,6 +10,7 @@ export { defaultDensity } from './theme/tokens';
 export type { GridTokens, DensityTokens, ThemeOverrides } from './theme/tokens';
 
 export { en } from './features/i18n/locales/en';
+export { mergeLocale } from './features/i18n/LocaleProvider';
 
 export {
   localStorageAdapter,
@@ -19,6 +20,7 @@ export {
 } from './features/persistence/storageAdapters';
 export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
 
+export { defaultHotkeys } from './features/hotkeys/useGridHotkeys';
 export { aggregations } from './features/grouping/aggregations';
 export type {
   TextFilterValue,
