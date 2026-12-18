@@ -47,16 +47,11 @@ type Content =
   },
   template: `
     <div [class]="'dg-cell-content min-w-0 truncate ' + textAlign[align()]">
+      <!-- No whitespace inside the cases: React's cells hold only their text, and textContent must match. -->
       @switch (content().kind) {
-        @case ('text') {
-          {{ $any(content()).text }}
-        }
-        @case ('render') {
-          <ng-template [flexRender]="$any(content()).value" [flexRenderProps]="$any(content()).props" let-value>{{ value }}</ng-template>
-        }
-        @case ('error') {
-          <span class="text-dg-danger" role="img" [attr.aria-label]="ui.grid.locale.renderError" [attr.title]="ui.grid.locale.renderError">⚠ {{ ui.grid.locale.renderError }}</span>
-        }
+        @case ('text') {<ng-container>{{ $any(content()).text }}</ng-container>}
+        @case ('render') {<ng-template [flexRender]="$any(content()).value" [flexRenderProps]="$any(content()).props" let-value>{{ value }}</ng-template>}
+        @case ('error') {<span class="text-dg-danger" role="img" [attr.aria-label]="ui.grid.locale.renderError" [attr.title]="ui.grid.locale.renderError">⚠ {{ ui.grid.locale.renderError }}</span>}
       }
     </div>
   `,

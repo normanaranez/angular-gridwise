@@ -54,7 +54,9 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState } from './components/templates';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
-import { resolveHotkeys } from './features/hotkeys/useGridHotkeys';
+import { injectGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+import { toggleGroupRow } from './features/grouping/toggleGroup';
+import { TREE_COLUMN_ID } from './features/tree/treeData';
 import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
 import { toTsv, writeClipboard } from './features/range/clipboard';
 import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
@@ -781,6 +783,184 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     const k = untracked(this.bindings)[action as keyof ReturnType<typeof resolveHotkeys>];
     return k && untracked(this.hotkeys)?.enabled !== false ? this.format(k as Parameters<typeof this.format>[0]) : undefined;
   }
+  private readonly searchEl = signal<HTMLInputElement | undefined>(undefined);
+
+  private navigate(key: NavigationKey, extend: boolean): void {
+    const { table } = this.grid;
+    const grid = this.grid;
+    const editing = grid.editing as EditingInternal<TData>;
+    const rows = grid.rows;
+    const navColumns = untracked(this.navColumns);
+    this.keyboardNav = true;
+    const swap = (d: 'left' | 'right') => (untracked(this.isRtl) ? (d === 'left' ? 'right' : 'left') : d);
+    const focusedNow = table.getFocusedCell();
+    if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
+      if (!focusedNow) return;
+      const { row, column } = focusedNow;
+      if (key === 'activate' && grid.isGroupRow(row)) {
+        toggleGroupRow(row);
+        return;
+      }
+      if (key === 'escape') {
+        editing.clearError(row.id, column.id);
+        return;
+      }
+      // Backspace with a multi-cell range clears it (Macs have no Delete key).
+      if (key === 'editEmpty' && table.getSelectedCellCount() > 1) {
+        editing.clear();
+        return;
+      }
+      if (!editing.isEditable(row, column.id)) return;
+      if (editing.editorOf(column.id) === 'checkbox') {
+        if (key === 'activate') editing.toggle(row.id, column.id);
+        return;
+      }
+      editing.start(row.id, column.id, key === 'editEmpty' ? '' : undefined);
+      return;
+    }
+    // Grouped rows: on a group row (any column) → expands and ← collapses or goes to the parent group;
+    // ← on a data row's first column focuses its group row.
+    if (grid.grouped && !extend && focusedNow && (key === 'left' || key === 'right')) {
+      const row = focusedNow.row;
+      const forward = key === 'right';
+      const parent = row.getParentRow();
+      if (grid.isGroupRow(row)) {
+        if (forward !== row.getIsExpanded()) {
+          toggleGroupRow(row, forward);
+          return;
+        }
+        if (!forward && parent) {
+          table.setFocusedCell(parent.id, focusedNow.column.id);
+          return;
+        }
+        if (!forward) return;
+      } else if (!forward && parent && grid.isGroupRow(parent) && focusedNow.column.id === navColumns[0]?.id) {
+        table.setFocusedCell(parent.id, focusedNow.column.id);
+        return;
+      }
+    }
+    if (key === 'up' || key === 'down' || key === 'left' || key === 'right') {
+      const dir = key === 'left' || key === 'right' ? swap(key) : key;
+      // Tree data: on the tree column, → expands and ← collapses (or goes to the parent).
+      const focused = table.getFocusedCell();
+      if (!extend && focused && focused.column.id === TREE_COLUMN_ID && (key === 'left' || key === 'right')) {
+        const row = focused.row;
+        const forward = key === 'right';
+        if (forward && row.getCanExpand() && !row.getIsExpanded()) {
+          row.toggleExpanded(true);
+          return;
+        }
+        if (!forward && row.getCanExpand() && row.getIsExpanded()) {
+          row.toggleExpanded(false);
+          return;
+        }
+        const parent = row.getParentRow();
+        if (!forward && parent) {
+          table.setFocusedCell(parent.id, TREE_COLUMN_ID);
+          return;
+        }
+      }
+      if (!table.getFocusedCell()) {
+        const r = rows[0];
+        const c = navColumns[0];
+        if (r && c) table.setFocusedCell(r.id, c.id);
+        return;
+      }
+      if (extend) table.extendCellSelection(dir);
+      else table.moveCellSelection(dir);
+      return;
+    }
+    const cur = table.getFocusedCell();
+    const rowIndex = cur ? rows.findIndex((r) => r.id === cur.row.id) : 0;
+    const colId = cur?.column.id ?? navColumns[0]?.id;
+    const page = Math.max(1, Math.floor((this.scrollEl()?.clientHeight ?? 400) / untracked(this.rowHeightValue)) - untracked(this.headerRowCount));
+    let r = rowIndex;
+    let c = colId;
+    if (key === 'home') c = navColumns[0]?.id;
+    else if (key === 'end') c = navColumns[navColumns.length - 1]?.id;
+    else if (key === 'pageUp') r = Math.max(0, rowIndex - page);
+    else if (key === 'pageDown') r = Math.min(rows.length - 1, rowIndex + page);
+    else if (key === 'gridStart') {
+      r = 0;
+      c = navColumns[0]?.id;
+    } else if (key === 'gridEnd') {
+      r = rows.length - 1;
+      c = navColumns[navColumns.length - 1]?.id;
+    }
+    const row = rows[r];
+    if (row && c) table.setFocusedCell(row.id, c);
+  }
+
+  /** Column the keyboard is on: the focused header or the focused cell. */
+  private getFocusedColumnId(): string | null {
+    const active = document.activeElement as HTMLElement | null;
+    const header = active?.closest<HTMLElement>('[role="columnheader"][data-col-id]');
+    if (header && this.rootEl()?.contains(header)) return header.dataset['colId'] ?? null;
+    return this.grid.table.getFocusedCell()?.column.id ?? null;
+  }
+
+  private alignFocused(align: 'left' | 'center' | 'right'): void {
+    const id = this.getFocusedColumnId();
+    if (!id) return;
+    const isHeader = !!(document.activeElement as HTMLElement | null)?.closest('[role="columnheader"]');
+    const isGroup = (this.grid.columnIndex.get(id)?.children.length ?? 0) > 0;
+    this.grid.actions.setAlign(id, isHeader && isGroup ? 'header' : 'cell', align);
+  }
+
+  // Angular: React's useGridHotkeys call. Handlers are commands, so they run untracked.
+  private readonly hotkeysRegistered = injectGridHotkeys(this.rootEl, this.scrollEl, () => this.hotkeys(), () => {
+    const cmd =
+      (fn: () => void) =>
+      (): void =>
+        untracked(fn);
+    const editable = this.hasEditableColumns();
+    return {
+      navigate: (key, extend) => untracked(() => this.navigate(key, extend)),
+      editable,
+      actions: {
+        copy: cmd(() => void this.copyRange()),
+        ...(editable ? { clearCells: cmd(() => (this.grid.editing as EditingInternal<TData>).clear()) } : {}),
+        selectAll: cmd(() => this.grid.table.selectAllCells()),
+        toggleRowSelection: cmd(() => {
+          const editing = this.grid.editing as EditingInternal<TData>;
+          const f = this.grid.table.getFocusedCell();
+          if (!f) return;
+          // Space on an editable checkbox cell flips the value instead.
+          if (editing.isEditable(f.row, f.column.id) && editing.editorOf(f.column.id) === 'checkbox') {
+            editing.toggle(f.row.id, f.column.id);
+            return;
+          }
+          this.grid.selection.toggle(f.row.id, this.grid.rows.findIndex((r) => r.id === f.row.id));
+        }),
+        focusSearch: cmd(() => this.searchEl()?.focus()),
+        openFilter: cmd(() => {
+          const id = this.getFocusedColumnId();
+          if (id) this.filterOpenFor.set(id);
+        }),
+        alignLeft: cmd(() => this.alignFocused('left')),
+        alignCenter: cmd(() => this.alignFocused('center')),
+        alignRight: cmd(() => this.alignFocused('right')),
+        cyclePin: cmd(() => {
+          const id = this.getFocusedColumnId();
+          if (id) this.grid.actions.cyclePin(id);
+        }),
+        toggleSidebar: cmd(() => {
+          if (this.sidebarEnabled()) this.grid.actions.toggleSidebar();
+        }),
+        undo: cmd(() => this.grid.history.undo()),
+        redo: cmd(() => this.grid.history.redo()),
+        export: cmd(() => this.exportMenuOpen.set(true)),
+        help: cmd(() => this.shortcutsOpen.set(true)),
+        toggleExpand: cmd(() => {
+          const f = this.grid.table.getFocusedCell();
+          if (!f) return;
+          if (this.grid.isGroupRow(f.row)) toggleGroupRow(f.row);
+          else if (this.treeData() && f.row.getCanExpand()) f.row.toggleExpanded();
+          // Angular: React's detail branch (renderDetail) lands with master-detail in 4c.
+        }),
+      },
+    };
+  });
 
   /* ------------------------------- sidebar ------------------------------- */
 
@@ -972,7 +1152,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       props: this.props,
       rootEl: this.rootEl,
       scrollEl: this.scrollEl,
-      searchEl: signal<HTMLInputElement | undefined>(undefined),
+      searchEl: this.searchEl,
       portal: computed(() => this.portalRef()?.nativeElement),
       layout: this.layout,
       rowVirtualizer: this.rowVirtualizer,

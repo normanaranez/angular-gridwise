@@ -1,0 +1,217 @@
+import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderGrid } from '../helpers/renderGrid'; // Angular
+import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
+import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
+
+/* --------------------------------- helpers -------------------------------- */
+
+// Angular: React's render is synchronous; each render returns its fixture, and `settle()` waits for the last one, like act().
+let current: { whenStable: () => Promise<unknown> } | null = null;
+const render = async (props: DataGridProps<Person>) => {
+  const r = await renderGrid<Person>(props);
+  current = r.fixture;
+  return r;
+};
+const settle = () => current!.whenStable();
+
+const headerOf = (id: string): HTMLElement => {
+  const el = document.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${id}"]`);
+  if (!el) throw new Error(`no header for ${id}`);
+  return el;
+};
+
+/** Text of one column's cells, in row order. */
+const columnText = (id: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
+    .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
+    .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
+
+/* --------------------------- CellErrorBoundary ---------------------------- */
+
+describe('CellErrorBoundary', () => {
+  let consoleError: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    // React logs caught render errors; keep the test output clean.
+    consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    consoleError.mockRestore();
+  });
+
+  it('renders the fallback for a throwing cell while the rest of the grid renders', async () => {
+    const onRenderError = vi.fn<(e: unknown, info: { rowId: string; columnId: string }) => void>();
+    const columns: GridColumnDef<Person>[] = [
+      { accessorKey: 'firstName', header: 'First name' },
+      {
+        accessorKey: 'city',
+        header: 'City',
+        cell: (ctx) => {
+          if (ctx.row.original.id === '2') throw new Error('bad cell');
+          return String(ctx.getValue()); // Angular: React returns <b>…</b>
+        },
+      },
+    ];
+    await render({ columns, data: makePeople(4), getRowId: (r) => r.id, onRenderError });
+
+    const grid = screen.getByRole('grid');
+    expect(within(grid).getAllByRole('img', { name: 'Error' })).toHaveLength(1);
+    const badRow = grid.querySelector('[data-row-id="2"]') as HTMLElement;
+    expect(within(badRow).getByRole('img', { name: 'Error' })).toBeInTheDocument();
+    expect(within(badRow).getByText('First2')).toBeInTheDocument();
+    // Every other row and cell still renders.
+    expect(within(grid).getByText('First1')).toBeInTheDocument();
+    expect(within(grid).getByText('Paris')).toBeInTheDocument();
+    expect(within(grid).getByText('Tokyo')).toBeInTheDocument();
+    expect(within(grid).getByText('Lima')).toBeInTheDocument();
+    expect(onRenderError).toHaveBeenCalledWith(expect.any(Error), { rowId: '2', columnId: 'city' });
+  });
+
+  // Angular: no boundary component; a failing cell retries when its value changes (React's resetKey is the value).
+  it('retries rendering when resetKey changes', async () => {
+    const columns: GridColumnDef<Person>[] = [
+      {
+        accessorKey: 'city',
+        header: 'City',
+        cell: (ctx) => {
+          if (ctx.getValue() === 'Boom') throw new Error('x');
+          return 'ok';
+        },
+      },
+    ];
+    const people = makePeople(1).map((p) => ({ ...p, city: 'Boom' }));
+    const { rerender } = await render({ columns, data: people, getRowId: (r) => r.id });
+    expect(screen.getByRole('img', { name: 'Error' })).toBeInTheDocument();
+    await rerender({ columns, data: people.map((p) => ({ ...p, city: 'Fine' })), getRowId: (r) => r.id });
+    expect(screen.getByText('ok')).toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'Error' })).toBeNull();
+  });
+
+  it('catches non-Error throws (e.g. a thrown null)', async () => {
+    const columns: GridColumnDef<Person>[] = [
+      {
+        accessorKey: 'city',
+        header: 'City',
+        cell: () => {
+          throw null;
+        },
+      },
+    ];
+    await render({ columns, data: makePeople(1), getRowId: (r) => r.id });
+    expect(screen.getByRole('img', { name: 'Error' })).toBeInTheDocument();
+  });
+});
+
+/* ----------------------------------- RTL ---------------------------------- */
+
+describe('RTL', () => {
+  it('sets dir="rtl" on the grid root', async () => {
+    await render({ columns: flatColumns, data: makePeople(3), getRowId: (r) => r.id, dir: 'rtl' });
+    const root = screen.getByRole('grid').closest('.dg-root');
+    expect(root).toHaveAttribute('dir', 'rtl');
+    expect(screen.getByText('First1')).toBeInTheDocument();
+  });
+
+  it('leaves dir unset by default and sets ltr when asked', async () => {
+    const { unmount } = await render({ columns: flatColumns, data: makePeople(3), getRowId: (r) => r.id });
+    expect(screen.getByRole('grid').closest('.dg-root')).not.toHaveAttribute('dir');
+    unmount();
+    await render({ columns: flatColumns, data: makePeople(3), getRowId: (r) => r.id, dir: 'ltr' });
+    expect(screen.getByRole('grid').closest('.dg-root')).toHaveAttribute('dir', 'ltr');
+  });
+
+  it('uses logical alignment classes, so "left" means start in RTL', async () => {
+    await render({ columns: flatColumns, data: makePeople(3), getRowId: (r) => r.id, dir: 'rtl' });
+    const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
+    expect(content?.className).toContain('text-start');
+  });
+});
+
+/* --------------------------------- sorting -------------------------------- */
+
+describe('sorting from the header', () => {
+  // Ages 24, 23, 22, 21, 20 in data order.
+  const data = makePeople(5).reverse();
+
+  it('click on a text column toggles ascending, then descending, then unsorted', async () => {
+    const onSortChange = vi.fn();
+    await render({ columns: flatColumns, data, getRowId: (r) => r.id, onSortChange });
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'none');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+
+    fireEvent.click(headerOf('lastName'));
+    await settle();
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('lastName')).toEqual(['Last1', 'Last2', 'Last3', 'Last4', 'Last5']);
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'lastName', desc: false }]);
+
+    fireEvent.click(headerOf('lastName'));
+    await settle();
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'descending');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+
+    fireEvent.click(headerOf('lastName'));
+    await settle();
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'none');
+    expect(columnText('lastName')).toEqual(['Last5', 'Last4', 'Last3', 'Last2', 'Last1']);
+  });
+
+  it('a numeric column also sorts ascending first (no TanStack auto desc-first)', async () => {
+    await render({ columns: flatColumns, data, getRowId: (r) => r.id });
+    fireEvent.click(headerOf('age'));
+    await settle();
+    expect(headerOf('age')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('age')).toEqual(['20', '21', '22', '23', '24']);
+    fireEvent.click(headerOf('age'));
+    await settle();
+    expect(headerOf('age')).toHaveAttribute('aria-sort', 'descending');
+    expect(columnText('age')).toEqual(['24', '23', '22', '21', '20']);
+  });
+
+  it('Enter on a focused header sorts it', async () => {
+    await render({ columns: flatColumns, data, getRowId: (r) => r.id });
+    const header = headerOf('firstName');
+    header.focus();
+    fireEvent.keyDown(header, { key: 'Enter', code: 'Enter' });
+    await settle();
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'ascending');
+    expect(columnText('firstName')).toEqual(['First1', 'First2', 'First3', 'First4', 'First5']);
+    fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });
+    await settle();
+    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('Shift+Enter adds a column to a multi-sort', async () => {
+    const onSortChange = vi.fn();
+    await render({ columns: flatColumns, data, getRowId: (r) => r.id, onSortChange });
+    fireEvent.keyDown(headerOf('city'), { key: 'Enter', code: 'Enter' });
+    await settle();
+    fireEvent.keyDown(headerOf('lastName'), { key: 'Enter', code: 'Enter', shiftKey: true });
+    await settle();
+    expect(onSortChange).toHaveBeenLastCalledWith([
+      { id: 'city', desc: false },
+      { id: 'lastName', desc: false },
+    ]);
+    expect(headerOf('city')).toHaveAttribute('aria-sort', 'ascending');
+    expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
+    // Plain Enter replaces the multi-sort.
+    fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });
+    await settle();
+    expect(onSortChange).toHaveBeenLastCalledWith([{ id: 'firstName', desc: false }]);
+  });
+
+  it('does not sort a column with sortable: false, or a group header', async () => {
+    const columns: GridColumnDef<Person>[] = [
+      { accessorKey: 'age', header: 'Age', meta: { sortable: false } },
+      ...groupedColumns.slice(0, 1),
+    ];
+    const onSortChange = vi.fn();
+    await render({ columns, data, getRowId: (r) => r.id, onSortChange });
+    fireEvent.click(headerOf('age'));
+    fireEvent.keyDown(headerOf('age'), { key: 'Enter', code: 'Enter' });
+    fireEvent.click(headerOf('name'));
+    await settle();
+    expect(onSortChange).not.toHaveBeenCalled();
+    expect(headerOf('age')).not.toHaveAttribute('aria-sort');
+  });
+});

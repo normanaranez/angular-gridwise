@@ -1,42 +1,35 @@
 diff --git a/react b/angular
-index 390a8ff..ca27719 100644
+index 390a8ff..d9bfbb4 100644
 --- a/react
 +++ b/angular
-@@ -1,7 +1,3 @@
+@@ -1,7 +1,5 @@
 -'use client';
 -import type { RefObject } from 'react';
 -import { useHotkeys, type UseHotkeyDefinition } from '@tanstack/angular-hotkeys';
 -import type { RowData } from '@tanstack/angular-table';
++import type { Signal } from '@angular/core';
++import { injectHotkeys, type InjectHotkeyDefinition } from '@tanstack/angular-hotkeys';
  import type { GridHotkeyAction, HotkeysOptions } from '../../types';
  
  /** Default shortcut for each configurable action. */
-@@ -64,9 +60,11 @@ export interface GridHotkeyHandlers {
-   editable?: boolean;
- }
- 
-+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by injectGridHotkeys, the port of useGridHotkeys (Phase 3)
- const EDITING_KEYS = new Set<NavigationKey>(['edit', 'editEmpty', 'escape']);
- 
- /** Fixed navigation keys (not configurable). */
-+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- used by injectGridHotkeys (Phase 3)
- const NAVIGATION: [string, NavigationKey, boolean][] = [
-   ['ArrowUp', 'up', false],
-   ['ArrowDown', 'down', false],
-@@ -88,57 +86,3 @@ const NAVIGATION: [string, NavigationKey, boolean][] = [
-   ['Escape', 'escape', false],
- ];
- 
--/**
-- * Registers the grid's keyboard shortcuts on the grid element only, so they
-- * never fire elsewhere on the page. Typing in inputs (search, filters) is ignored.
-- */
+@@ -91,54 +89,57 @@ const NAVIGATION: [string, NavigationKey, boolean][] = [
+ /**
+  * Registers the grid's keyboard shortcuts on the grid element only, so they
+  * never fire elsewhere on the page. Typing in inputs (search, filters) is ignored.
++ * Angular: the elements are signals and the options and handlers getters, so the list follows them.
+  */
 -export function useGridHotkeys<TData extends RowData>(
 -  target: RefObject<HTMLElement | null>,
 -  bodyTarget: RefObject<HTMLElement | null>,
 -  options: HotkeysOptions | undefined,
 -  handlers: GridHotkeyHandlers,
 -  _rowType?: TData,
--): void {
++export function injectGridHotkeys(
++  target: Signal<HTMLElement | undefined>,
++  bodyTarget: Signal<HTMLElement | undefined>,
++  options: () => HotkeysOptions | undefined,
++  handlers: () => GridHotkeyHandlers,
+ ): void {
 -  const enabled = options?.enabled !== false;
 -  const bindings = resolveHotkeys(options);
 -  const definitions: UseHotkeyDefinition[] = [];
@@ -50,7 +43,23 @@ index 390a8ff..ca27719 100644
 -    event.preventDefault();
 -    fn();
 -  };
--
++  injectHotkeys(() => {
++    const opts = options();
++    const h = handlers();
++    const enabled = opts?.enabled !== false;
++    const bindings = resolveHotkeys(opts);
++    const definitions: InjectHotkeyDefinition[] = [];
++    // Keys from inside one of this grid's detail panels belong to the panel (a form, a nested grid). Hotkeys share one
++    // listener, so the grid checks this itself, and leaves such keys' default action alone.
++    const run = (fn: () => void) => (event: KeyboardEvent) => {
++      const panel = (event.target as Element | null)?.closest?.('[data-dg-detail]');
++      if (panel && bodyTarget()?.contains(panel)) return;
++      // A row's drag grip handles its own keys (Space lifts the row).
++      if ((event.target as Element | null)?.closest?.('[data-dg-drag-handle]')) return;
++      event.preventDefault();
++      fn();
++    };
+ 
 -  for (const [hotkey, key, extend] of NAVIGATION) {
 -    if (!handlers.editable && EDITING_KEYS.has(key)) continue;
 -    definitions.push({
@@ -79,4 +88,32 @@ index 390a8ff..ca27719 100644
 -  }
 -
 -  useHotkeys(definitions);
--}
++    for (const [hotkey, key, extend] of NAVIGATION) {
++      if (!h.editable && EDITING_KEYS.has(key)) continue;
++      definitions.push({
++        hotkey: hotkey as InjectHotkeyDefinition['hotkey'],
++        callback: run(() => h.navigate(key, extend)),
++        options: { target: bodyTarget, enabled, ignoreInputs: true, preventDefault: false, meta: { name: `navigate:${key}` } },
++      } as InjectHotkeyDefinition);
++    }
++    for (const action of Object.keys(bindings) as GridHotkeyAction[]) {
++      const hotkey = bindings[action];
++      const handler = h.actions[action];
++      if (!hotkey || !handler) continue;
++      const bodyOnly = action === 'toggleRowSelection' || action === 'copy' || action === 'selectAll' || action === 'paste' || action === 'clearCells' || action === 'fillDown';
++      definitions.push({
++        hotkey: hotkey as InjectHotkeyDefinition['hotkey'],
++        callback: run(handler),
++        options: {
++          target: bodyOnly ? bodyTarget : target,
++          enabled,
++          ignoreInputs: true,
++          preventDefault: false,
++          conflictBehavior: 'allow',
++          meta: { name: action },
++        },
++      } as InjectHotkeyDefinition);
++    }
++    return definitions;
++  });
+ }
