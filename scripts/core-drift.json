@@ -82,7 +82,11 @@
     "tests/unit/selection.test.ts",
     "tests/unit/useGridConfig.test.ts",
     "tests/unit/useInfiniteRows.test.ts",
-    "tests/unit/views.test.ts"
+    "tests/unit/views.test.ts",
+    "src/core/useDataGrid.ts",
+    "src/features/editing/useCellEditing.ts",
+    "tests/components/EditingCore.test.tsx",
+    "tests/unit/selectionPerf.test.ts"
   ],
   "exempt": {
     "src/DataGrid.tsx": "not ported yet (Phase 4)",
@@ -108,12 +112,10 @@
     "src/components/Sidebar/SidebarTree.tsx": "not ported yet (Phase 4)",
     "src/components/Sidebar/ViewsPanel.tsx": "not ported yet (Phase 4)",
     "src/components/Toolbar/Toolbar.tsx": "not ported yet (Phase 4)",
-    "src/core/useDataGrid.ts": "not ported yet (Phase 3)",
     "src/features/detail/DetailRow.tsx": "not ported yet (Phase 4)",
     "src/features/detail/useMasterDetail.tsx": "not ported yet (Phase 4)",
     "src/features/dnd/HeaderDndContext.tsx": "not ported yet (Phase 4)",
     "src/features/editing/CellEditor.tsx": "not ported yet (Phase 4)",
-    "src/features/editing/useCellEditing.ts": "not ported yet (Phase 3)",
     "src/features/export/ExportMenu.tsx": "not ported yet (Phase 4)",
     "src/features/fill/useFillHandle.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/features/filter/ColumnFilter.tsx": "not ported yet (Phase 4)",
@@ -150,7 +152,6 @@
     "tests/components/DataGrid.test.tsx": "not ported yet (Phase 4)",
     "tests/components/DataGridBehaviour.test.tsx": "not ported yet (Phase 4)",
     "tests/components/EditUndo.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/EditingCore.test.tsx": "not ported yet (Phase 4)",
     "tests/components/EditingDataModes.test.tsx": "not ported yet (Phase 4)",
     "tests/components/EditingReviewFixes.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ExternalControls.test.tsx": "not ported yet (Phase 4)",
@@ -174,7 +175,6 @@
     "tests/components/ViewsPanel.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "not ported yet (Phase 4)",
     "tests/unit/publicSurface.test.ts": "not ported yet (Phase 4: lists DataGrid and the theme provider)",
-    "tests/unit/publicTypes.test.ts": "not ported yet (Phase 3)",
-    "tests/unit/selectionPerf.test.ts": "not ported yet (Phase 3)"
+    "tests/unit/publicTypes.test.ts": "not ported yet (Phase 3)"
   }
 }
