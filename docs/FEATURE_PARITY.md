@@ -16,7 +16,7 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | `DataGrid` props | 86 | ☐ |
 | `DataGridRef` members | 31 | ☐ |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
-| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 18 / 322 twins, same names and counts |
+| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 18 full twins (322 calls, same names and counts) + 2 partial (selection, views: 42 of 51) |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
 | Docs examples | 61 | ◐ 1 placeholder (`Hello`) |
 | Docs pages | 46 | ◐ 1 (`getting-started`) |
@@ -38,7 +38,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 
 | Where | What | Status |
 | --- | --- | --- |
-| — | none yet | — |
+| `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ⚠ asked; copied as is |
 
 ## Exports
 
@@ -148,7 +148,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `ThemeOverrides` | type | `src/theme/tokens.ts` | `ThemeOverrides` | 2 | ☑ done |
 | `themes` | value | `src/theme/presets/index.ts` | `themes` | 2 | ☑ done |
 | `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☑ done |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
 | `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
@@ -265,9 +265,9 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `toDayKey` | value | `src/features/filter/filterFns.ts` | `toDayKey` | 2 | ☑ done |
 | `toggleRow` | value | `src/features/selection/useRowSelection.ts` | `toggleRow` | 2 | ☑ done |
 | `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
-| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ☑ done |
+| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ◐ exported; no React test covers it |
 | `toTsv` | value | `src/features/range/clipboard.ts` | `toTsv` | 2 | ☑ done |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☑ done |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
 | `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
@@ -520,13 +520,13 @@ Every React test has an Angular twin with the same name and assertions.
 | `tests/unit/planFill.test.ts` | 9 | `projects/datagrid/tests/unit/planFill.spec.ts` | 2 | ☑ done |
 | `tests/unit/publicSurface.test.ts` | 3 | `projects/datagrid/tests/unit/publicSurface.spec.ts` | 2 | ☐ todo |
 | `tests/unit/publicTypes.test.ts` | 9 | `projects/datagrid/tests/unit/publicTypes.spec.ts` | 2 | ☐ todo |
-| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2 | ☐ todo |
+| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2–3 | ◐ 15 pure tests ported (`patch`); the `useRowSelection` block comes with `injectRowSelection` (Phase 3) |
 | `tests/unit/selectionPerf.test.ts` | 1 | `projects/datagrid/tests/unit/selectionPerf.spec.ts` | 2 | ☐ todo |
 | `tests/unit/serverGroups.test.ts` | 7 | `projects/datagrid/tests/unit/serverGroups.spec.ts` | 2 | ☑ done |
 | `tests/unit/treeData.test.ts` | 18 | `projects/datagrid/tests/unit/treeData.spec.ts` | 2 | ☑ done |
 | `tests/unit/useGridConfig.test.ts` | 31 | `projects/datagrid/tests/unit/useGridConfig.spec.ts` | 3 | ☐ todo |
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☐ todo |
-| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2 | ☐ todo |
+| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ◐ 27 pure tests ported (`patch`); the `useViews` block comes with `injectViews` (Phase 3) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4 | ☐ todo |

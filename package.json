@@ -72,6 +72,7 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0",
+    "write-excel-file": "^4.1.17",
     "yaml": "^2.9.1"
   },
   "engines": {

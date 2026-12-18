@@ -71,7 +71,9 @@
     "src/features/selection/useRowSelection.ts",
     "src/headless.ts",
     "src/index.ts",
-    "src/types.ts"
+    "src/types.ts",
+    "tests/unit/selection.test.ts",
+    "tests/unit/views.test.ts"
   ],
   "exempt": {
     "src/DataGrid.tsx": "not ported yet (Phase 4)",
@@ -171,10 +173,8 @@
     "tests/ssr/ssr.test.tsx": "not ported yet (Phase 4)",
     "tests/unit/publicSurface.test.ts": "not ported yet (Phase 2)",
     "tests/unit/publicTypes.test.ts": "not ported yet (Phase 2)",
-    "tests/unit/selection.test.ts": "not ported yet (Phase 2)",
     "tests/unit/selectionPerf.test.ts": "not ported yet (Phase 2)",
     "tests/unit/useGridConfig.test.ts": "not ported yet (Phase 3)",
-    "tests/unit/useInfiniteRows.test.ts": "not ported yet (Phase 3)",
-    "tests/unit/views.test.ts": "not ported yet (Phase 2)"
+    "tests/unit/useInfiniteRows.test.ts": "not ported yet (Phase 3)"
   }
 }
