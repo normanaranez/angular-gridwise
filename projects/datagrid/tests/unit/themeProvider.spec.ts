@@ -40,4 +40,22 @@ describe('DataGridThemeProvider', () => {
     const ctx = TestBed.runInInjectionContext(() => injectThemeContext());
     expect(ctx()).toEqual({});
   });
+
+  it('the element form takes no box, the attribute form keeps its element\'s', async () => {
+    @Component({
+      imports: [DataGridThemeProvider],
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      template: `
+        <gw-data-grid-theme colorMode="dark" />
+        <section gwDataGridTheme colorMode="dark" class="flex"></section>
+      `,
+    })
+    class Forms {}
+    const fixture = TestBed.createComponent(Forms);
+    await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector<HTMLElement>('gw-data-grid-theme')!.style.display).toBe('contents');
+    // A `display` class on the element (Tailwind's `flex`) must still apply: no inline display may override it.
+    expect(root.querySelector<HTMLElement>('section')!.style.display).toBe('');
+  });
 });

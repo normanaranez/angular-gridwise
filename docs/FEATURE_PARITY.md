@@ -14,7 +14,7 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
 | Exports | 228 across the 3 JS entries | ◐ 223 (109 main, 114 headless): every export but the components and `./angular-query` (Phase 4) |
 | `DataGrid` props | 86 | ◐ every prop is an input or output (4a); a feature row turns ☑ when its UI renders |
-| `DataGridRef` members | 31 | ◐ all on the component (4a); 4 wait for 4b–4c UI |
+| `DataGridRef` members | 31 | ◐ all on the component (4a); 7 wait for 4b–4d UI |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
 | Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 25 full twins (456 calls, same names and counts) |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
@@ -407,14 +407,14 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `closeSidebar` | ☑ done (4a) |
 | `openShortcuts` | ◐ sets the state (4a); the dialog renders in 4b |
 | `views` | ☑ done (4a) |
-| `setPagination` | ☑ done (4a) |
+| `setPagination` | ◐ changes the page (4a); scrolling to the new page's top and focusing its first row come with the pager (4c) |
 | `scrollToRow` | ☑ done (4a) |
 | `refresh` | ☑ done (4a) |
 | `focus` | ☑ done (4a) |
-| `expandAll` | ☑ done (4a) |
-| `collapseAll` | ☑ done (4a) |
+| `expandAll` | ◐ tree and grouping (4a); detail rows in 4c |
+| `collapseAll` | ◐ tree and grouping (4a); detail rows in 4c |
 | `setDetailExpanded` | ◐ no-op until detail panels (4c) |
-| `startEditing` | ◐ starts the edit (4a); the editor renders in 4c |
+| `startEditing` | ◐ starts the edit (4a); the editor renders in 4d |
 | `stopEditing` | ☑ done (4a) |
 
 ## Locale keys

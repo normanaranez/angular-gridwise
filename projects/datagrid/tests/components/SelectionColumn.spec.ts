@@ -1,5 +1,8 @@
 /** Angular-only: React covers the checkbox column through later twins (RowGrouping, ExternalControls); these pin it for 4a. */
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { screen, waitFor } from '@testing-library/dom';
+import { Checkbox } from '../../src/lib/features/selection/SelectionColumn';
 import { describe, expect, it, vi } from 'vitest';
 import type { FetchPage } from '../../src/lib/types';
 import { flatColumns, makePeople, type Person } from '../fixtures';
@@ -47,5 +50,22 @@ describe('selection column', () => {
     screen.getByRole('button', { name: /Select all 100/ }).click();
     await fixture.whenStable();
     expect(screen.getByText(/All 100 rows selected/)).toBeInTheDocument();
+  });
+
+  it('a checkbox whose toggle changes nothing stays as its state says', async () => {
+    @Component({
+      imports: [Checkbox],
+      template: `<input type="checkbox" gw-checkbox [checked]="false" label="Locked" (toggled)="clicks = clicks + 1" />`,
+    })
+    class Host {
+      clicks = 0;
+    }
+    const fixture = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const box = screen.getByRole<HTMLInputElement>('checkbox', { name: 'Locked' });
+    box.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.clicks).toBe(1);
+    expect(box.checked).toBe(false);
   });
 });

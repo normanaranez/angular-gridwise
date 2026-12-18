@@ -115,4 +115,23 @@ describe('server rendering', () => {
     const html = await renderToString(Root);
     expect(html).toContain('role="grid"');
   });
+
+  // Angular-only: Angular's effects run on the server, React's never do.
+  it('does not emit scrollEnd while rendering on the server', async () => {
+    const onEnd = vi.fn();
+    @Component({
+      selector: 'gw-ssr-root',
+      imports: [DataGrid],
+      template: `<gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" (scrollEnd)="onEnd()" />`,
+    })
+    class Root {
+      columns = flatColumns;
+      data = makePeople(2);
+      getRowId = getRowId;
+      onEnd = onEnd;
+    }
+    const html = await renderToString(Root);
+    expect(html).toContain('First2');
+    expect(onEnd).not.toHaveBeenCalled();
+  });
 });

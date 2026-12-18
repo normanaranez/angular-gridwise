@@ -1,4 +1,4 @@
-import { computed, Directive, inject, InjectionToken, input, signal, type Provider, type Signal } from '@angular/core';
+import { computed, Directive, ElementRef, inject, InjectionToken, input, signal, type Provider, type Signal } from '@angular/core';
 import type { ColorMode, Density } from '../types';
 import type { ThemeInput } from './tokens';
 
@@ -31,9 +31,11 @@ function definedOnly(value: ThemeContextValue): ThemeContextValue {
 @Directive({
   selector: 'gw-data-grid-theme, [gwDataGridTheme]',
   providers: [{ provide: DATAGRID_THEME, useFactory: () => inject(DataGridThemeProvider).value }],
-  host: { style: 'display: contents' },
+  // Only the element stands in for React's DOM-less provider; the attribute form keeps its element's own box.
+  host: { '[style.display]': 'isElement ? "contents" : null' },
 })
 export class DataGridThemeProvider {
+  protected readonly isElement = inject<ElementRef<Element>>(ElementRef).nativeElement.localName === 'gw-data-grid-theme';
   readonly theme = input<ThemeInput>();
   readonly colorMode = input<ColorMode>();
   readonly density = input<Density>();

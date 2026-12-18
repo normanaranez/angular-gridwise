@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input, output } from '@angular/core';
 import { flexRenderComponent, injectFlexRenderContext, type CellContext, type RowData } from '@tanstack/angular-table';
 import type { GridFeatures } from '../../core/features';
 import type { GridColumnDef } from '../../types';
@@ -6,8 +6,10 @@ import { injectGridUi } from '../../components/GridContext';
 import { SELECT_COLUMN_ID } from '../../core/columns';
 
 /**
- * A controlled checkbox: `<input type="checkbox" gw-checkbox [checked] (toggled)>`. Angular: the click's default is
- * prevented, so the box shows `checked` (like React's controlled input) until the state behind it changes.
+ * A controlled checkbox: `<input type="checkbox" gw-checkbox [checked] (toggled)>`. Like React's controlled input, the
+ * box always ends up showing `checked`: the browser toggles it, and after the next render it is set back to the state.
+ * Angular: not `preventDefault()`, because under Zone.js change detection runs inside the click's dispatch, and the
+ * browser's undo of a prevented click then overwrites the value Angular just wrote (and never rewrites it).
  */
 @Component({
   // On <input>, so its checked/indeterminate/disabled properties bind (like Icon's svg[gwIcon]).
@@ -31,11 +33,20 @@ export class Checkbox {
   readonly label = input.required<string>();
   readonly disabled = input<boolean>();
   readonly toggled = output<MouseEvent>();
+  private readonly el = inject<ElementRef<HTMLInputElement>>(ElementRef);
+  private readonly injector = inject(Injector);
 
   protected onClick(e: MouseEvent): void {
     e.stopPropagation();
-    e.preventDefault();
     this.toggled.emit(e);
+    // A toggle that changes no state leaves the bindings as they were, so they would never undo the browser's toggle.
+    afterNextRender(
+      () => {
+        this.el.nativeElement.checked = this.checked();
+        this.el.nativeElement.indeterminate = !!this.indeterminate();
+      },
+      { injector: this.injector },
+    );
   }
 }
 

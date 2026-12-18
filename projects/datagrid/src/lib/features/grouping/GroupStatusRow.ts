@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, PLATFORM_ID, untracked } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../../components/GridContext';
 import type { ServerNode } from './serverGroups';
@@ -55,6 +56,8 @@ export class GroupStatusRow<TData extends RowData> {
   protected readonly error = computed(() => this.node().status === 'error');
 
   constructor() {
+    // Angular: effects run on the server too (React's don't); these load data and call the app, so only in the browser.
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(() => {
       const node = this.node();
       // Angular: React's dependency list (node.id, node.status).

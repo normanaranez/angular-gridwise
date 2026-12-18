@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, PLATFORM_ID, untracked } from '@angular/core';
 import { injectThrottler } from '@tanstack/angular-pacer';
 import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../GridContext';
@@ -92,6 +93,8 @@ export class VirtualBody<TData extends RowData> {
   );
 
   constructor() {
+    // Angular: effects run on the server too (React's don't); these load data and call the app, so only in the browser.
+    if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
     effect(() => {
       const last = this.lastIndex();
       const count = this.ui.grid.rows.length;
