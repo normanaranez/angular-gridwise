@@ -6,7 +6,8 @@
     "tests/": "projects/datagrid/tests/"
   },
   "same": [
-    "src/styles.css"
+    "src/styles.css",
+    "tests/setup.ts"
   ],
   "patch": [],
   "exempt": {
@@ -147,8 +148,7 @@
     "tests/components/ToolbarControls.test.tsx": "not ported yet (Phase 4)",
     "tests/components/TreeData.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ViewsPanel.test.tsx": "not ported yet (Phase 4)",
-    "tests/fixtures.ts": "not ported yet (Phase 2)",
-    "tests/setup.ts": "rewritten for Angular: test setup (Phase 2)",
+    "tests/fixtures.ts": "Phase 2 Task 4 (needs columnTree, config and the types)",
     "tests/ssr/ssr.test.tsx": "not ported yet (Phase 4)",
     "tests/unit/clipboard.test.ts": "not ported yet (Phase 2)",
     "tests/unit/columnTree.test.ts": "not ported yet (Phase 2)",

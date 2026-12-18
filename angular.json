@@ -52,6 +52,9 @@
             "tsConfig": "projects/datagrid/tsconfig.spec.json",
             "include": [
               "tests/**/*.spec.ts"
+            ],
+            "setupFiles": [
+              "projects/datagrid/tests/setup.ts"
             ]
           }
         },

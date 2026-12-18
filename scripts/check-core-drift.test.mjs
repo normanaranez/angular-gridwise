@@ -173,3 +173,24 @@ test('the most specific "map" prefix wins, whatever the manifest order', () => {
   const r = run(root, react.dir);
   assert.equal(r.status, 0, r.stderr);
 });
+
+test('test imports of ../../src and ../src map to src/lib', () => {
+  const react = reactRepo({
+    'tests/unit/a.test.ts': "import { x } from '../../src/core/a';\nimport { y } from '../../src';\nconst s = '../../src/not-an-import';\n",
+    'tests/fixtures.ts': "import type { T } from '../src';\n",
+  });
+  const manifest = manifestFor(react.commit, { same: ['tests/unit/a.test.ts', 'tests/fixtures.ts'] });
+  const ok = angularRepo(manifest, {
+    'projects/datagrid/tests/unit/a.spec.ts': "import { x } from '../../src/lib/core/a';\nimport { y } from '../../src/lib';\nconst s = '../../src/not-an-import';\n",
+    'projects/datagrid/tests/fixtures.ts': "import type { T } from '../src/lib';\n",
+  });
+  const r = run(ok, react.dir);
+  assert.equal(r.status, 0, r.stderr);
+
+  // Only import specifiers are rewritten: a string that merely looks like the path must stay as React has it.
+  const rewroteString = angularRepo(manifest, {
+    'projects/datagrid/tests/unit/a.spec.ts': "import { x } from '../../src/lib/core/a';\nimport { y } from '../../src/lib';\nconst s = '../../src/lib/not-an-import';\n",
+    'projects/datagrid/tests/fixtures.ts': "import type { T } from '../src/lib';\n",
+  });
+  assert.equal(run(rewroteString, react.dir).status, 1);
+});

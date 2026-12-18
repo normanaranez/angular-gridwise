@@ -38,6 +38,10 @@ const SUBSTITUTIONS = [
   [/@tanstack\/react-/g, '@tanstack/angular-'],
   [/@gridwise\/react/g, '@gridwise/angular'],
   [/react-gridwise/g, 'angular-gridwise'],
+  // React's tests import the library from `src/`; the Angular library sources sit in `src/lib/`. Only import and export
+  // specifiers are rewritten, never strings that happen to look like the path.
+  [/(from\s+['"])\.\.\/\.\.\/src(?=['"/])/g, '$1../../src/lib'],
+  [/(from\s+['"])\.\.\/src(?=['"/])/g, '$1../src/lib'],
 ];
 
 // A clean git environment, so the user's diff or colour settings can't change what is compared.
