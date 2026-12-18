@@ -114,7 +114,10 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "externalDependencies": [
+                "marked-katex-extension"
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -129,7 +132,14 @@
               "buildTarget": "docs:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "prebundle": {
+              "exclude": [
+                "ngx-markdown"
+              ]
+            }
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test"

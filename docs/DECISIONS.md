@@ -106,4 +106,5 @@ package.
 | Library version in header | `__LIB_VERSION__` define | `import pkg from '../../../datagrid/package.json'` | Typed, no build define needed |
 | Unported pages | every nav page routed | a page is routed and linked only once its `.md` exists (`PAGES` / `hasPage`); `/` redirects to Getting Started until the home page is ported | The nav never shows a page that hasn't been ported |
 | e2e server | `vite preview` at `/` | `e2e/pages-server.mjs` serving the `DOCS_BASE=/angular-gridwise/` build under that path, 404.html fallback with status 404, nothing outside the path | Angular needs `<base href>`, so the deploy path is where links break; React's Vite base doesn't have that failure mode |
+| Dev server | Vite dev server | `prebundle.exclude: ["ngx-markdown"]` and `externalDependencies: ["marked-katex-extension"]` (development build) | Pre-bundling breaks ngx-markdown's optional KaTeX import (an uninstalled optional peer); see CLAUDE.md lessons |
 | Example settings panel | theme/density picker | deferred to Phase 4 | Needs the grid's themes |
