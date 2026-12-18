@@ -11,8 +11,15 @@ export type { GridTokens, DensityTokens, ThemeOverrides } from './theme/tokens';
 
 export { en } from './features/i18n/locales/en';
 
+export {
+  localStorageAdapter,
+  sessionStorageAdapter,
+  noopStorageAdapter,
+  memoryStorageAdapter,
+} from './features/persistence/storageAdapters';
 export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
 
+export { aggregations } from './features/grouping/aggregations';
 export type {
   TextFilterValue,
   NumberFilterValue,
@@ -21,5 +28,6 @@ export type {
   ColumnFilterValue,
 } from './features/filter/filterFns';
 export { matchFilter } from './features/filter/filterFns';
+export { TREE_COLUMN_ID } from './features/tree/treeData';
 
 export type * from './types';

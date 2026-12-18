@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 6677943..e4d9885 100644
+index 6677943..5f3a49e 100644
 --- a/react
 +++ b/angular
-@@ -1,33 +1,18 @@
+@@ -1,22 +1,15 @@
  /**
 - * @gridwise/angular — an AG Grid-style data grid for React.
 + * @gridwise/angular — an AG Grid-style data grid for Angular.
@@ -24,24 +24,18 @@ index 6677943..e4d9885 100644
  export { en } from './features/i18n/locales/en';
 -export { mergeLocale } from './features/i18n/LocaleProvider';
  
--export {
--  localStorageAdapter,
--  sessionStorageAdapter,
--  noopStorageAdapter,
--  memoryStorageAdapter,
--} from './features/persistence/storageAdapters';
+ export {
+   localStorageAdapter,
+@@ -26,7 +19,6 @@ export {
+ } from './features/persistence/storageAdapters';
  export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
  
 -export { defaultHotkeys } from './features/hotkeys/useGridHotkeys';
--export { aggregations } from './features/grouping/aggregations';
+ export { aggregations } from './features/grouping/aggregations';
  export type {
    TextFilterValue,
-   NumberFilterValue,
-@@ -36,7 +21,5 @@ export type {
-   ColumnFilterValue,
- } from './features/filter/filterFns';
- export { matchFilter } from './features/filter/filterFns';
--export { TREE_COLUMN_ID } from './features/tree/treeData';
+@@ -39,4 +31,3 @@ export { matchFilter } from './features/filter/filterFns';
+ export { TREE_COLUMN_ID } from './features/tree/treeData';
  
  export type * from './types';
 -

@@ -42,6 +42,8 @@ export default defineConfig([
       '@typescript-eslint/array-type': 'off',
       '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/no-empty-function': 'off',
+      // React matches no-break spaces with literal characters in regexes (parse.ts).
+      'no-irregular-whitespace': ['error', { skipRegExps: true }],
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
