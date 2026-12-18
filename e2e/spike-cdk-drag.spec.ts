@@ -28,7 +28,7 @@ const order = (page: Page, group: string) =>
 
 test.describe('CDK drag-drop', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/__spike/drag');
+    await page.goto('__spike/drag');
     await expect(header(page, 'a1')).toBeVisible();
   });
 
@@ -93,7 +93,7 @@ test.describe('CDK drag-drop', () => {
 
 test.describe('angular-virtual in a browser', () => {
   test('measures rendered rows and aligns scrollToIndex(end) above the bottom stack', async ({ page }) => {
-    await page.goto('/__spike/virtual');
+    await page.goto('__spike/virtual');
     await page.getByTestId('to-500').click();
     const row = page.getByTestId('row-500');
     await expect(row).toBeVisible();

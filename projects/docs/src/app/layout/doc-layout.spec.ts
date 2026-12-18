@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { render, screen, within } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
 import { DocLayout } from './doc-layout';
 import { PageHeadings } from './page-headings';
@@ -61,6 +61,15 @@ describe('DocLayout', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(localStorage.getItem('docs:mode')).toBe('dark');
     expect(screen.getByRole('button', { name: 'Color theme: dark' })).toBeTruthy();
+  });
+
+  // Under <base href>, href="#content" would load the site root instead; the link must move focus in place.
+  it('"Skip to content" moves focus to the main content without navigating', async () => {
+    await setup();
+    const link = screen.getByRole('link', { name: 'Skip to content' });
+    const notCancelled = fireEvent.click(link);
+    expect(notCancelled).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
   it('shows the library version in the header', async () => {

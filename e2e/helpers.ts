@@ -10,7 +10,8 @@ export function exampleSection(page: Page, title: string): Locator {
 }
 
 export async function openExample(page: Page, path: string, title: string): Promise<Locator> {
-  await page.goto(path);
+  // Relative to the base URL (/angular-gridwise/); React's specs pass '/features/…'.
+  await page.goto(path.replace(/^\//, ''));
   const grid = exampleGrid(page, title);
   await expect(grid.getByRole('row').nth(2)).toBeVisible();
   return grid;

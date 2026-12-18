@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -18,19 +18,20 @@ import { Toc } from './toc';
     <div class="flex min-h-screen flex-col">
       <a
         href="#content"
+        (click)="skipToContent($event)"
         class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-[60] focus:rounded-[var(--radius-control)] focus:bg-page focus:px-4 focus:py-2 focus:font-semibold focus:text-heading focus:shadow-lg"
         >Skip to content</a
       >
       <gw-site-header [menuOpen]="menuOpen()" (openMenu)="menuOpen.set(true)" />
       <gw-drawer [open]="menuOpen()" (closed)="menuOpen.set(false)" />
       @if (full()) {
-        <main id="content" class="gw-page-in flex-1"><router-outlet /></main>
+        <main id="content" tabindex="-1" class="gw-page-in flex-1 outline-none"><router-outlet /></main>
       } @else {
         <div class="mx-auto flex w-full max-w-[90rem] flex-1 gap-10 px-4 sm:px-6">
           <aside class="hidden w-60 shrink-0 lg:sticky lg:top-16 lg:block lg:h-[calc(100vh-4rem)] lg:overflow-auto lg:py-8 lg:pe-2">
             <gw-side-nav />
           </aside>
-          <main id="content" class="min-w-0 flex-1 py-10">
+          <main id="content" tabindex="-1" class="min-w-0 flex-1 py-10 outline-none">
             <article class="gw-page-in prose-docs max-w-none"><router-outlet /></article>
           </main>
           <div class="py-10"><gw-toc /></div>
@@ -45,6 +46,7 @@ export class DocLayout {
   protected readonly settings = inject(DocsSettings);
   protected readonly menuOpen = signal(false);
   private readonly router = inject(Router);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly path = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
@@ -52,6 +54,13 @@ export class DocLayout {
     ),
     { initialValue: this.router.url },
   );
+  // Under <base href> the link's own "#content" would load the site root; move focus in place instead.
+  protected skipToContent(event: MouseEvent): void {
+    event.preventDefault();
+    const main = this.host.nativeElement.querySelector<HTMLElement>('#content');
+    main?.focus(); // focus() also scrolls it into view
+  }
+
   protected readonly full = computed(() => {
     const slug = this.path().split(/[?#]/)[0].replace(/^\/|\/$/g, '');
     return allPages.find((p) => p.slug === slug)?.layout === 'full';

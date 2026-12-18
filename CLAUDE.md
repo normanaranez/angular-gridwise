@@ -64,6 +64,7 @@ The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test 
 - **Name tests by behaviour**, for example `'blank values form one "(Blank)" group'`.
 - **Where tests go:** `tests/components/<Feature>.spec.ts` for UI behaviour, `tests/unit/<module>.spec.ts` for pure logic, `tests/contracts/*.contract.spec.ts` for what we rely on from TanStack/CDK, `e2e/<feature>.spec.ts` for what jsdom can't do (drag and drop, scrolling and virtualization, real focus, layout).
 - **Zoneless by default.** Tests run without Zone.js; wait for signals and effects with `await fixture.whenStable()` / Testing Library's `findBy*`, never with `fakeAsync` zones.
+- **e2e runs under the deploy path.** Playwright serves the docs at `/angular-gridwise/` (`e2e/pages-server.mjs`, GitHub Pages behaviour), so navigate with relative paths: `page.goto('getting-started')`, never `'/getting-started'`.
 - **Flaky means broken.** Re-run a new async test three times before calling it green.
 
 ## Code conventions
