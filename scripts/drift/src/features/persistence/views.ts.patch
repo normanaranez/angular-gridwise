@@ -1,19 +1,18 @@
 diff --git a/react b/angular
-index f72efba..d68af6c 100644
+index f72efba..98fb246 100644
 --- a/react
 +++ b/angular
 @@ -1,5 +1,4 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-+/* eslint-disable @typescript-eslint/no-unused-vars -- used by injectViews, the port of useViews (Phase 3) */
++import { computed, effect, signal, untracked } from '@angular/core';
  import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
  import { configsEqual, parseConfig, upgradeSchema } from './config';
  
-@@ -97,85 +96,3 @@ export interface ViewsApi {
-   setDefault: (id: string | null) => void;
+@@ -98,82 +97,98 @@ export interface ViewsApi {
    clearActive: () => void;
  }
--
+ 
 -export function useViews(options: {
 -  builtIn?: GridView[];
 -  storage?: StorageAdapter;
@@ -39,18 +38,60 @@ index f72efba..d68af6c 100644
 -
 -  useEffect(() => {
 -    if (!storage) return;
--    let cancelled = false;
--    const apply = (json: string | null) => {
--      if (cancelled) return;
--      const parsed = parseViews(json);
++/** Saved views: built-in views plus user views kept in `storage`. Angular port of React's `useViews`. */
++export function injectViews(
++  options: () => {
++    builtIn?: GridView[];
++    storage?: StorageAdapter;
++    storageKey?: string;
++    config: GridConfig;
++    applyConfig: (config: GridConfigInput) => void;
++    copySuffix: string;
++    /** What applying a config does to it beyond merging (sanitizing against the current columns). */
++    normalize?: (config: GridConfig) => GridConfig;
++  },
++): ViewsApi {
++  const opts = computed(options);
++  const storage = computed(() => opts().storage);
++  const key = computed(() => {
++    const storageKey = opts().storageKey;
++    return storageKey ? `${storageKey}:${VIEWS_KEY}` : VIEWS_KEY;
++  });
++  const builtIn = computed(() => opts().builtIn);
++  const builtInViews = computed(() => (builtIn() ?? []).map((v) => ({ ...v, readOnly: true })));
++  const config = computed(() => opts().config);
++  const userState = signal<ViewsState>({ views: [], activeViewId: null, defaultViewId: null });
++  let loaded = !untracked(storage);
++
++  const state = computed<ViewsState>(() => {
++    const user = userState();
++    return { ...user, views: [...builtInViews(), ...user.views.filter((v) => !v.readOnly)] };
++  });
++
++  effect((onCleanup) => {
++    const store = storage();
++    const storeKey = key();
++    if (!store) return;
+     let cancelled = false;
+     const apply = (json: string | null) => {
+       if (cancelled) return;
+       const parsed = parseViews(json);
 -      setUserState((s) => ({ ...s, ...parsed, views: parsed.views ?? s.views }));
 -      loaded.current = true;
--    };
++      userState.update((s) => ({ ...s, ...parsed, views: parsed.views ?? s.views }));
++      loaded = true;
+     };
 -    const result = storage.get(key);
 -    if (result instanceof Promise) result.then(apply, () => apply(null));
 -    else apply(result);
 -    return () => {
--      cancelled = true;
++    untracked(() => {
++      const result = store.get(storeKey);
++      if (result instanceof Promise) result.then(apply, () => apply(null));
++      else apply(result);
++    });
++    onCleanup(() => {
+       cancelled = true;
 -    };
 -  }, [storage, key]);
 -
@@ -74,24 +115,60 @@ index f72efba..d68af6c 100644
 -    },
 -    [state.views, change],
 -  );
--
++    });
++  });
+ 
 -  // Sanitizing and comparing configs isn't free: only when the views or the config change, not on every render.
 -  const normalizeRef = useRef(normalize);
 -  normalizeRef.current = normalize;
 -  const modified = useMemo(() => isViewModified(state, config, normalizeRef.current), [state, config]);
--  return {
++  const change = (fn: (s: ViewsState) => ViewsState) => {
++    const store = untracked(storage);
++    const storeKey = untracked(key);
++    const views = untracked(builtInViews);
++    userState.update((prev) => {
++      const next = fn({ ...prev, views: [...views, ...prev.views] });
++      if (store && loaded) void store.set(storeKey, serializeViews(next));
++      return { ...next, views: next.views.filter((v) => !v.readOnly) };
++    });
++  };
++
++  const apply = (id: string) => {
++    const view = untracked(state).views.find((v) => v.id === id);
++    if (!view) return;
++    untracked(opts).applyConfig(view.config);
++    change((s) => ({ ...s, activeViewId: id }));
++  };
++
++  // Sanitizing and comparing configs isn't free: only when the views or the config change.
++  const modified = computed(() => isViewModified(state(), config(), untracked(opts).normalize));
++  const activeView = computed(() => {
++    const s = state();
++    return s.views.find((v) => v.id === s.activeViewId);
++  });
+   return {
 -    state,
 -    activeView: state.views.find((v) => v.id === state.activeViewId),
 -    modified,
--    apply,
++    get state() {
++      return state();
++    },
++    get activeView() {
++      return activeView();
++    },
++    get modified() {
++      return modified();
++    },
+     apply,
 -    saveAsNew: (name) => change((s) => addView(s, name, config)),
--    saveActive: () => {
++    saveAsNew: (name) => change((s) => addView(s, name, untracked(config))),
+     saveActive: () => {
 -      if (state.activeViewId) change((s) => saveView(s, s.activeViewId as string, config));
--    },
--    rename: (id, name) => change((s) => renameView(s, id, name)),
++      if (untracked(state).activeViewId) change((s) => saveView(s, s.activeViewId as string, untracked(config)));
+     },
+     rename: (id, name) => change((s) => renameView(s, id, name)),
 -    duplicate: (id) => change((s) => duplicateView(s, id, copySuffix)),
--    remove: (id) => change((s) => deleteView(s, id)),
--    setDefault: (id) => change((s) => setDefaultView(s, id)),
--    clearActive: () => change((s) => ({ ...s, activeViewId: null })),
--  };
--}
++    duplicate: (id) => change((s) => duplicateView(s, id, untracked(opts).copySuffix)),
+     remove: (id) => change((s) => deleteView(s, id)),
+     setDefault: (id) => change((s) => setDefaultView(s, id)),
+     clearActive: () => change((s) => ({ ...s, activeViewId: null })),
