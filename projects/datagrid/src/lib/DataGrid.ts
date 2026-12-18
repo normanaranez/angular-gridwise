@@ -53,6 +53,7 @@ import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
 import { Toolbar } from './components/Toolbar/Toolbar';
+import { Pager } from './features/pagination/Pager';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
@@ -104,7 +105,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -217,6 +218,9 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
             />
         }
       </div>
+      @if (grid.pagination) {
+        <nav gw-pager></nav>
+      }
       <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
         <span>{{ footerText() }}</span>
         <span>{{ grid.data.status === 'loadingMore' ? grid.locale.loadingMore : '' }}{{ grid.selection.count ? ' ' + grid.locale.rowsSelected(grid.selection.count) : '' }}</span>
@@ -1265,6 +1269,26 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           el?.focus({ preventScroll: true });
         });
         onCleanup(() => cancelAnimationFrame(id));
+      });
+    });
+
+    // A new page: start at its top, and keep keyboard focus on a row that is on screen. Angular: a component effect runs
+    // before its view refreshes, so the focused row is still in the DOM here (React reads it during render).
+    let lastPageKey = '';
+    effect(() => {
+      const p = this.grid.pagination;
+      const pageKey = p ? `${p.pageIndex}:${p.pageSize}` : '';
+      untracked(() => {
+        if (lastPageKey === pageKey) return;
+        const first = lastPageKey === '' && !!p;
+        lastPageKey = pageKey;
+        const scroll = this.scrollEl();
+        if (first || !scroll || !this.browser) return;
+        const gridHadFocus = scroll.contains(document.activeElement);
+        scroll.scrollTop = 0;
+        const cell = this.grid.table.getFocusedCell();
+        const row = this.grid.rows[0];
+        if (cell && row && gridHadFocus) this.focusCell(row.id, cell.column.id, 0);
       });
     });
 
