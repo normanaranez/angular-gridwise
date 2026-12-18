@@ -1,0 +1,165 @@
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { FlexRender, type RowData } from '@tanstack/angular-table';
+import type { GridHeader } from '../../types';
+import { injectGridUi } from '../GridContext';
+import { ResizeHandle } from '../../features/resize/ResizeHandle';
+import { SortIndicator } from '../../features/sort/SortIndicator';
+import { Icon } from '../Icons';
+import { isSystemColumn } from '../../core/columns';
+
+const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
+const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
+
+/**
+ * A header cell. Angular: column drag and drop, the header menu and the filter popover come with Phase 4b; the
+ * buttons that open them are already here, so the markup is React's.
+ */
+@Component({
+  selector: '[gw-header-cell]',
+  imports: [FlexRender, ResizeHandle, SortIndicator, Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'columnheader',
+    tabindex: '0',
+    '[attr.aria-colindex]': 'ariaColIndex()',
+    '[attr.aria-colspan]': 'isGroup() ? header().colSpan : null',
+    '[attr.aria-sort]': 'ariaSort()',
+    '[attr.data-col-id]': 'id()',
+    '[attr.data-header-group]': 'isGroup() || null',
+    '(click)': 'onClick($event)',
+    '(keydown)': 'onKeyDown($event)',
+    '(contextmenu)': 'onContextMenu($event)',
+    '[class]': 'cls()',
+    // Spanning rows: grow upwards over the placeholders above (painted on top of them, as `relative` comes later).
+    '[style.height.px]': 'rowSpan() > 1 ? ui.headerHeight() * rowSpan() : null',
+    '[style.margin-top.px]': 'rowSpan() > 1 ? -ui.headerHeight() * (rowSpan() - 1) : null',
+    '[style.width.px]': 'header().getSize()',
+    '[style.opacity]': '1',
+    '[style.font-weight]': "'var(--dg-header-font-weight)'",
+    '[style.background-color]': 'headerBg() ?? null',
+  },
+  template: `
+    <div [class]="'flex min-w-0 flex-1 items-center gap-1 ' + justify[align().headerAlign]">
+      <span [class]="'truncate ' + textAlign[align().headerAlign]">
+        @if (!header().isPlaceholder) {
+          <ng-template [flexRender]="header().column.columnDef.header" [flexRenderProps]="context()" let-value>{{ value }}</ng-template>
+        }
+      </span>
+      <gw-sort-indicator [direction]="sorted()" [index]="header().column.getSortIndex()" [multi]="ui.grid.config.sorting.length > 1" />
+    </div>
+    @if (filtered()) {
+      <span class="shrink-0 text-dg-accent" role="img" [attr.aria-label]="ui.grid.locale.activeFilters">
+        <svg gwIcon="filter" [attr.fill]="'currentColor'" [width]="12" [height]="12"></svg>
+      </span>
+    }
+    @if (canFilter() || !isSystem()) {
+      <span
+        [class]="'absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ' + (menuOpen() || filterOpen() ? 'opacity-100' : '')"
+        [style.background-color]="headerBg() ?? null"
+      >
+        @if (canFilter()) {
+          <button
+            type="button"
+            [attr.aria-label]="ui.grid.locale.filter + ' ' + label()"
+            aria-haspopup="dialog"
+            [attr.aria-expanded]="filterOpen()"
+            (pointerdown)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation(); ui.filterOpenFor.set(filterOpen() ? null : id())"
+            [class]="'rounded p-0.5 hover:bg-dg-hover ' + (filtered() ? 'text-dg-accent' : 'text-dg-muted')"
+          >
+            <svg gwIcon="filter" [attr.fill]="filtered() ? 'currentColor' : 'none'"></svg>
+          </button>
+        }
+        @if (!isSystem()) {
+          <button
+            type="button"
+            [attr.aria-label]="ui.grid.locale.columnMenu(label())"
+            aria-haspopup="menu"
+            [attr.aria-expanded]="menuOpen()"
+            (pointerdown)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+            (click)="$event.stopPropagation(); menuOpen.set(!menuOpen())"
+            class="rounded p-0.5 text-dg-muted hover:bg-dg-hover"
+          >
+            <svg gwIcon="menu"></svg>
+          </button>
+        }
+      </span>
+    }
+    @if (header().column.getCanResize() && !isSystem()) {
+      <div gw-resize-handle [header]="header()" [label]="ui.grid.locale.resizeColumn(label())" (autosize)="autosize()"></div>
+    }
+  `,
+})
+export class HeaderCell<TData extends RowData> {
+  protected readonly ui = injectGridUi<TData>();
+  readonly header = input.required<GridHeader<TData>>();
+  /** Number of header rows this cell spans (leaf columns span the remaining rows). */
+  readonly rowSpan = input.required<number>();
+  readonly ariaColIndex = input.required<number | undefined>();
+
+  protected readonly justify = justify;
+  protected readonly textAlign = textAlign;
+  protected readonly menuOpen = signal(false);
+
+  protected readonly id = computed(() => this.header().column.id);
+  protected readonly isGroup = computed(() => this.header().subHeaders.length > 0 || this.header().column.columns.length > 0);
+  protected readonly isSystem = computed(() => isSystemColumn(this.id()));
+  protected readonly label = computed(() => this.ui.grid.getLabel(this.id()));
+  protected readonly align = computed(() => this.ui.grid.actions.getAlign(this.id()));
+  protected readonly headerBg = computed(() => this.header().column.columnDef.meta?.headerBgColor);
+  protected readonly filterOpen = computed(() => this.ui.filterOpenFor() === this.id());
+  protected readonly context = computed(() => this.header().getContext());
+  protected readonly sorted = computed(() => this.header().column.getIsSorted());
+  protected readonly canSort = computed(() => !this.isGroup() && this.header().column.getCanSort());
+  protected readonly canFilter = computed(() => !this.isGroup() && !this.isSystem() && this.header().column.getCanFilter());
+  protected readonly filtered = computed(() => !this.isGroup() && this.header().column.getIsFiltered());
+  protected readonly ariaSort = computed(() => {
+    const s = this.sorted();
+    return s === 'asc' ? 'ascending' : s === 'desc' ? 'descending' : this.canSort() ? 'none' : null;
+  });
+  protected readonly cls = computed(
+    () =>
+      `dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${this.canSort() ? 'cursor-pointer' : ''}  ${this.ui.classNames().headerCell ?? ''}`,
+  );
+
+  protected onClick(e: MouseEvent): void {
+    if (!this.canSort()) return;
+    this.header().column.getToggleSortingHandler()?.(e);
+  }
+
+  protected onKeyDown(e: KeyboardEvent): void {
+    if (e.target !== e.currentTarget || e.defaultPrevented) return;
+    if (e.key === 'Enter' && this.canSort()) {
+      e.preventDefault();
+      this.header().column.toggleSorting(undefined, e.shiftKey);
+    } else if (e.key === 'ArrowDown' && e.altKey && this.canFilter()) {
+      e.preventDefault();
+      this.ui.filterOpenFor.set(this.id());
+    } else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+      e.preventDefault();
+      this.menuOpen.set(true);
+    }
+  }
+
+  protected onContextMenu(e: MouseEvent): void {
+    if (this.isSystem()) return;
+    e.preventDefault();
+    this.menuOpen.set(true);
+  }
+
+  protected autosize(): void {
+    this.ui.autosize(this.header().getLeafHeaders().map((h) => h.column.id));
+  }
+}
+
+@Component({
+  selector: '[gw-placeholder-header-cell]',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { 'aria-hidden': 'true', class: 'h-full shrink-0 border-e border-dg-border bg-dg-header', '[style.width.px]': 'width()' },
+  template: '',
+})
+export class PlaceholderHeaderCell {
+  readonly width = input.required<number>();
+}

@@ -1,0 +1,105 @@
+import { ChangeDetectionStrategy, Component, computed, effect, input, untracked } from '@angular/core';
+import { injectThrottler } from '@tanstack/angular-pacer';
+import type { RowData } from '@tanstack/angular-table';
+import { injectGridUi } from '../GridContext';
+import { Row, SkeletonRow } from './Row';
+import { isNearEnd } from '../../features/infinite/useInfiniteRows';
+import { isServerNode } from '../../features/grouping/serverGroups';
+
+export const LOADING_MORE_ROWS = 3;
+
+/** The virtualized body. Triggers the next page when the user scrolls near the end. */
+@Component({
+  selector: '[gw-virtual-body]',
+  imports: [Row, SkeletonRow],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    role: 'rowgroup',
+    '[class]': "'relative ' + (ui.classNames().body ?? '')",
+    '[style.height.px]': 'ui.rowVirtualizer.getTotalSize() + (showEnd() ? 32 : 0)',
+    '[style.width.px]': 'ui.layout().totalWidth',
+  },
+  template: `
+    @for (item of items(); track item.key) {
+      @if (ui.grid.rows[item.index]; as row) {
+        <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="ui.grid.selection.isSelected(row.id)"></div>
+      } @else {
+        <div gw-skeleton-row [start]="item.start" [index]="item.index"></div>
+      }
+    }
+    @if (showEnd()) {
+      <div
+        class="absolute start-0 flex h-8 items-center justify-center text-xs text-dg-muted"
+        [style.top.px]="ui.rowVirtualizer.getTotalSize()"
+        [style.width.px]="endWidth()"
+      >
+        {{ ui.grid.locale.endOfData }}
+      </div>
+    }
+  `,
+})
+export class VirtualBody<TData extends RowData> {
+  protected readonly ui = injectGridUi<TData>();
+  readonly threshold = input.required<number>();
+
+  protected readonly items = computed(() => this.ui.rowVirtualizer.getVirtualItems());
+  private readonly lastIndex = computed(() => {
+    const items = this.items();
+    return items[items.length - 1]?.index ?? -1;
+  });
+  private endFired = false;
+
+  protected readonly showEnd = computed(() => {
+    const { data, rows } = this.ui.grid;
+    return data.isServer && !data.hasNextPage && rows.length > 0 && data.status === 'success';
+  });
+  protected readonly endWidth = computed(() => Math.min(this.ui.layout().totalWidth, this.ui.scrollEl()?.clientWidth ?? this.ui.layout().totalWidth));
+
+  // Throttled "near the bottom" check (scroll fires far more often than needed).
+  private readonly check = injectThrottler(
+    (last: number) => {
+      const { rows, data } = this.ui.grid;
+      if (!isNearEnd(last, rows.length, this.threshold())) return;
+      if (data.hasNextPage && !data.isFetching && data.status !== 'error') data.fetchNextPage();
+      if (!data.hasNextPage && rows.length > 0 && last >= rows.length - 1 && !this.endFired) {
+        this.endFired = true;
+        this.ui.props().onScrollEnd?.();
+      }
+    },
+    { wait: 100, leading: true, trailing: true },
+  );
+
+  constructor() {
+    effect(() => {
+      const last = this.lastIndex();
+      const count = this.ui.grid.rows.length;
+      // Angular: React's dependency list.
+      void this.ui.grid.data.hasNextPage;
+      void this.ui.grid.data.isFetching;
+      if (last >= 0 || count === 0) untracked(() => this.check.maybeExecute(last));
+    });
+
+    effect(() => {
+      if (this.ui.grid.data.hasNextPage) this.endFired = false;
+    });
+
+    // Server groups page through "more" rows, which load when they mount. Start the ones within `threshold` rows below
+    // the window too, like the top-level infinite scroll does.
+    effect(() => {
+      const serverGroups = this.ui.grid.serverGroups;
+      const rows = this.ui.grid.rows;
+      const lastIndex = this.lastIndex();
+      const threshold = this.threshold();
+      if (!serverGroups || lastIndex < 0) return;
+      const end = Math.min(rows.length - 1, lastIndex + threshold);
+      untracked(() => {
+        for (let i = lastIndex + 1; i <= end; i++) {
+          const node = rows[i]?.original;
+          if (isServerNode(node) && node.__dgServer === 'more' && (node.status === 'idle' || node.status === 'success')) {
+            serverGroups.loadMore(node);
+          }
+        }
+      });
+    });
+  }
+}
