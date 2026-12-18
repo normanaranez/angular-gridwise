@@ -1,16 +1,16 @@
 diff --git a/react b/angular
-index 0f863bc..f0b0cd0 100644
+index 0f863bc..3188a06 100644
 --- a/react
 +++ b/angular
-@@ -1,170 +1,33 @@
+@@ -1,17 +1,33 @@
 -import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
--import userEvent from '@testing-library/user-event';
++import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
+ import userEvent from '@testing-library/user-event';
 -import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src/lib';
 -import { CellErrorBoundary } from '../../src/lib/components/Body/CellErrorBoundary';
-+import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
 +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 +import { renderGrid } from '../helpers/renderGrid'; // Angular
-+import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
++import type { ConfigChangeMeta, DataGridProps, GridColumnDef, GridConfig } from '../../src/lib/types'; // Angular
  import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
  
  /* --------------------------------- helpers -------------------------------- */
@@ -30,45 +30,52 @@ index 0f863bc..f0b0cd0 100644
    return el;
  };
  
--const justifyOf = (el: Element | null | undefined): string | undefined => el?.className.match(/justify-(start|center|end)/)?.[1];
--
--/** Alignment of the header label (its content wrapper). */
--const headerAlign = (id: string) => justifyOf(headerOf(id).querySelector(':scope > div'));
--
--/** Alignments of every rendered body cell of a column (deduplicated). */
--const cellAligns = (id: string) => {
--  const cells = Array.from(document.querySelectorAll(`[role="gridcell"][data-col-id="${id}"]`));
--  expect(cells.length).toBeGreaterThan(0);
--  return [...new Set(cells.map(justifyOf))];
--};
--
- /** Text of one column's cells, in row order. */
- const columnText = (id: string) =>
-   Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
-     .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
-     .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
++/** Text of one column's cells, in row order. */
++const columnText = (id: string) =>
++  Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
++    .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
++    .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
++
+ const justifyOf = (el: Element | null | undefined): string | undefined => el?.className.match(/justify-(start|center|end)/)?.[1];
  
+ /** Alignment of the header label (its content wrapper). */
+@@ -24,24 +40,22 @@ const cellAligns = (id: string) => {
+   return [...new Set(cells.map(justifyOf))];
+ };
+ 
+-/** Text of one column's cells, in row order. */
+-const columnText = (id: string) =>
+-  Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
+-    .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
+-    .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
+-
 -const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
--
--const openColumnMenu = async (label: string) => {
++// Angular: userEvent awaits its own events; settle() then lets the grid render the result (React's act()).
++const click = async (el: Element) => {
++  await userEvent.click(el);
++  await settle();
++};
+ 
+ const openColumnMenu = async (label: string) => {
 -  await userEvent.click(screen.getByRole('button', { name: `${label} column menu` }));
--  return screen.findByRole('menu');
--};
--
--/* -------------------------------- alignment ------------------------------- */
--
--describe('alignment independence', () => {
++  await click(screen.getByRole('button', { name: `${label} column menu` }));
+   return screen.findByRole('menu');
+ };
+ 
+ /* -------------------------------- alignment ------------------------------- */
+ 
+ describe('alignment independence', () => {
 -  it('defaults: numbers right (header follows), text left', () => {
 -    render(<DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} />);
--    expect(headerAlign('age')).toBe('end');
--    expect(cellAligns('age')).toEqual(['end']);
--    expect(headerAlign('firstName')).toBe('start');
--    expect(cellAligns('firstName')).toEqual(['start']);
--  });
--
--  it('changing cell alignment from the header menu does not move the header label', async () => {
--    const changes: ConfigChangeMeta[] = [];
--    let last: GridConfig | undefined;
++  it('defaults: numbers right (header follows), text left', async () => {
++    await render({ columns: flatColumns, data: makePeople(5), getRowId: (r) => r.id });
+     expect(headerAlign('age')).toBe('end');
+     expect(cellAligns('age')).toEqual(['end']);
+     expect(headerAlign('firstName')).toBe('start');
+@@ -51,19 +65,17 @@ describe('alignment independence', () => {
+   it('changing cell alignment from the header menu does not move the header label', async () => {
+     const changes: ConfigChangeMeta[] = [];
+     let last: GridConfig | undefined;
 -    render(
 -      <DataGrid
 -        columns={flatColumns}
@@ -80,15 +87,25 @@ index 0f863bc..f0b0cd0 100644
 -        }}
 -      />,
 -    );
--    const menu = await openColumnMenu('Age');
++    await render({
++      columns: flatColumns,
++      data: makePeople(5),
++      getRowId: (r) => r.id,
++      onConfigChange: (c, change) => {
++        last = c;
++        changes.push(change);
++      },
++    });
+     const menu = await openColumnMenu('Age');
 -    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align left/ }));
--
--    expect(cellAligns('age')).toEqual(['start']);
--    expect(headerAlign('age')).toBe('end');
--    expect(changes.find((c) => c.type === 'align')).toEqual({ type: 'align', columnId: 'age', target: 'cell', from: 'right', to: 'left' });
--    expect(last?.alignment).toEqual({ age: { align: 'left' } });
--  });
--
++    await click(within(menu).getByRole('menuitemcheckbox', { name: /Align left/ }));
+ 
+     expect(cellAligns('age')).toEqual(['start']);
+     expect(headerAlign('age')).toBe('end');
+@@ -71,37 +83,35 @@ describe('alignment independence', () => {
+     expect(last?.alignment).toEqual({ age: { align: 'left' } });
+   });
+ 
 -  it('a header alignment in config does not change the cells, and vice versa', () => {
 -    render(
 -      <DataGrid
@@ -98,36 +115,46 @@ index 0f863bc..f0b0cd0 100644
 -        initialConfig={{ alignment: { firstName: { headerAlign: 'right' }, lastName: { align: 'center' } } }}
 -      />,
 -    );
--    expect(headerAlign('firstName')).toBe('end');
--    expect(cellAligns('firstName')).toEqual(['start']);
--    expect(cellAligns('lastName')).toEqual(['center']);
--    expect(headerAlign('lastName')).toBe('start');
--  });
--
++  it('a header alignment in config does not change the cells, and vice versa', async () => {
++    await render({
++      columns: flatColumns,
++      data: makePeople(5),
++      getRowId: (r) => r.id,
++      initialConfig: { alignment: { firstName: { headerAlign: 'right' }, lastName: { align: 'center' } } },
++    });
+     expect(headerAlign('firstName')).toBe('end');
+     expect(cellAligns('firstName')).toEqual(['start']);
+     expect(cellAligns('lastName')).toEqual(['center']);
+     expect(headerAlign('lastName')).toBe('start');
+   });
+ 
 -  it('meta.headerAlign and meta.align are independent', () => {
--    const columns: GridColumnDef<Person>[] = [
--      { accessorKey: 'firstName', header: 'First name', meta: { align: 'right', headerAlign: 'center' } },
--    ];
++  it('meta.headerAlign and meta.align are independent', async () => {
+     const columns: GridColumnDef<Person>[] = [
+       { accessorKey: 'firstName', header: 'First name', meta: { align: 'right', headerAlign: 'center' } },
+     ];
 -    render(<DataGrid columns={columns} data={makePeople(3)} getRowId={(r) => r.id} />);
--    expect(headerAlign('firstName')).toBe('center');
--    expect(cellAligns('firstName')).toEqual(['end']);
--  });
--
--  it('aligning a group header from its menu changes only that group header', async () => {
++    await render({ columns, data: makePeople(3), getRowId: (r) => r.id });
+     expect(headerAlign('firstName')).toBe('center');
+     expect(cellAligns('firstName')).toEqual(['end']);
+   });
+ 
+   it('aligning a group header from its menu changes only that group header', async () => {
 -    render(<DataGrid columns={groupedColumns} data={makePeople(5)} getRowId={(r) => r.id} />);
--    expect(headerAlign('name')).toBe('center');
--    const menu = await openColumnMenu('Name');
--    // Group menus have no sort/filter entries and align the header itself.
--    expect(within(menu).queryByRole('menuitemcheckbox', { name: /Sort ascending/ })).toBeNull();
++    await render({ columns: groupedColumns, data: makePeople(5), getRowId: (r) => r.id });
+     expect(headerAlign('name')).toBe('center');
+     const menu = await openColumnMenu('Name');
+     // Group menus have no sort/filter entries and align the header itself.
+     expect(within(menu).queryByRole('menuitemcheckbox', { name: /Sort ascending/ })).toBeNull();
 -    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align right/ }));
--
--    expect(headerAlign('name')).toBe('end');
--    expect(headerAlign('firstName')).toBe('start');
--    expect(headerAlign('lastName')).toBe('start');
--    expect(cellAligns('firstName')).toEqual(['start']);
--    expect(cellAligns('lastName')).toEqual(['start']);
--  });
--
++    await click(within(menu).getByRole('menuitemcheckbox', { name: /Align right/ }));
+ 
+     expect(headerAlign('name')).toBe('end');
+     expect(headerAlign('firstName')).toBe('start');
+@@ -110,61 +120,36 @@ describe('alignment independence', () => {
+     expect(cellAligns('lastName')).toEqual(['start']);
+   });
+ 
 -  it('undo restores the previous alignment', async () => {
 -    // sortable: false isolates this from the menu-click-sorts bug below.
 -    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
@@ -139,11 +166,12 @@ index 0f863bc..f0b0cd0 100644
 -    expect(cellAligns('firstName')).toEqual(['start']);
 -    expect(headerAlign('firstName')).toBe('start');
 -  });
--});
--
--/* ------------------------- header popover click-through ------------------------ */
--
--describe('header popovers', () => {
++  // TASK4: 'undo restores the previous alignment' (the toolbar's Undo button).
+ });
+ 
+ /* ------------------------- header popover click-through ------------------------ */
+ 
+ describe('header popovers', () => {
 -  // Regression (fixed): HeaderMenu and the column filter Popover are rendered with
 -  // createPortal *inside* HeaderCell. React synthetic events bubble through
 -  // portals along the React tree, and Popover only stops keydown propagation,
@@ -152,15 +180,18 @@ index 0f863bc..f0b0cd0 100644
 -  // "First name" menu also sorts by First name (aria-sort becomes "ascending";
 -  // onConfigChange receives an extra { type: 'sort' } change, and Undo then
 -  // reverts the sort instead of the alignment).
--  it('choosing a header menu item does not sort the column', async () => {
--    const onSortChange = vi.fn();
++  // Regression (fixed in React): a click inside the menu or filter popover must not reach the header's click handler.
+   it('choosing a header menu item does not sort the column', async () => {
+     const onSortChange = vi.fn();
 -    render(<DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
--    const menu = await openColumnMenu('First name');
++    await render({ columns: flatColumns, data: makePeople(5), getRowId: (r) => r.id, onSortChange });
+     const menu = await openColumnMenu('First name');
 -    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
--    expect(onSortChange).not.toHaveBeenCalled();
--    expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
--  });
--
++    await click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+     expect(onSortChange).not.toHaveBeenCalled();
+     expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
+   });
+ 
 -  // Same root cause as above, for the column filter popover.
 -  it('clicking inside the column filter popover does not sort the column', async () => {
 -    const onSortChange = vi.fn();
@@ -170,24 +201,27 @@ index 0f863bc..f0b0cd0 100644
 -    await userEvent.click(dialog);
 -    expect(onSortChange).not.toHaveBeenCalled();
 -  });
--
--  it('the menu sort items sort as labelled', async () => {
--    const onSortChange = vi.fn();
--    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'lastName', header: 'Last name' }];
++  // TASK3: 'clicking inside the column filter popover does not sort the column'.
+ 
+   it('the menu sort items sort as labelled', async () => {
+     const onSortChange = vi.fn();
+     const columns: GridColumnDef<Person>[] = [{ accessorKey: 'lastName', header: 'Last name' }];
 -    render(<DataGrid columns={columns} data={makePeople(3)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
--    const menu = await openColumnMenu('Last name');
++    await render({ columns, data: makePeople(3), getRowId: (r) => r.id, onSortChange });
+     const menu = await openColumnMenu('Last name');
 -    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Sort descending/ }));
--    // The first call is the menu action; see the click-through bug above for any extra call.
--    expect(onSortChange.mock.calls[0]?.[0]).toEqual([{ id: 'lastName', desc: true }]);
--  });
--});
--
++    await click(within(menu).getByRole('menuitemcheckbox', { name: /Sort descending/ }));
+     // The first call is the menu action; see the click-through bug above for any extra call.
+     expect(onSortChange.mock.calls[0]?.[0]).toEqual([{ id: 'lastName', desc: true }]);
+   });
+ });
+ 
 -/* ---------------------------- cell error boundary -------------------------- */
 +/* --------------------------- CellErrorBoundary ---------------------------- */
  
  describe('CellErrorBoundary', () => {
    let consoleError: ReturnType<typeof vi.spyOn>;
-@@ -176,7 +39,7 @@ describe('CellErrorBoundary', () => {
+@@ -176,7 +161,7 @@ describe('CellErrorBoundary', () => {
      consoleError.mockRestore();
    });
  
@@ -196,7 +230,7 @@ index 0f863bc..f0b0cd0 100644
      const onRenderError = vi.fn<(e: unknown, info: { rowId: string; columnId: string }) => void>();
      const columns: GridColumnDef<Person>[] = [
        { accessorKey: 'firstName', header: 'First name' },
-@@ -185,11 +48,11 @@ describe('CellErrorBoundary', () => {
+@@ -185,11 +170,11 @@ describe('CellErrorBoundary', () => {
          header: 'City',
          cell: (ctx) => {
            if (ctx.row.original.id === '2') throw new Error('bad cell');
@@ -210,7 +244,7 @@ index 0f863bc..f0b0cd0 100644
  
      const grid = screen.getByRole('grid');
      expect(within(grid).getAllByRole('img', { name: 'Error' })).toHaveLength(1);
-@@ -204,64 +67,61 @@ describe('CellErrorBoundary', () => {
+@@ -204,64 +189,61 @@ describe('CellErrorBoundary', () => {
      expect(onRenderError).toHaveBeenCalledWith(expect.any(Error), { rowId: '2', columnId: 'city' });
    });
  
@@ -311,7 +345,7 @@ index 0f863bc..f0b0cd0 100644
      const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
      expect(content?.className).toContain('text-start');
    });
-@@ -273,52 +133,61 @@ describe('sorting from the header', () => {
+@@ -273,52 +255,61 @@ describe('sorting from the header', () => {
    // Ages 24, 23, 22, 21, 20 in data order.
    const data = makePeople(5).reverse();
  
@@ -381,7 +415,7 @@ index 0f863bc..f0b0cd0 100644
      expect(onSortChange).toHaveBeenLastCalledWith([
        { id: 'city', desc: false },
        { id: 'lastName', desc: false },
-@@ -327,82 +196,22 @@ describe('sorting from the header', () => {
+@@ -327,82 +318,22 @@ describe('sorting from the header', () => {
      expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
      // Plain Enter replaces the multi-sort.
      fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });

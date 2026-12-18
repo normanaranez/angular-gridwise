@@ -1,22 +1,23 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, signal, viewChild } from '@angular/core';
 import { FlexRender, type RowData } from '@tanstack/angular-table';
 import type { GridHeader } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { Icon } from '../Icons';
+import { HeaderMenu } from './HeaderMenu';
 import { isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
 
 /**
- * A header cell. Angular: column drag and drop, the header menu and the filter popover come with Phase 4b; the
- * buttons that open them are already here, so the markup is React's.
+ * A header cell. Angular: column drag and drop and the filter popover come later in Phase 4b; the button that opens
+ * the filter is already here, so the markup is React's.
  */
 @Component({
   selector: '[gw-header-cell]',
-  imports: [FlexRender, ResizeHandle, SortIndicator, Icon],
+  imports: [FlexRender, ResizeHandle, SortIndicator, Icon, HeaderMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'columnheader',
@@ -73,6 +74,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
         }
         @if (!isSystem()) {
           <button
+            #menuBtn
             type="button"
             [attr.aria-label]="ui.grid.locale.columnMenu(label())"
             aria-haspopup="menu"
@@ -86,6 +88,9 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
           </button>
         }
       </span>
+    }
+    @if (menuOpen()) {
+      <gw-header-menu [column]="header().column" [isGroup]="isGroup()" [anchor]="menuBtn()?.nativeElement" [open]="true" (closed)="menuOpen.set(false)" />
     }
     @if (header().column.getCanResize() && !isSystem()) {
       <div gw-resize-handle [header]="header()" [label]="ui.grid.locale.resizeColumn(label())" (autosize)="autosize()"></div>
@@ -102,6 +107,7 @@ export class HeaderCell<TData extends RowData> {
   protected readonly justify = justify;
   protected readonly textAlign = textAlign;
   protected readonly menuOpen = signal(false);
+  protected readonly menuBtn = viewChild<ElementRef<HTMLButtonElement>>('menuBtn');
 
   protected readonly id = computed(() => this.header().column.id);
   protected readonly isGroup = computed(() => this.header().subHeaders.length > 0 || this.header().column.columns.length > 0);
