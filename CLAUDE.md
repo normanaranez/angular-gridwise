@@ -51,6 +51,7 @@ Run from the repo root.
 | `pnpm build` | Library (`dist/datagrid`, incl. `styles.css`), then docs |
 | `pnpm size` | Bundle budgets in `.size-limit.json` |
 | `pnpm check:drift` | Copied files still match React at the pinned commit |
+| `pnpm check:pack` | The packed library installs and resolves every entry through its `exports` (after `pnpm build:lib`) |
 | `pnpm test:e2e:docker [spec…]` | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
@@ -107,3 +108,4 @@ Angular port:
 - 2026-12-17: Angular 22's compiler needs TypeScript `>=6.0 <6.1`; the workspace pins `~6.0`.
 - 2026-12-17: `@tanstack/angular-table` schedules auto resets (`autoResetExpanded`, page index…) in a microtask when the row model is *read* after a change. A test that asserts right after `data.set()` sees the old state; settle by reading the row model, awaiting a macrotask and `whenStable()`, then assert (`table.contract.spec.ts`).
 - 2026-12-18: The sibling `../react-gridwise` checkout is *ahead* of the pin (it had the `width` prop, which the Getting Started port picked up by mistake). Read React only with `git -C ../react-gridwise show <pin>:<path>` or an archive of the pin, never the working tree; newer React commits are listed in `docs/FEATURE_PARITY.md` until the pin moves.
+- 2026-12-18: tsconfig `paths` to `dist/datagrid` never reads the package's `exports`, so a broken map still compiles; and a check installed under `projects/datagrid` resolves `@gridwise/angular` to the workspace package itself (self-reference). `check-pack.mjs` installs the tarball under the repo root and takes the expected entries from the source manifest.

@@ -81,8 +81,13 @@ Phase 4's header, group-panel and virtualization e2e specs replace them.
 
 ## Repro template
 
-`projects/repro-template` is a CLI project that imports the **built** package (`paths` → `dist/datagrid`), so a
-broken export fails `e2e/repro-template.spec.ts` even when the docs (which use source) build. A folder of a CLI
+`projects/repro-template` is a CLI project that imports the **built** package (`paths` → `dist/datagrid`), so
+`e2e/repro-template.spec.ts` catches a build that breaks the compiled library. It does **not** check the `exports`
+map: `paths` resolves the folder through `types`/`module` and never reads `exports`. That is
+`scripts/check-pack.mjs` (`pnpm check:pack`, run by `buildOutput.spec` after a build): it `npm pack`s `dist/datagrid`,
+installs it into `.pack-check/node_modules` with no `paths`, and resolves every declared entry with tsc and esbuild. It
+lives at the repo root, never under `projects/datagrid`, whose package.json is also named `@gridwise/angular` (bundlers
+would self-reference it). A folder of a CLI
 workspace can't be forked on StackBlitz alone, so its README starts from StackBlitz's Angular starter and the npm
 package.
 

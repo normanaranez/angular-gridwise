@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -23,4 +24,10 @@ describe.runIf(built)('build output', () => {
   it('headless bundle does not import the angular-query adapter', () => {
     expect(read('fesm2022/gridwise-angular-headless.mjs')).not.toContain('@tanstack/angular-query');
   });
+
+  // The repro template reaches dist through tsconfig `paths`, which never reads `exports`; only a real install does.
+  it('the packed library resolves every entry through its exports map', () => {
+    const run = spawnSync('node', ['scripts/check-pack.mjs'], { encoding: 'utf8' });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+  }, 120_000);
 });
