@@ -117,6 +117,16 @@ export function injectGridConfig(options: () => UseGridConfigOptions): GridConfi
   let lastCoalesce: { key: string; at: number } | null = null;
   const historyVersion = signal(0);
   const historyChanged = () => historyVersion.update((n) => n + 1);
+  // Angular: React sets currentRef to the derived config on every render, and a recorded step re-renders; so once
+  // effects flush, a change a controlling parent didn't apply is dropped (`latest` keeps it only within the tick).
+  effect(() => {
+    historyVersion();
+    const derived = current();
+    untracked(() => {
+      seen = derived;
+      latest = derived;
+    });
+  });
 
   const persister = injectDebouncer(
     (next: GridConfig) => {

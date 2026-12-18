@@ -235,6 +235,12 @@ export interface DataGridInstance<TData extends RowData> {
 
 const EMPTY: never[] = [];
 const noop = () => undefined;
+/**
+ * Angular: a command (an action, a selection change) runs untracked, so an app `effect` that calls it doesn't come to
+ * depend on the grid state the command reads, and its own write can't re-run it. Queries (getters, `checkState`,
+ * `getAlign`…) stay tracked.
+ */
+const command = <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A): R => untracked(() => fn(...args));
 
 /**
  * The grid's logic without any markup: column model and rules, config with
@@ -875,8 +881,8 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
     clear: selectionBase.clear,
     setState: selectionBase.setState,
     setAnchor: selectionBase.setAnchor,
-    toggle,
-    handleRowClick,
+    toggle: command(toggle),
+    handleRowClick: command(handleRowClick),
     checkState,
     get count() {
       const t = treeState();
@@ -1055,7 +1061,7 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
 
   const actions: GridActions = {
     canMoveColumn: canMove,
-    moveColumn: (activeId, overId) => {
+    moveColumn: command((activeId: string, overId: string) => {
       const c = configRef.current;
       const index = columnIndex();
       const a = index.get(activeId);
@@ -1092,15 +1098,15 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
       }
       onColumnOrderChange?.(order, { columnId: activeId });
       return true;
-    },
-    pinColumn: pin,
-    cyclePin: (id) => {
+    }),
+    pinColumn: command(pin),
+    cyclePin: command((id: string) => {
       const side = pinSideOf(id);
       pin(id, side === false ? 'left' : side === 'left' ? 'right' : false);
-    },
+    }),
     getPinSide: pinSideOf,
     getAlign,
-    setAlign: (id, target, align) => {
+    setAlign: command((id: string, target: 'cell' | 'header', align: Align) => {
       const prev = getAlign(id);
       const key = target === 'cell' ? 'align' : 'headerAlign';
       if (prev[key] === align) return;
@@ -1108,8 +1114,8 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
         (c) => ({ ...c, alignment: { ...c.alignment, [id]: { ...c.alignment[id], [key]: align } } }),
         { type: 'align', columnId: id, target, from: prev[key], to: align },
       );
-    },
-    setVisibility: (ids, visible) => {
+    }),
+    setVisibility: command((ids: string[], visible: boolean) => {
       const index = columnIndex();
       const leafIds = ids.flatMap((id) => {
         const node = index.get(id);
@@ -1121,30 +1127,32 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
         for (const id of hideable) next[id] = visible;
         return next;
       });
-    },
-    setColumnFilter: (id, value) =>
+    }),
+    setColumnFilter: command((id: string, value: ColumnFilterValue | undefined) =>
       setFiltersConfig((prev) => {
         const rest = prev.filter((f) => f.id !== id);
         return value === undefined || isFilterEmpty(value) ? rest : [...rest, { id, value }];
       }),
-    clearFilters: () => {
+    ),
+    clearFilters: command(() => {
       update((c) => ({ ...c, columnFilters: [], globalFilter: '' }), { type: 'filter', columnId: null, value: undefined });
       onFilterChange?.([], '');
-    },
-    setGlobalFilter: (value) => setGlobalFilterConfig(value),
-    setSorting: (sorting) => setSortingConfig(sorting),
-    toggleSidebar: (open) => {
+    }),
+    setGlobalFilter: command((value: string) => setGlobalFilterConfig(value)),
+    setSorting: command((sorting: SortingState) => setSortingConfig(sorting)),
+    toggleSidebar: command((open?: boolean) => {
       const next = open ?? !configRef.current.sidebarOpen;
       update((c) => ({ ...c, sidebarOpen: next }), { type: 'sidebar', open: next }, { history: false });
-    },
-    setDensity: (density) => update((c) => ({ ...c, density }), { type: 'density', density }),
-    setGrouping: (grouping) => setGroupingConfig(grouping),
-    setColumnSizes: (sizes) =>
+    }),
+    setDensity: command((density: Density) => update((c) => ({ ...c, density }), { type: 'density', density })),
+    setGrouping: command((grouping: string[]) => setGroupingConfig(grouping)),
+    setColumnSizes: command((sizes: Record<string, number>) =>
       update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...sizes } }), {
         type: 'resize',
         columnIds: Object.keys(sizes),
       }),
-    resetColumn: (id) => {
+    ),
+    resetColumn: command((id: string) => {
       const node = columnIndex().get(id);
       const ids = node ? [...new Set([id, ...getLeafIds(node)])] : [id];
       update(
@@ -1170,8 +1178,8 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
         },
         { type: 'reset', columnId: id },
       );
-    },
-    resetColumns: () => configApi.reset(),
+    }),
+    resetColumns: command(() => configApi.reset()),
   };
 
   /* -------------------------------- views -------------------------------- */
@@ -1195,7 +1203,7 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
     return t
       ? {
           ...t,
-          expandAll: () =>
+          expandAll: command(() =>
             setExpanded(
               Object.fromEntries(
                 t.allIds
@@ -1206,7 +1214,8 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
                   .map((id) => [id, true]),
               ),
             ),
-          collapseAll: () => setExpanded({}),
+          ),
+          collapseAll: command(() => setExpanded({})),
         }
       : null;
   });
@@ -1242,7 +1251,7 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
       rowCount: pageRowCount(),
       canPreviousPage: index > 0,
       canNextPage: count === undefined ? data().hasNextPage : index < count - 1,
-      setPagination,
+      setPagination: command(setPagination),
     };
   });
 

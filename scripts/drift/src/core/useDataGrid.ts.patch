@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 1f69c01..304e77e 100644
+index 1f69c01..5e14022 100644
 --- a/react
 +++ b/angular
 @@ -1,9 +1,9 @@
@@ -83,7 +83,7 @@ index 1f69c01..304e77e 100644
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -227,188 +226,197 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -227,188 +226,203 @@ export interface DataGridInstance<TData extends RowData> {
    views: ViewsApi;
    /** The UI text in use: English merged with the `locale` option. */
    locale: GridLocale;
@@ -99,6 +99,12 @@ index 1f69c01..304e77e 100644
  const EMPTY: never[] = [];
 -const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
  const noop = () => undefined;
++/**
++ * Angular: a command (an action, a selection change) runs untracked, so an app `effect` that calls it doesn't come to
++ * depend on the grid state the command reads, and its own write can't re-run it. Queries (getters, `checkState`,
++ * `getAlign`…) stay tracked.
++ */
++const command = <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A): R => untracked(() => fn(...args));
  
  /**
   * The grid's logic without any markup: column model and rules, config with
@@ -412,7 +418,7 @@ index 1f69c01..304e77e 100644
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -426,17 +434,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -426,17 +440,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -433,7 +439,7 @@ index 1f69c01..304e77e 100644
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,332 +452,339 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -444,332 +458,339 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -1036,7 +1042,7 @@ index 1f69c01..304e77e 100644
      const set = new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds);
      const has = (id: string) => (state.mode === 'all' ? !set.has(id) : set.has(id));
      const t = treeStateRef.current;
-@@ -779,12 +794,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -779,12 +800,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      const out: TData[] = [];
      for (const r of leafByIdRef.current.values()) if (has(r.id)) out.push(r.original);
      return out;
@@ -1053,7 +1059,7 @@ index 1f69c01..304e77e 100644
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,90 +806,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -792,90 +812,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1186,8 +1192,8 @@ index 1f69c01..304e77e 100644
 +    clear: selectionBase.clear,
 +    setState: selectionBase.setState,
 +    setAnchor: selectionBase.setAnchor,
-+    toggle,
-+    handleRowClick,
++    toggle: command(toggle),
++    handleRowClick: command(handleRowClick),
 +    checkState,
 +    get count() {
 +      const t = treeState();
@@ -1228,7 +1234,7 @@ index 1f69c01..304e77e 100644
      getRow: getAnyRow,
      getSourceRow: (id) => {
        const t = treeStateRef.current;
-@@ -885,21 +910,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -885,21 +916,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        }
        const server = serverGroupsRef.current;
        if (server) return { row: server.loadedRows().find((r, i) => getRowId(r, i) === id), gone: false };
@@ -1257,7 +1263,7 @@ index 1f69c01..304e77e 100644
        // Same column positions as copy: range indexes without the system columns.
        const ordered = Object.entries(table.getCellSelectionColumnIndexes()).sort((x, y) => x[1] - y[1]);
        const data = ordered.filter(([id]) => !isSystemColumn(id));
-@@ -922,306 +947,354 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -922,306 +953,357 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
@@ -1464,7 +1470,7 @@ index 1f69c01..304e77e 100644
 -          onColumnPinningChange?.(pinning, { columnIds: getLeafIds(a), side: pinChange.to });
 +  const actions: GridActions = {
 +    canMoveColumn: canMove,
-+    moveColumn: (activeId, overId) => {
++    moveColumn: command((activeId: string, overId: string) => {
 +      const c = configRef.current;
 +      const index = columnIndex();
 +      const a = index.get(activeId);
@@ -1599,15 +1605,15 @@ index 1f69c01..304e77e 100644
 +      }
 +      onColumnOrderChange?.(order, { columnId: activeId });
 +      return true;
-+    },
-+    pinColumn: pin,
-+    cyclePin: (id) => {
++    }),
++    pinColumn: command(pin),
++    cyclePin: command((id: string) => {
 +      const side = pinSideOf(id);
 +      pin(id, side === false ? 'left' : side === 'left' ? 'right' : false);
-+    },
++    }),
 +    getPinSide: pinSideOf,
 +    getAlign,
-+    setAlign: (id, target, align) => {
++    setAlign: command((id: string, target: 'cell' | 'header', align: Align) => {
 +      const prev = getAlign(id);
 +      const key = target === 'cell' ? 'align' : 'headerAlign';
 +      if (prev[key] === align) return;
@@ -1615,8 +1621,8 @@ index 1f69c01..304e77e 100644
 +        (c) => ({ ...c, alignment: { ...c.alignment, [id]: { ...c.alignment[id], [key]: align } } }),
 +        { type: 'align', columnId: id, target, from: prev[key], to: align },
 +      );
-+    },
-+    setVisibility: (ids, visible) => {
++    }),
++    setVisibility: command((ids: string[], visible: boolean) => {
 +      const index = columnIndex();
 +      const leafIds = ids.flatMap((id) => {
 +        const node = index.get(id);
@@ -1628,30 +1634,32 @@ index 1f69c01..304e77e 100644
 +        for (const id of hideable) next[id] = visible;
 +        return next;
 +      });
-+    },
-+    setColumnFilter: (id, value) =>
++    }),
++    setColumnFilter: command((id: string, value: ColumnFilterValue | undefined) =>
 +      setFiltersConfig((prev) => {
 +        const rest = prev.filter((f) => f.id !== id);
 +        return value === undefined || isFilterEmpty(value) ? rest : [...rest, { id, value }];
 +      }),
-+    clearFilters: () => {
++    ),
++    clearFilters: command(() => {
 +      update((c) => ({ ...c, columnFilters: [], globalFilter: '' }), { type: 'filter', columnId: null, value: undefined });
 +      onFilterChange?.([], '');
-+    },
-+    setGlobalFilter: (value) => setGlobalFilterConfig(value),
-+    setSorting: (sorting) => setSortingConfig(sorting),
-+    toggleSidebar: (open) => {
++    }),
++    setGlobalFilter: command((value: string) => setGlobalFilterConfig(value)),
++    setSorting: command((sorting: SortingState) => setSortingConfig(sorting)),
++    toggleSidebar: command((open?: boolean) => {
 +      const next = open ?? !configRef.current.sidebarOpen;
 +      update((c) => ({ ...c, sidebarOpen: next }), { type: 'sidebar', open: next }, { history: false });
-+    },
-+    setDensity: (density) => update((c) => ({ ...c, density }), { type: 'density', density }),
-+    setGrouping: (grouping) => setGroupingConfig(grouping),
-+    setColumnSizes: (sizes) =>
++    }),
++    setDensity: command((density: Density) => update((c) => ({ ...c, density }), { type: 'density', density })),
++    setGrouping: command((grouping: string[]) => setGroupingConfig(grouping)),
++    setColumnSizes: command((sizes: Record<string, number>) =>
 +      update((c) => ({ ...c, columnSizing: { ...c.columnSizing, ...sizes } }), {
 +        type: 'resize',
 +        columnIds: Object.keys(sizes),
 +      }),
-+    resetColumn: (id) => {
++    ),
++    resetColumn: command((id: string) => {
 +      const node = columnIndex().get(id);
 +      const ids = node ? [...new Set([id, ...getLeafIds(node)])] : [id];
 +      update(
@@ -1677,8 +1685,8 @@ index 1f69c01..304e77e 100644
 +        },
 +        { type: 'reset', columnId: id },
 +      );
-+    },
-+    resetColumns: () => configApi.reset(),
++    }),
++    resetColumns: command(() => configApi.reset()),
 +  };
  
    /* -------------------------------- views -------------------------------- */
@@ -1724,7 +1732,7 @@ index 1f69c01..304e77e 100644
 +    return t
 +      ? {
 +          ...t,
-+          expandAll: () =>
++          expandAll: command(() =>
 +            setExpanded(
 +              Object.fromEntries(
 +                t.allIds
@@ -1735,7 +1743,8 @@ index 1f69c01..304e77e 100644
 +                  .map((id) => [id, true]),
 +              ),
 +            ),
-+          collapseAll: () => setExpanded({}),
++          ),
++          collapseAll: command(() => setExpanded({})),
 +        }
 +      : null;
 +  });
@@ -1801,7 +1810,7 @@ index 1f69c01..304e77e 100644
 +      rowCount: pageRowCount(),
 +      canPreviousPage: index > 0,
 +      canNextPage: count === undefined ? data().hasNextPage : index < count - 1,
-+      setPagination,
++      setPagination: command(setPagination),
 +    };
 +  });
  

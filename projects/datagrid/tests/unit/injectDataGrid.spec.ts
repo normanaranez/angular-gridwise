@@ -1,6 +1,7 @@
 // Angular-only: what React covers through <DataGrid> component tests, checked on the headless instance, plus the
 // Angular contract (signals follow the grid, injection context required).
-import { computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '../helpers/renderHook';
 import { injectDataGrid, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid';
@@ -166,5 +167,65 @@ describe('injectDataGrid', () => {
   it('throws NG0203 outside an injection context', () => {
     const data = signal(people);
     expect(() => injectDataGrid<Person>(() => ({ columns, data: data(), getRowId: (r) => r.id }))).toThrow(/NG0203/);
+  });
+  // Angular: actions are commands; one called from an app effect must not make that effect depend on the grid's state
+  // (React's useEffect(…, [sort]) runs once). Hosted in a component, where the grid's effects are view effects.
+  it('an effect that calls actions.setSorting and setColumnFilter runs once per change', async () => {
+    const onSortChange = vi.fn();
+    const onFilterChange = vi.fn();
+    @Component({ selector: 'gw-effect-host', template: '{{ grid.rows.length }}', changeDetection: ChangeDetectionStrategy.OnPush })
+    class EffectHost {
+      readonly sort = signal<{ id: string; desc: boolean }[]>([]);
+      readonly team = signal('b');
+      readonly grid = injectDataGrid<Person>(() => ({ columns, data: people, getRowId: (r) => r.id, onSortChange, onFilterChange }));
+      constructor() {
+        effect(() => {
+          const sort = this.sort();
+          if (onSortChange.mock.calls.length > 10) return; // stops a loop so the assertion can report it
+          this.grid.actions.setSorting(sort);
+        });
+        effect(() => {
+          const team = this.team();
+          if (onFilterChange.mock.calls.length > 10) return;
+          this.grid.actions.setColumnFilter('team', { kind: 'text', op: 'equals', value: team });
+        });
+      }
+    }
+    const fixture = TestBed.createComponent(EffectHost);
+    await fixture.whenStable();
+    fixture.componentInstance.sort.set([{ id: 'name', desc: true }]);
+    await fixture.whenStable();
+    expect(onSortChange).toHaveBeenCalledTimes(2);
+    expect(onFilterChange).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.textContent).toBe('2');
+  });
+
+  it('an effect that toggles a group row selects it once', async () => {
+    @Component({ selector: 'gw-toggle-host', template: '{{ grid.selection.count }}', changeDetection: ChangeDetectionStrategy.OnPush })
+    class ToggleHost {
+      readonly pick = signal<string | null>(null);
+      runs = 0;
+      readonly grid = injectDataGrid<Person>(() => ({
+        columns,
+        data: people,
+        getRowId: (r) => r.id,
+        selectionMode: 'multiple',
+        initialConfig: { grouping: ['team'] },
+      }));
+      constructor() {
+        effect(() => {
+          const id = this.pick();
+          if (!id || ++this.runs > 10) return;
+          this.grid.selection.toggle(id);
+        });
+      }
+    }
+    const fixture = TestBed.createComponent(ToggleHost);
+    await fixture.whenStable();
+    const group = fixture.componentInstance.grid.rows.find((r) => fixture.componentInstance.grid.isGroupRow(r) && r.id.includes('b'))!;
+    fixture.componentInstance.pick.set(group.id);
+    await fixture.whenStable();
+    expect(fixture.componentInstance.runs).toBe(1);
+    expect(fixture.componentInstance.grid.selection.count).toBe(2);
   });
 });

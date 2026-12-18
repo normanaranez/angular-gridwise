@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 2e4efcd..1cc2dba 100644
+index 2e4efcd..e3e0549 100644
 --- a/react
 +++ b/angular
 @@ -1,6 +1,5 @@
@@ -11,7 +11,7 @@ index 2e4efcd..1cc2dba 100644
  import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
  import {
    createDefaultConfig,
-@@ -70,185 +69,201 @@ export interface GridConfigInternal extends GridConfigApi {
+@@ -70,185 +69,211 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
  
@@ -99,6 +99,16 @@ index 2e4efcd..1cc2dba 100644
 +  let lastCoalesce: { key: string; at: number } | null = null;
 +  const historyVersion = signal(0);
 +  const historyChanged = () => historyVersion.update((n) => n + 1);
++  // Angular: React sets currentRef to the derived config on every render, and a recorded step re-renders; so once
++  // effects flush, a change a controlling parent didn't apply is dropped (`latest` keeps it only within the tick).
++  effect(() => {
++    historyVersion();
++    const derived = current();
++    untracked(() => {
++      seen = derived;
++      latest = derived;
++    });
++  });
 +
 +  const persister = injectDebouncer(
      (next: GridConfig) => {

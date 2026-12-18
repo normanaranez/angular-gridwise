@@ -126,6 +126,8 @@ export interface UseCellEditingArgs<TData extends RowData> {
 }
 
 const HISTORY_LIMIT = 50;
+/** Angular: commands run untracked, so an app `effect` calling one doesn't track the rows and state it reads. */
+const command = <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A): R => untracked(() => fn(...args));
 
 export function injectCellEditing<TData extends RowData>(args: () => UseCellEditingArgs<TData>): EditingInternal<TData> {
   // Angular: React re-reads its args every render; here every read goes through the latest args.
@@ -692,11 +694,11 @@ export function injectCellEditing<TData extends RowData>(args: () => UseCellEdit
       return state().initialText;
     },
     isEditable,
-    start,
-    stop,
-    commit,
+    start: command(start),
+    stop: command(stop),
+    commit: command(commit),
     getDraft: (rowId, columnId) => state().drafts.get(keyOf(rowId, columnId)),
-    setDraft,
+    setDraft: command(setDraft),
     getError: (rowId, columnId) => state().errors.get(keyOf(rowId, columnId)),
     getStatus: (rowId, columnId) => {
       storeVersion();
@@ -706,9 +708,9 @@ export function injectCellEditing<TData extends RowData>(args: () => UseCellEdit
       storeVersion();
       return store.isRowSaving(rowId);
     },
-    paste,
-    clear,
-    applyBatch,
+    paste: command(paste),
+    clear: command(clear),
+    applyBatch: command(applyBatch),
     setMoveHandler: (fn) => {
       moveHandler.current = fn;
     },
@@ -723,12 +725,12 @@ export function injectCellEditing<TData extends RowData>(args: () => UseCellEdit
       const a = args();
       return a.columnIds.some((id) => !!a.getColumnInfo(id)?.meta.editable);
     },
-    clearError,
+    clearError: command(clearError),
     announce,
     hasDraft: (rowId, columnId) => state().drafts.has(keyOf(rowId, columnId)),
-    toggle,
-    undo,
-    redo,
+    toggle: command(toggle),
+    undo: command(undo),
+    redo: command(redo),
     get canUndo() {
       state();
       storeVersion();
@@ -743,8 +745,8 @@ export function injectCellEditing<TData extends RowData>(args: () => UseCellEdit
     canRedoNow: () => history.peekRedoSeq() !== undefined || argsRef.current.configHistory?.peekRedoSeq() !== undefined,
     clearRedo: history.clearRedo,
     getRangeContext: () => argsRef.current.getRangeContext?.(),
-    fill,
-    fillDown,
+    fill: command(fill),
+    fillDown: command(fillDown),
   };
   return api;
 }
