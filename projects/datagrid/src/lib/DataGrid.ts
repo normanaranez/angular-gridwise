@@ -70,6 +70,7 @@ import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { Announcer } from './components/Announcer';
+import { FilterChips } from './features/filter/FilterChips';
 import type { EditingInternal } from './features/editing/useCellEditing';
 
 function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
@@ -98,7 +99,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: GRID_UI, useFactory: () => inject(DataGrid).ui }],
   host: {
@@ -116,6 +117,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       [class]="'dg-root relative flex flex-col overflow-hidden border border-dg-border ' + (classNamesValue().root ?? '')"
       [style]="rootStyle()"
     >
+      <gw-filter-chips />
       @if (showSelectAllAcrossPages()) {
         <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
           <span>{{ grid.locale.rowsSelected(grid.selection.state.mode === 'some' ? grid.selection.state.selectedIds.length : 0) }}</span>

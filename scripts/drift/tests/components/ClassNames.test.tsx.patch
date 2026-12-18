@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index dd9fa29..baae3a8 100644
+index dd9fa29..748bd87 100644
 --- a/react
 +++ b/angular
 @@ -1,7 +1,8 @@
@@ -13,7 +13,7 @@ index dd9fa29..baae3a8 100644
  
  interface Item {
    id: string;
-@@ -10,16 +11,11 @@ interface Item {
+@@ -10,16 +11,22 @@ interface Item {
  const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
  
  test('classNames.menu styles the grid menus', async () => {
@@ -29,7 +29,15 @@ index dd9fa29..baae3a8 100644
 -  const { unmount } = render(
 -    <DataGrid<Item> columns={columns} data={[{ id: 'a', name: 'Ada' }]} getRowId={(r) => r.id} height={300} floatingFilters classNames={{ filterCell: 'my-filter' }} />,
 -  );
--  expect(document.querySelector('.my-filter')).not.toBeNull();
--  unmount();
--});
-+// TASK3: 'classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)'.
++test('classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)', async () => {
++  const { unmount } = await render<Item>({
++    columns,
++    data: [{ id: 'a', name: 'Ada' }],
++    getRowId: (r) => r.id,
++    height: 300,
++    floatingFilters: true,
++    classNames: { filterCell: 'my-filter' },
++  });
+   expect(document.querySelector('.my-filter')).not.toBeNull();
+   unmount();
+ });

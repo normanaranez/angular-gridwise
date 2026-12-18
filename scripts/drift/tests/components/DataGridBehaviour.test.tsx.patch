@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 0f863bc..3188a06 100644
+index 0f863bc..7147c11 100644
 --- a/react
 +++ b/angular
 @@ -1,17 +1,33 @@
@@ -151,7 +151,7 @@ index 0f863bc..3188a06 100644
  
      expect(headerAlign('name')).toBe('end');
      expect(headerAlign('firstName')).toBe('start');
-@@ -110,61 +120,36 @@ describe('alignment independence', () => {
+@@ -110,35 +120,18 @@ describe('alignment independence', () => {
      expect(cellAligns('lastName')).toEqual(['start']);
    });
  
@@ -191,17 +191,19 @@ index 0f863bc..3188a06 100644
      expect(onSortChange).not.toHaveBeenCalled();
      expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
    });
- 
--  // Same root cause as above, for the column filter popover.
--  it('clicking inside the column filter popover does not sort the column', async () => {
--    const onSortChange = vi.fn();
+@@ -146,25 +139,25 @@ describe('header popovers', () => {
+   // Same root cause as above, for the column filter popover.
+   it('clicking inside the column filter popover does not sort the column', async () => {
+     const onSortChange = vi.fn();
 -    render(<DataGrid columns={flatColumns} data={makePeople(5)} getRowId={(r) => r.id} onSortChange={onSortChange} />);
 -    await userEvent.click(screen.getByRole('button', { name: 'Filter First name' }));
--    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
++    await render({ columns: flatColumns, data: makePeople(5), getRowId: (r) => r.id, onSortChange });
++    await click(screen.getByRole('button', { name: 'Filter First name' }));
+     const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
 -    await userEvent.click(dialog);
--    expect(onSortChange).not.toHaveBeenCalled();
--  });
-+  // TASK3: 'clicking inside the column filter popover does not sort the column'.
++    await click(dialog);
+     expect(onSortChange).not.toHaveBeenCalled();
+   });
  
    it('the menu sort items sort as labelled', async () => {
      const onSortChange = vi.fn();
@@ -221,7 +223,7 @@ index 0f863bc..3188a06 100644
  
  describe('CellErrorBoundary', () => {
    let consoleError: ReturnType<typeof vi.spyOn>;
-@@ -176,7 +161,7 @@ describe('CellErrorBoundary', () => {
+@@ -176,7 +169,7 @@ describe('CellErrorBoundary', () => {
      consoleError.mockRestore();
    });
  
@@ -230,7 +232,7 @@ index 0f863bc..3188a06 100644
      const onRenderError = vi.fn<(e: unknown, info: { rowId: string; columnId: string }) => void>();
      const columns: GridColumnDef<Person>[] = [
        { accessorKey: 'firstName', header: 'First name' },
-@@ -185,11 +170,11 @@ describe('CellErrorBoundary', () => {
+@@ -185,11 +178,11 @@ describe('CellErrorBoundary', () => {
          header: 'City',
          cell: (ctx) => {
            if (ctx.row.original.id === '2') throw new Error('bad cell');
@@ -244,7 +246,7 @@ index 0f863bc..3188a06 100644
  
      const grid = screen.getByRole('grid');
      expect(within(grid).getAllByRole('img', { name: 'Error' })).toHaveLength(1);
-@@ -204,64 +189,61 @@ describe('CellErrorBoundary', () => {
+@@ -204,64 +197,61 @@ describe('CellErrorBoundary', () => {
      expect(onRenderError).toHaveBeenCalledWith(expect.any(Error), { rowId: '2', columnId: 'city' });
    });
  
@@ -345,7 +347,7 @@ index 0f863bc..3188a06 100644
      const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
      expect(content?.className).toContain('text-start');
    });
-@@ -273,52 +255,61 @@ describe('sorting from the header', () => {
+@@ -273,52 +263,61 @@ describe('sorting from the header', () => {
    // Ages 24, 23, 22, 21, 20 in data order.
    const data = makePeople(5).reverse();
  
@@ -415,7 +417,7 @@ index 0f863bc..3188a06 100644
      expect(onSortChange).toHaveBeenLastCalledWith([
        { id: 'city', desc: false },
        { id: 'lastName', desc: false },
-@@ -327,82 +318,22 @@ describe('sorting from the header', () => {
+@@ -327,82 +326,22 @@ describe('sorting from the header', () => {
      expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
      // Plain Enter replaces the multi-sort.
      fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });

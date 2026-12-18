@@ -136,7 +136,15 @@ describe('header popovers', () => {
     expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
   });
 
-  // TASK3: 'clicking inside the column filter popover does not sort the column'.
+  // Same root cause as above, for the column filter popover.
+  it('clicking inside the column filter popover does not sort the column', async () => {
+    const onSortChange = vi.fn();
+    await render({ columns: flatColumns, data: makePeople(5), getRowId: (r) => r.id, onSortChange });
+    await click(screen.getByRole('button', { name: 'Filter First name' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Filter First name' });
+    await click(dialog);
+    expect(onSortChange).not.toHaveBeenCalled();
+  });
 
   it('the menu sort items sort as labelled', async () => {
     const onSortChange = vi.fn();

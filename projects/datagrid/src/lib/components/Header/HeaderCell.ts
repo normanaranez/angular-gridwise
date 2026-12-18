@@ -6,18 +6,19 @@ import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { Icon } from '../Icons';
 import { HeaderMenu } from './HeaderMenu';
+import { Popover } from '../Menu/Popover';
+import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
 
 /**
- * A header cell. Angular: column drag and drop and the filter popover come later in Phase 4b; the button that opens
- * the filter is already here, so the markup is React's.
+ * A header cell. Angular: column drag and drop comes later in Phase 4b.
  */
 @Component({
   selector: '[gw-header-cell]',
-  imports: [FlexRender, ResizeHandle, SortIndicator, Icon, HeaderMenu],
+  imports: [FlexRender, ResizeHandle, SortIndicator, Icon, HeaderMenu, Popover, ColumnFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'columnheader',
@@ -60,6 +61,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
       >
         @if (canFilter()) {
           <button
+            #filterBtn
             type="button"
             [attr.aria-label]="ui.grid.locale.filter + ' ' + label()"
             aria-haspopup="dialog"
@@ -89,11 +91,16 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
         }
       </span>
     }
+    @if (header().column.getCanResize() && !isSystem()) {
+      <div gw-resize-handle [header]="header()" [label]="ui.grid.locale.resizeColumn(label())" (autosize)="autosize()"></div>
+    }
     @if (menuOpen()) {
       <gw-header-menu [column]="header().column" [isGroup]="isGroup()" [anchor]="menuBtn()?.nativeElement" [open]="true" (closed)="menuOpen.set(false)" />
     }
-    @if (header().column.getCanResize() && !isSystem()) {
-      <div gw-resize-handle [header]="header()" [label]="ui.grid.locale.resizeColumn(label())" (autosize)="autosize()"></div>
+    @if (filterOpen()) {
+      <gw-popover [open]="true" [anchor]="filterBtn()?.nativeElement" [container]="ui.portal() ?? null" (closed)="ui.filterOpenFor.set(null)" [label]="ui.grid.locale.filter + ' ' + label()">
+        <gw-column-filter [column]="header().column" />
+      </gw-popover>
     }
   `,
 })
@@ -108,6 +115,7 @@ export class HeaderCell<TData extends RowData> {
   protected readonly textAlign = textAlign;
   protected readonly menuOpen = signal(false);
   protected readonly menuBtn = viewChild<ElementRef<HTMLButtonElement>>('menuBtn');
+  protected readonly filterBtn = viewChild<ElementRef<HTMLButtonElement>>('filterBtn');
 
   protected readonly id = computed(() => this.header().column.id);
   protected readonly isGroup = computed(() => this.header().subHeaders.length > 0 || this.header().column.columns.length > 0);

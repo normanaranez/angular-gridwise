@@ -18,4 +18,15 @@ test('classNames.menu styles the grid menus', async () => {
   expect(menu.closest('.my-menu')).not.toBeNull();
 });
 
-// TASK3: 'classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)'.
+test('classNames.filterCell styles each floating filter cell (filterRow still works until 1.0)', async () => {
+  const { unmount } = await render<Item>({
+    columns,
+    data: [{ id: 'a', name: 'Ada' }],
+    getRowId: (r) => r.id,
+    height: 300,
+    floatingFilters: true,
+    classNames: { filterCell: 'my-filter' },
+  });
+  expect(document.querySelector('.my-filter')).not.toBeNull();
+  unmount();
+});

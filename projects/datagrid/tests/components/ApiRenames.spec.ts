@@ -104,3 +104,38 @@ describe('default hotkeys', () => {
     await waitFor(() => expect(screen.getByRole('gridcell', { name: 'A1' }).className).toMatch(/text-right|justify-end/));
   });
 });
+
+describe('getFilterOptions context', () => {
+  test('gets an abort signal and the other columns\' filters; closing the filter aborts the request', async () => {
+    const seen: { signal?: AbortSignal; columnFilters?: unknown; globalFilter?: string } = {};
+    const getFilterOptions = vi.fn((_id: string, ctx: { signal: AbortSignal; columnFilters: unknown; globalFilter: string }) => {
+      Object.assign(seen, ctx);
+      return new Promise<string[]>(() => undefined);
+    });
+    const setColumns: GridColumnDef<Item>[] = [
+      { accessorKey: 'a', header: 'A', meta: { filterType: 'set' } },
+      { accessorKey: 'b', header: 'B' },
+    ];
+    const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
+    const aFilter = { id: 'a', value: { kind: 'set' as const, values: ['A1'] } };
+    const { fixture } = await render<Item>({
+      columns: setColumns,
+      fetchPage: async () => ({ rows: data }),
+      getRowId: (r) => r.id,
+      getFilterOptions,
+      initialConfig: { columnFilters: [aFilter, bFilter], globalFilter: 'x' },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Filter A' }));
+    await fixture.whenStable(); // Angular: act()
+    await waitFor(() => expect(getFilterOptions).toHaveBeenCalledTimes(1));
+    expect(getFilterOptions.mock.calls[0]![0]).toBe('a');
+    expect(seen.columnFilters).toEqual([bFilter]);
+    expect(seen.globalFilter).toBe('x');
+    expect(seen.signal?.aborted).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Filter A' }));
+    await fixture.whenStable(); // Angular: act()
+    await waitFor(() => expect(seen.signal?.aborted).toBe(true));
+  });
+});
+
+// TASK5: 'getFilterOptions context stays current' (the sidebar's Filters panel).
