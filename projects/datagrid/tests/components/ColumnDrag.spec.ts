@@ -80,6 +80,36 @@ describe('column drag (keyboard)', () => {
     expect(leafOrder()).toEqual(['firstName', 'lastName', 'joined', 'age', 'city']);
   });
 
+  // Review fix: dnd-kit ends a keyboard drag wherever focus goes; ours only heard keys on the picked-up header.
+  it('moving focus away cancels a keyboard drag', async () => {
+    const { onColumnOrderChange } = await render();
+    const first = header('firstName');
+    const last = header('lastName');
+    first.focus();
+    await key(first, ' ');
+    last.focus();
+    fireEvent.focusOut(first, { relatedTarget: last });
+    await current!.whenStable();
+    await waitFor(() => expect(screen.getByText('Moving column First name was cancelled.')).toBeInTheDocument());
+    expect(header('firstName').style.opacity).toBe('1');
+    // Space on another header picks that one up.
+    await key(last, ' ');
+    await waitFor(() => expect(screen.getByText('Picked up column Last name.')).toBeInTheDocument());
+    expect(onColumnOrderChange).not.toHaveBeenCalled();
+  });
+
+  // Review fix: arrows follow the screen (pinned start | center | end), as dnd-kit's coordinates do.
+  it('arrows follow the screen order with a pinned column, and focus stays on the dropped header', async () => {
+    await render({ initialConfig: { columnPinning: { left: ['city'], right: [] } } });
+    const first = header('firstName');
+    first.focus();
+    await key(first, ' ');
+    await key(first, 'ArrowLeft');
+    await waitFor(() => expect(screen.getByText('Column First name is over City.')).toBeInTheDocument());
+    await key(first, ' ');
+    await waitFor(() => expect(header('firstName')).toHaveFocus());
+  });
+
   it('the sidebar tree reorders with the keyboard', async () => {
     const { onColumnOrderChange } = await render({ initialConfig: { sidebarOpen: true } });
     const tree = within(screen.getByRole('tabpanel', { name: 'Columns' }));
@@ -89,6 +119,21 @@ describe('column drag (keyboard)', () => {
     await key(grip, ' ');
     expect(onColumnOrderChange).toHaveBeenCalledWith(['lastName', 'firstName', 'age', 'city'], { columnId: 'firstName' });
     expect(tree.getAllByRole('listitem').map((li) => li.getAttribute('aria-label'))).toEqual(['Last name', 'First name', 'Age', 'City']);
+  });
+
+  it('moving focus away from the sidebar grip cancels its keyboard drag', async () => {
+    const { onColumnOrderChange } = await render({ initialConfig: { sidebarOpen: true } });
+    const tree = within(screen.getByRole('tabpanel', { name: 'Columns' }));
+    const grip = tree.getByRole('button', { name: 'Move First name' });
+    grip.focus();
+    await key(grip, ' ');
+    fireEvent.blur(grip);
+    await current!.whenStable();
+    await waitFor(() => expect(screen.getByText('Moving column First name was cancelled.')).toBeInTheDocument());
+    expect(grip).not.toHaveAttribute('aria-pressed');
+    await key(grip, 'ArrowDown');
+    await key(grip, ' ');
+    expect(onColumnOrderChange).not.toHaveBeenCalled();
   });
 
   // A cdkDrag finds its cdkDropList through DI, which follows where a template is declared: a header rendered from a

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, type ElementRef, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { FlexRender, type RowData } from '@tanstack/angular-table';
 import type { GridHeader } from '../../types';
 import { injectGridUi } from '../GridContext';
@@ -8,7 +8,7 @@ import { Icon } from '../Icons';
 import { HeaderMenu } from './HeaderMenu';
 import { Popover } from '../Menu/Popover';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
-import { getLeafIds } from '../../core/columnTree';
+import { getLeafIds, type ColumnNode } from '../../core/columnTree';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { isSystemColumn } from '../../core/columns';
 
@@ -32,6 +32,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
     '[attr.data-header-group]': 'isGroup() || null',
     '(click)': 'onClick($event)',
     '(keydown)': 'onKeyDown($event)',
+    '(focusout)': 'onFocusOut($event)',
     '(contextmenu)': 'onContextMenu($event)',
     '[class]': 'cls()',
     // Spanning rows: grow upwards over the placeholders above (painted on top of them, as `relative` comes later).
@@ -162,6 +163,11 @@ export class HeaderCell<TData extends RowData> {
       `dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${this.canSort() ? 'cursor-pointer' : ''} ${this.over() ? 'bg-dg-hover' : ''} ${this.ui.classNames().headerCell ?? ''}`,
   );
 
+  constructor() {
+    // A header that goes away mid keyboard drag ends it, as dnd-kit's sensor does when its element unmounts.
+    inject(DestroyRef).onDestroy(() => this.dnd?.cancel(untracked(this.id)));
+  }
+
   protected onClick(e: MouseEvent): void {
     if (!this.canSort()) return;
     this.header().column.getToggleSortingHandler()?.(e);
@@ -185,13 +191,24 @@ export class HeaderCell<TData extends RowData> {
 
   /**
    * The shown columns this one can move among, in order. From the column tree, not the drop list: a root leaf sits in
-   * the last header row and root groups in the first, but React's collision finds them all by position.
+   * the last header row and root groups in the first, but React's collision finds them all by position. In screen order
+   * (pinned start | center | end), as dnd-kit moves by coordinates.
    */
   private keyboardSiblings(): string[] {
     const { grid } = this.ui;
     const parentId = grid.columnIndex.get(this.id())?.parentId ?? null;
     const nodes = parentId === null ? grid.columnTree : (grid.columnIndex.get(parentId)?.children ?? []);
-    return nodes.filter((n) => getLeafIds(n).some((id) => grid.config.columnVisibility[id] !== false)).map((n) => n.id);
+    const position = untracked(this.ui.layout).ariaColIndex;
+    const first = (n: ColumnNode) => Math.min(...getLeafIds(n).map((id) => position.get(id) ?? Infinity));
+    return nodes
+      .map((n) => ({ id: n.id, at: first(n) }))
+      .filter((n) => n.at !== Infinity)
+      .sort((a, b) => a.at - b.at)
+      .map((n) => n.id);
+  }
+
+  protected onFocusOut(e: FocusEvent): void {
+    if (e.target === e.currentTarget) this.dnd?.cancel(this.id());
   }
 
   protected onContextMenu(e: MouseEvent): void {

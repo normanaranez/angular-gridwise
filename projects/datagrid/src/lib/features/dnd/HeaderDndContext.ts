@@ -47,6 +47,10 @@ export class ColumnDndContext {
   readonly keyboard = signal<{ id: string; over: string } | null>(null);
 
   private region: HTMLElement | null = null;
+  /** Ends the Escape listener of the pointer drag in progress. */
+  private stopEscape: (() => void) | null = null;
+  /** Escape was pressed during the pointer drag in progress: its drop snaps back. */
+  private pointerCancelled = false;
 
   constructor() {
     if (!this.browser) return;
@@ -66,6 +70,7 @@ export class ColumnDndContext {
       if (portal && instructions.parentElement !== portal) portal.append(instructions, region);
     });
     inject(DestroyRef).onDestroy(() => {
+      this.stopEscape?.();
       instructions.remove();
       region.remove();
     });
@@ -83,12 +88,32 @@ export class ColumnDndContext {
 
   started(e: CdkDragStart): void {
     this.announce(`Picked up column ${this.label(String(e.source.data))}.`);
+    this.pointerCancelled = false;
+    this.stopEscape?.();
+    // dnd-kit's pointer sensor cancels on Escape; CDK has no key for it. Listen in the capture phase, before the
+    // grid's hotkeys, and end a mouse drag at once with the mouseup CDK waits for (a touch drag ends when lifted).
+    const byMouse = e.event.type.startsWith('mouse');
+    const onKey = (k: KeyboardEvent) => {
+      if (k.key !== 'Escape') return;
+      k.preventDefault();
+      k.stopPropagation();
+      this.pointerCancelled = true;
+      if (byMouse) document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    };
+    document.addEventListener('keydown', onKey, true);
+    this.stopEscape = () => {
+      document.removeEventListener('keydown', onKey, true);
+      this.stopEscape = null;
+    };
   }
 
   drop(e: CdkDragDrop<ColumnDropData>): void {
     const activeId = String(e.item.data);
+    const cancelled = this.pointerCancelled;
+    this.pointerCancelled = false;
+    this.stopEscape?.();
     // CDK reports the last sorted index even when the pointer left the list; React (dnd-kit) snaps back.
-    if (!e.isPointerOverContainer || e.container !== e.previousContainer) {
+    if (cancelled || !e.isPointerOverContainer || e.container !== e.previousContainer) {
       this.announce('Drop cancelled.');
       return;
     }
@@ -148,12 +173,31 @@ export class ColumnDndContext {
       if (drag.over !== id) {
         const el = e.currentTarget as HTMLElement | null;
         untracked(() => this.onMove()(id, drag.over, null));
-        // The moved element keeps its identity (tracked by id) but moving it in the DOM drops focus: put it back.
-        afterNextRender(() => el?.isConnected && el.focus(), { injector: this.injector });
+        // Moving the element in the DOM drops focus: put it back. A move into another pinned region renders a new
+        // header for the column, so look it up by id when the old one is gone.
+        afterNextRender(
+          () => {
+            const target = el?.isConnected
+              ? el
+              : untracked(this.ui.rootEl)?.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${CSS.escape(id)}"]`);
+            target?.focus();
+          },
+          { injector: this.injector },
+        );
       }
       return true;
     }
     return false;
+  }
+
+  /**
+   * Ends the keyboard drag of `id`, if any, as Escape does. dnd-kit's keyboard sensor stops when the dragged element
+   * loses focus or goes away; called on those.
+   */
+  cancel(id: string): void {
+    if (untracked(this.keyboard)?.id !== id) return;
+    this.keyboard.set(null);
+    this.announce(`Moving column ${this.label(id)} was cancelled.`);
   }
 
   private consume(e: KeyboardEvent): void {

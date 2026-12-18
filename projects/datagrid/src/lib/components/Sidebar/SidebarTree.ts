@@ -65,6 +65,7 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
                 [attr.aria-disabled]="info.dragDisabled"
                 [attr.aria-pressed]="dragging || null"
                 (keydown)="dnd.keydown($event, node.id, ids(nodes), info.dragDisabled)"
+                (blur)="dnd.cancel(node.id)"
               >
                 <svg gwIcon="grip"></svg>
               </button>

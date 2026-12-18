@@ -349,7 +349,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onCellContextMenu` | function input `onCellContextMenu` (setting it suppresses the native menu) | ☐ todo |
 | `onSortChange` | output `sortChange` | ☐ todo |
 | `onFilterChange` | output `filterChange` emitting `{filters, globalFilter}` | ☐ todo |
-| `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☑ done (4b: header and sidebar drag, pointer and keyboard) |
+| `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☑ done (4b: header and sidebar drag, pointer and keyboard; the pointer drag can't cross pinned regions or a root column past a group row, see DECISIONS) |
 | `onColumnSizingChange` | output `columnSizingChange` | ☐ todo |
 | `onColumnPinningChange` | output `columnPinningChange` | ☐ todo |
 | `onColumnVisibilityChange` | output `columnVisibilityChange` | ☐ todo |

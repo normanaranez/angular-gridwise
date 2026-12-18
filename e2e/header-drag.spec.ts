@@ -73,6 +73,22 @@ test.describe('column drag', () => {
     await expect(page.getByTestId('order')).toHaveText('');
   });
 
+  // dnd-kit's pointer sensor cancels on Escape; CDK has no such key, so the context listens while a pointer drag runs.
+  test('Escape during a pointer drag cancels it', async ({ page }) => {
+    const start = await center(header(page, 'firstName'));
+    const last = await center(header(page, 'lastName'));
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + ((last.x + 40 - start.x) * i) / 10, start.y);
+    await page.keyboard.press('Escape');
+    // The drag ends on the key, not when the button is let go.
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+    await page.mouse.up();
+    await expect.poll(() => leafOrder(grid(page))).toEqual(ORDER);
+    await expect(page.getByTestId('order')).toHaveText('');
+    await expect(page.getByRole('status').filter({ hasText: 'Drop cancelled.' })).toHaveCount(1);
+  });
+
   test('a header dropped outside the header row snaps back', async ({ page }) => {
     const last = await center(header(page, 'lastName'));
     await drag(page, header(page, 'firstName'), { x: last.x + 40, y: last.y }, { x: last.x + 40, y: last.y + 160 });
