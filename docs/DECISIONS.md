@@ -72,6 +72,10 @@ Each gate is a test that fails when the one option it depends on is changed (the
   dragging: e2e locators must exclude `.cdk-drag-preview` / `.cdk-drag-placeholder` and measure before the drag.
 - **`@tanstack/angular-table` schedules auto resets in a microtask** when the row model is read after a change. Tests
   settle (read, macrotask, `whenStable()`) before asserting.
+- **Hotkeys in nested grids** (`hotkeys.contract.spec.ts`): for a key both a nested and its enclosing element bind,
+  only the nested binding fires, whatever the `conflictBehavior`; a key only the enclosing element binds still reaches
+  it from inside the nested one. So the port keeps React's `closest('[data-dg-detail]')` guard in the hotkeys `run`
+  wrapper. `conflictBehavior: 'allow'` only silences the dev warning for a duplicate key on one target; both fire.
 - **jsdom limits for the virtualizer**: virtual-core clamps scrolling to the element's real scroll range and measures
   rows with a `ResizeObserver`. Unit tests stub `clientHeight`/`scrollHeight` and use `resizeItem`; real measuring is
   checked in the browser.
