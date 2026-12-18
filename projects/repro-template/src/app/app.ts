@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GRIDWISE_VERSION } from '@gridwise/angular';
+import { CONFIG_VERSION } from '@gridwise/angular';
 
 /**
  * Reduce this component to the smallest grid that shows the bug.
@@ -10,10 +10,11 @@ import { GRIDWISE_VERSION } from '@gridwise/angular';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main style="padding: 24px; font-family: system-ui, sans-serif">
-      <h1>GridWise for Angular {{ version }}</h1>
+      <h1>GridWise for Angular</h1>
+      <p>Config version {{ configVersion }}</p>
     </main>
   `,
 })
 export class App {
-  protected readonly version = GRIDWISE_VERSION;
+  protected readonly configVersion = CONFIG_VERSION;
 }

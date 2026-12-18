@@ -69,6 +69,7 @@
     "src/features/i18n/LocaleProvider.tsx",
     "src/features/persistence/views.ts",
     "src/features/selection/useRowSelection.ts",
+    "src/headless.ts",
     "src/index.ts",
     "src/types.ts"
   ],
@@ -134,7 +135,6 @@
     "src/features/tree/treeColumns.tsx": "not ported yet (Phase 4)",
     "src/features/tree/useTreeData.ts": "not ported yet (Phase 3)",
     "src/features/virtual/useGridVirtualizer.ts": "not ported yet (Phase 3)",
-    "src/headless.ts": "rewritten for Angular: public surface (Phase 3/4)",
     "src/publicTypes.ts": "rewritten for Angular: public surface (Phase 3/4)",
     "src/reactQuery.ts": "not ported yet (Phase 4)",
     "src/theme/ThemeProvider.tsx": "not ported yet (Phase 4)",

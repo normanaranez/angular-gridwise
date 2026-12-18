@@ -1,5 +1,17 @@
-import { GRIDWISE_VERSION } from '../../src/public-api';
+import * as main from '../../src/public-api';
+import * as headless from '../../headless/public-api';
 
-it('exposes the package version', () => {
-  expect(GRIDWISE_VERSION).toBe('0.1.0');
+it('the entries export the core', () => {
+  for (const name of [
+    'en', 'mergeLocale', 'themes', 'defaultTheme', 'CONFIG_VERSION', 'configsEqual',
+    'localStorageAdapter', 'sessionStorageAdapter', 'noopStorageAdapter', 'memoryStorageAdapter',
+    'defaultHotkeys', 'aggregations', 'matchFilter', 'TREE_COLUMN_ID',
+  ]) {
+    expect(main, name).toHaveProperty(name);
+  }
+  for (const name of ['matchText', 'isRowSelected', 'toTsv', 'toCsv', 'en']) {
+    expect(headless, name).toHaveProperty(name);
+  }
+  expect(main).not.toHaveProperty('GRIDWISE_VERSION');
+  expect(headless).not.toHaveProperty('GRIDWISE_VERSION');
 });
