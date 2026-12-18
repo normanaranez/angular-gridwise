@@ -109,8 +109,7 @@ describe('row grouping: selection', () => {
     expect(lastSelectedIds(onSelectionChange)).toEqual(['a', 'b', 'c', 'd']);
   });
 
-  // Task 4 un-skips this: the 'Ungroup Department' button is the group panel's chip.
-  it.skip('selection survives a grouping change', async () => {
+  it('selection survives a grouping change', async () => {
     const { ref, settle } = await renderGrid();
     fireEvent.click(checkboxIn(rowWith('Sales')));
     await settle();
@@ -331,5 +330,58 @@ describe('row grouping: Enter key', () => {
     await renderGrid({ columns: cols, initialConfig: {} });
     fireEvent.keyDown(screen.getByTestId('cell-a'), { key: 'Enter' });
     expect(onEnter).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('group panel size and height', () => {
+  const panel = () => screen.getByRole('region', { name: 'Group by this column' });
+  const closeIcon = () => screen.getByRole('button', { name: 'Ungroup Department' }).querySelector('svg')!;
+
+  it('the group panel is small by default, at least 40px tall, and starts with a group icon', async () => {
+    await renderGrid();
+    expect(panel()).toHaveAttribute('data-dg-size', 'small');
+    expect(panel().style.minHeight).toBe('40px');
+    const first = panel().firstElementChild!;
+    expect(first.tagName.toLowerCase()).toBe('svg');
+    expect(first).toHaveAttribute('aria-hidden');
+    expect(closeIcon()).toHaveAttribute('width', '12');
+  });
+
+  it('groupPanelSize sets the size of the chips and their buttons', async () => {
+    const { unmount } = await renderGrid({ groupPanelSize: 'large' });
+    expect(panel()).toHaveAttribute('data-dg-size', 'large');
+    expect(closeIcon()).toHaveAttribute('width', '16');
+    unmount();
+    await renderGrid({ groupPanelSize: 'medium' });
+    expect(panel()).toHaveAttribute('data-dg-size', 'medium');
+    expect(closeIcon()).toHaveAttribute('width', '14');
+  });
+
+  it('groupPanelHeight sets the minimum height', async () => {
+    await renderGrid({ groupPanelHeight: 56 });
+    expect(panel().style.minHeight).toBe('56px');
+  });
+});
+
+describe('group panel chips', () => {
+  const panel = () => screen.getByRole('region', { name: 'Group by this column' });
+
+  it('each chip label is a draggable button named after its column', async () => {
+    await renderGrid({ initialConfig: { grouping: ['dept', 'team'] } });
+    const dept = within(panel()).getByRole('button', { name: 'Department' });
+    expect(dept).toHaveAttribute('aria-roledescription', 'row group');
+    expect(dept).toHaveAttribute('tabindex', '0');
+    expect(dept.closest('[data-dg-group-chip]')).toHaveAttribute('data-dg-group-chip', 'dept');
+    expect(within(panel()).getByRole('button', { name: 'Team' })).toBeInTheDocument();
+  });
+
+  it('the remove button sits beside the drag handle, not inside it, and still ungroups', async () => {
+    const { ref, settle } = await renderGrid({ initialConfig: { grouping: ['dept', 'team'] } });
+    const dept = within(panel()).getByRole('button', { name: 'Department' });
+    const remove = within(panel()).getByRole('button', { name: 'Ungroup Department' });
+    expect(dept.contains(remove)).toBe(false);
+    fireEvent.click(remove);
+    await settle(); // Angular
+    expect(ref.current!.getConfig().grouping).toEqual(['team']);
   });
 });

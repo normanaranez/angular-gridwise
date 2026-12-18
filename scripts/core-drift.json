@@ -150,7 +150,7 @@
     "src/features/filter/filters/TextFilter.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/filter/filters/shared.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/grouping/FooterTotals.tsx": "rewritten for Angular (features/grouping/FooterTotals.ts)",
-    "src/features/grouping/GroupPanel.tsx": "not ported yet (Phase 4)",
+    "src/features/grouping/GroupPanel.tsx": "rewritten for Angular (component; dnd-kit becomes CDK drag-drop plus a keyboard bridge)",
     "src/features/grouping/GroupRow.tsx": "rewritten for Angular: GroupCells region component; the row is Row with [cells]=false (features/grouping/GroupRow.ts)",
     "src/features/grouping/GroupStatusRow.tsx": "rewritten for Angular (features/grouping/GroupStatusRow.ts)",
     "src/features/menu/CellMenu.tsx": "not ported yet (Phase 4)",

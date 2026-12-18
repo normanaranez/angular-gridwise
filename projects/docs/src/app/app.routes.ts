@@ -5,9 +5,8 @@ import { NotFound } from './not-found';
 import { PAGES } from './pages';
 
 export const routes: Routes = [
-  // Test pages for e2e (not in the navigation). The drag spike stays until the group panel's e2e replaces its last test.
+  // Test pages for e2e (not in the navigation). The virtual spike stays until its own e2e lands.
   { path: '__spike/grid', loadComponent: () => import('./spike/spike-grid').then((m) => m.SpikeGrid) },
-  { path: '__spike/drag', loadComponent: () => import('./spike/spike-drag').then((m) => m.SpikeDrag) },
   { path: '__spike/virtual', loadComponent: () => import('./spike/spike-virtual').then((m) => m.SpikeVirtual) },
   {
     path: '',

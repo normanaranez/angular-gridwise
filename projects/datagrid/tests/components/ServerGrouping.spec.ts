@@ -315,8 +315,7 @@ describe('server grouping: blank groups', () => {
 });
 
 describe('server grouping: loads only what is on screen', () => {
-  // Task 4 un-skips this: "Expand all" is the group panel's button.
-  it.skip('"Expand all" loads subgroups only for groups that render', async () => {
+  it('"Expand all" loads subgroups only for groups that render', async () => {
     const api = fakeApi();
     const depts = Array.from({ length: 200 }, (_, i) => `D${String(i).padStart(3, '0')}`);
     api.fetchGroups.mockImplementation(async (p: FetchGroupsParams) =>
@@ -342,8 +341,7 @@ describe('server grouping: 0.6 fixes', () => {
     expect(Number(grid.getAttribute('aria-rowcount'))).toBe(within(grid).getAllByRole('row').length);
   });
 
-  // Task 4 un-skips this: "Ungroup Department" is the group panel's chip.
-  it.skip('turning server grouping off aborts its requests and runs none of the queued ones', async () => {
+  it('turning server grouping off aborts its requests and runs none of the queued ones', async () => {
     const api = fakeApi();
     const signals: AbortSignal[] = [];
     api.fetchGroups.mockImplementation(async (p: FetchGroupsParams) => {
@@ -420,8 +418,7 @@ describe('server grouping: 0.6 fixes', () => {
     expect(rows.map((r) => r.id)).toEqual(['a', 'c']);
   });
 
-  // Task 4 un-skips this: "Expand all" is the group panel's button.
-  it.skip('after "Expand all", a last-level group reports itself closed, because its rows stay unloaded', async () => {
+  it('after "Expand all", a last-level group reports itself closed, because its rows stay unloaded', async () => {
     const api = fakeApi();
     await renderServer(api, { initialConfig: { grouping: ['dept', 'team'] } });
     await waitFor(() => rowWith('Sales'));
@@ -434,8 +431,7 @@ describe('server grouping: 0.6 fixes', () => {
     expect(api.fetchPage).not.toHaveBeenCalled();
   });
 
-  // Task 4 un-skips this: "Expand all" is the group panel's button.
-  it.skip('after "Expand all", one click opens a last-level group and loads its rows; the others stay open', async () => {
+  it('after "Expand all", one click opens a last-level group and loads its rows; the others stay open', async () => {
     const api = fakeApi();
     await renderServer(api, { initialConfig: { grouping: ['dept', 'team'] } });
     await waitFor(() => rowWith('Sales'));
@@ -503,8 +499,7 @@ describe('server grouping: 0.6 fixes', () => {
     expect(screen.queryByText(/cursor did not change/)).toBeNull();
   });
 
-  // Task 4 un-skips this: "Expand all" is the group panel's button.
-  it.skip('under "Expand all", opening a last-level group keeps later-loading groups opening by themselves', async () => {
+  it('under "Expand all", opening a last-level group keeps later-loading groups opening by themselves', async () => {
     const api = fakeApi();
     const base = api.fetchGroups.getMockImplementation()!;
     let releasePage2: () => void = () => undefined;

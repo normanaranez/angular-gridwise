@@ -55,9 +55,11 @@ import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridT
 import { Toolbar } from './components/Toolbar/Toolbar';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
+import { GroupPanel } from './features/grouping/GroupPanel';
+import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
-import { ColumnDndContext } from './features/dnd/HeaderDndContext';
+import { ColumnDndContext, GROUP_PANEL_ID, type DropRect } from './features/dnd/HeaderDndContext';
 import { CDK_DRAG_CONFIG, type DragDropConfig } from '@angular/cdk/drag-drop';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -106,7 +108,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -134,6 +136,10 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
         <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: showToolbar() !== false ? defaultToolbar : noToolbar }" />
       } @else if (showToolbar() !== false) {
         <ng-container [ngTemplateOutlet]="defaultToolbar" />
+      }
+      <ng-container [gwColumnDnd]="onHeaderDrop" [gwColumnDndAxis]="groupPanelShown() ? 'free' : 'horizontal'">
+      @if (groupPanelShown()) {
+        <div gw-group-panel></div>
       }
       <gw-filter-chips />
       @if (showSelectAllAcrossPages()) {
@@ -174,7 +180,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           class="relative min-w-0 flex-1 overflow-auto outline-none"
           style="overflow-anchor: none"
         >
-          <ng-template #headerTpl><ng-container [gwColumnDnd]="onHeaderDrop" gwColumnDndAxis="horizontal"><div gw-header></div></ng-container></ng-template>
+          <ng-template #headerTpl><div gw-header></div></ng-template>
           @if (pinnedTopCount()) {
             <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->
             <div data-dg-sticky="top" class="sticky top-0 z-30">
@@ -235,6 +241,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
             />
         }
       </div>
+      </ng-container>
       @if (grid.pagination) {
         <nav gw-pager></nav>
       }
@@ -1048,8 +1055,29 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   /* ------------------------------ column drag ----------------------------- */
 
-  // React's onHeaderDrop. The group-panel drop target comes with the group panel (Phase 4c).
-  protected readonly onHeaderDrop = (activeId: string, overId: string): boolean => this.grid.actions.moveColumn(activeId, overId);
+  protected readonly groupPanelShown = computed(() => !!this.showGroupPanel() && this.grid.groupingEnabled);
+
+  /** React's onHeaderDrop: onto the group panel groups by the column where it lands among the chips, otherwise reorders. */
+  protected readonly onHeaderDrop = (activeId: string, overId: string, dropRect?: DropRect | null): boolean =>
+    untracked(() => {
+      const { grid } = this;
+      if (overId === GROUP_PANEL_ID) {
+        const grouping = grid.config.grouping ?? [];
+        const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
+        if (!isLeaf || grouping.includes(activeId)) return false;
+        // This grid's panel comes before any nested grid's in the DOM; its chips are the ones whose panel it is.
+        const panel = this.rootEl()?.querySelector('[data-dg-group-panel]');
+        const chips = [...(panel?.querySelectorAll('[data-dg-group-chip]:not(.cdk-drag-preview):not(.cdk-drag-placeholder)') ?? [])]
+          .filter((c) => c.closest('[data-dg-group-panel]') === panel)
+          .map((c) => c.getBoundingClientRect());
+        const at = dropRect
+          ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, this.isRtl())
+          : grouping.length;
+        grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
+        return true;
+      }
+      return grid.actions.moveColumn(activeId, overId);
+    });
 
   /* ------------------------------ ref API -------------------------------- */
   // Angular: the component is the ref. Commands run untracked, so calling them from an effect doesn't subscribe it.

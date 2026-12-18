@@ -1,6 +1,6 @@
 import { afterNextRender, DestroyRef, Directive, effect, inject, Injector, input, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import type { CdkDragDrop, CdkDragStart } from '@angular/cdk/drag-drop';
+import type { CdkDragDrop, CdkDragMove, CdkDragStart } from '@angular/cdk/drag-drop';
 import { GRID_UI } from '../../components/GridContext';
 
 /** What a drop list carries: the sibling ids it shows, in order. */
@@ -15,6 +15,46 @@ export interface DropRect {
 
 // dnd-kit's live region and instructions get one id each per page.
 let nextId = 0;
+
+/** The group panel's drop id, as React's `GroupPanel` exports it (here, so the panel can import this file). */
+export const GROUP_PANEL_ID = '__group_panel__';
+
+function pointInside(el: HTMLElement | null, p: { x: number; y: number }): boolean {
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom;
+}
+
+/**
+ * dnd-kit's accessibility elements for one drag context: hidden screen-reader instructions (for draggables'
+ * `aria-describedby`) and an assertive live region, both in the grid's portal, as dnd-kit puts them in `container`.
+ * Browser only; removed with the injector.
+ */
+export function injectDndRegion(instructionsText: () => string): { describedById: string; announce: (text: string) => void } {
+  const uid = nextId++;
+  const describedById = `DndDescribedBy-${uid}`;
+  if (!isPlatformBrowser(inject(PLATFORM_ID))) return { describedById, announce: () => undefined };
+  const ui = inject(GRID_UI);
+  const instructions = document.createElement('div');
+  instructions.id = describedById;
+  instructions.style.display = 'none';
+  const region = document.createElement('div');
+  region.id = `DndLiveRegion-${uid}`;
+  region.setAttribute('role', 'status');
+  region.setAttribute('aria-live', 'assertive');
+  region.setAttribute('aria-atomic', 'true');
+  region.className = 'dg-sr';
+  effect(() => {
+    instructions.textContent = instructionsText();
+    const portal = ui.portal();
+    if (portal && instructions.parentElement !== portal) portal.append(instructions, region);
+  });
+  inject(DestroyRef).onDestroy(() => {
+    instructions.remove();
+    region.remove();
+  });
+  return { describedById, announce: (text) => void (region.textContent = text) };
+}
 
 const INSTRUCTIONS =
   'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.';
@@ -38,42 +78,24 @@ export class ColumnDndContext {
 
   private readonly ui = inject(GRID_UI);
   private readonly injector = inject(Injector);
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
-  private readonly uid = nextId++;
-  /** The id of the instructions element, for draggables' `aria-describedby`. */
-  readonly describedById = `DndDescribedBy-${this.uid}`;
 
   /** The keyboard drag in progress: the column picked up and the sibling it is over. */
   readonly keyboard = signal<{ id: string; over: string } | null>(null);
 
-  private region: HTMLElement | null = null;
+  private readonly region = injectDndRegion(() => INSTRUCTIONS);
+  /** The id of the instructions element, for draggables' `aria-describedby`. */
+  readonly describedById = this.region.describedById;
   /** Ends the Escape listener of the pointer drag in progress. */
   private stopEscape: (() => void) | null = null;
   /** Escape was pressed during the pointer drag in progress: its drop snaps back. */
   private pointerCancelled = false;
+  /** This grid's group panel, a drop target for headers (set by the panel while it shows). */
+  readonly panelEl = signal<HTMLElement | null>(null);
+  /** A header is being dragged over the group panel (React: the panel's `isOver`). */
+  readonly overPanel = signal(false);
 
   constructor() {
-    if (!this.browser) return;
-    const instructions = document.createElement('div');
-    instructions.id = this.describedById;
-    instructions.style.display = 'none';
-    instructions.textContent = INSTRUCTIONS;
-    const region = document.createElement('div');
-    region.id = `DndLiveRegion-${this.uid}`;
-    region.setAttribute('role', 'status');
-    region.setAttribute('aria-live', 'assertive');
-    region.setAttribute('aria-atomic', 'true');
-    region.className = 'dg-sr';
-    this.region = region;
-    effect(() => {
-      const portal = this.ui.portal();
-      if (portal && instructions.parentElement !== portal) portal.append(instructions, region);
-    });
-    inject(DestroyRef).onDestroy(() => {
-      this.stopEscape?.();
-      instructions.remove();
-      region.remove();
-    });
+    inject(DestroyRef).onDestroy(() => this.stopEscape?.());
   }
 
   private label(id: string): string {
@@ -81,7 +103,7 @@ export class ColumnDndContext {
   }
 
   private announce(text: string): void {
-    if (this.region) this.region.textContent = text;
+    this.region.announce(text);
   }
 
   /* -------------------------------- pointer ------------------------------- */
@@ -107,11 +129,26 @@ export class ColumnDndContext {
     };
   }
 
+  /** Tracks whether the pointer is over the group panel, for its drop highlight. */
+  moved(e: CdkDragMove): void {
+    const over = pointInside(untracked(this.panelEl), e.pointerPosition);
+    if (over !== untracked(this.overPanel)) this.overPanel.set(over);
+  }
+
   drop(e: CdkDragDrop<ColumnDropData>): void {
     const activeId = String(e.item.data);
     const cancelled = this.pointerCancelled;
     this.pointerCancelled = false;
+    this.overPanel.set(false);
     this.stopEscape?.();
+    // Angular: the panel is not a CDK list (CDK would move the header's placeholder into it). A header let go over
+    // this grid's panel is React's drop on GROUP_PANEL_ID, with the drop point as its rect.
+    const panel = untracked(this.panelEl);
+    if (!cancelled && !e.isPointerOverContainer && pointInside(panel, e.dropPoint)) {
+      const rect = { left: e.dropPoint.x, top: e.dropPoint.y, width: 0, height: 0 };
+      untracked(() => this.onMove()(activeId, GROUP_PANEL_ID, rect));
+      return;
+    }
     // CDK reports the last sorted index even when the pointer left the list; React (dnd-kit) snaps back.
     if (cancelled || !e.isPointerOverContainer || e.container !== e.previousContainer) {
       this.announce('Drop cancelled.');

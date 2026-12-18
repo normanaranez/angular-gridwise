@@ -69,6 +69,7 @@ const PLACEHOLDER = '__placeholder__';
                 [cdkDragData]="h.column.id"
                 [cdkDragDisabled]="!dnd || !ui.grid.actions.canMoveColumn(h.column.id)"
                 (cdkDragStarted)="dnd?.started($event)"
+                (cdkDragMoved)="dnd?.moved($event)"
                 [header]="h"
                 [rowSpan]="h.subHeaders.length ? 1 : level() - h.column.depth + 1"
                 [ariaColIndex]="ui.layout().ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id)"
