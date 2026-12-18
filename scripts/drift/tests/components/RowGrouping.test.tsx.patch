@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 7d67eee..dd97087 100644
+index 7d67eee..a534d6f 100644
 --- a/react
 +++ b/angular
 @@ -1,6 +1,11 @@
@@ -336,7 +336,17 @@ index 7d67eee..dd97087 100644
      expect(lastGrouping(onConfigChange)).toEqual(['team', 'dept']);
    });
  });
-@@ -259,7 +281,7 @@ describe('row grouping: export', () => {
+@@ -251,15 +273,15 @@ describe('row grouping: export', () => {
+   /** Captures the CSV text the grid downloads. */
+   function captureCsv() {
+     const blobs: Blob[] = [];
+-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
++    Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') }); // Angular: writable, specs share a worker
++    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined }); // Angular: writable, specs share a worker
+     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+     return async () => new TextDecoder().decode(new Uint8Array(await blobs.at(-1)!.arrayBuffer()).slice(3));
+   }
  
    it('exports every row of collapsed groups, without group rows', async () => {
      const read = captureCsv();

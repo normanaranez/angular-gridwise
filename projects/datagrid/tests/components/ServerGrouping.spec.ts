@@ -390,8 +390,8 @@ describe('server grouping: 0.6 fixes', () => {
 
   it('export lists loaded rows in group order, not the order they loaded in', async () => {
     const blobs: Blob[] = [];
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') }); // Angular: writable, specs share a worker
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined }); // Angular: writable, specs share a worker
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     const ref = { current: null as DataGrid<Person> | null }; // Angular
     await renderServer(fakeApi(), {}, ref);

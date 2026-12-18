@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 7db3e40..fd86844 100644
+index 7db3e40..3ad8cd9 100644
 --- a/react
 +++ b/angular
 @@ -1,7 +1,17 @@
@@ -54,7 +54,7 @@ index 7db3e40..fd86844 100644
      expect(pinned('top')).toHaveLength(1);
      expect(pinned('bottom')).toHaveLength(1);
      expect(within(pinned('top')[0]!).getByText('Me').tagName).toBe('B');
-@@ -43,13 +54,16 @@ describe('pinned rows', () => {
+@@ -43,24 +54,27 @@ describe('pinned rows', () => {
      expect(pinned('bottom')[0]!.textContent).toContain('$60');
    });
  
@@ -74,9 +74,13 @@ index 7db3e40..fd86844 100644
      expect(pinned('top')).toHaveLength(1);
      expect(pinned('bottom')).toHaveLength(1);
    });
-@@ -59,8 +73,8 @@ describe('pinned rows', () => {
-     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
-     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+ 
+   it('pinned rows are not selectable and not in export', async () => {
+     const blobs: Blob[] = [];
+-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
++    Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') }); // Angular: writable, specs share a worker
++    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined }); // Angular: writable, specs share a worker
      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
 -    const ref = createRef<DataGridRef<Item>>();
 -    renderGrid({ ref, selectionMode: 'multiple' });

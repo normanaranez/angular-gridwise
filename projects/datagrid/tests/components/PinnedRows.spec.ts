@@ -70,8 +70,8 @@ describe('pinned rows', () => {
 
   it('pinned rows are not selectable and not in export', async () => {
     const blobs: Blob[] = [];
-    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
-    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') }); // Angular: writable, specs share a worker
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined }); // Angular: writable, specs share a worker
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
     const ref = { current: null as DataGrid<Item> | null }; // Angular
     await renderGrid({ selectionMode: 'multiple' }, ref);
