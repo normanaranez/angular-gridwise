@@ -1,15 +1,16 @@
 diff --git a/react b/angular
-index 9124d5d..e1d60fe 100644
+index 9124d5d..e0e71a4 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
 -'use client';
 -import { useCallback, useEffect, useRef, useState } from 'react';
-+import { computed, effect, signal, untracked } from '@angular/core';
++import { computed, effect, signal, untracked, inject, PLATFORM_ID } from '@angular/core';
++import { isPlatformBrowser } from '@angular/common';
  import type { FetchPage, FilterItem, SortItem } from '../../types';
  import { sameCursor, stableStringify } from '../persistence/config';
  
-@@ -36,7 +35,8 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
+@@ -36,7 +36,8 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
   * time; when the query (sort/filter/search) changes the in-flight request is
   * aborted and loading restarts from the first page.
   */
@@ -19,7 +20,7 @@ index 9124d5d..e1d60fe 100644
    fetchPage: FetchPage<TData> | undefined;
    pageSize: number;
    query: DataQuery;
-@@ -48,135 +48,142 @@ export function useInfiniteRows<TData>(options: {
+@@ -48,135 +49,146 @@ export function useInfiniteRows<TData>(options: {
    stuckCursorMessage: string;
    /** Pagination: load only this page, replacing the rows, instead of appending pages as the user scrolls. */
    paged?: { pageIndex: number };
@@ -131,7 +132,11 @@ index 9124d5d..e1d60fe 100644
 -    },
 -    [pageSize],
 -  );
++  // Angular: React requests from effects, which never run on the server; Angular's effects do, so requests start
++  // only in the browser.
++  const browser = isPlatformBrowser(inject(PLATFORM_ID));
 +  const load = (first: boolean) => {
++    if (!browser) return;
 +    const fetcher = untracked(fetchPage);
 +    if (!fetcher) return;
 +    if (inFlight && !first) return; // prevent duplicate requests

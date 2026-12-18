@@ -90,6 +90,7 @@
     "tests/components/EditingCore.test.tsx",
     "tests/components/HeadlessHistory.test.tsx",
     "tests/components/InfiniteCursor.test.tsx",
+    "tests/unit/publicSurface.test.ts",
     "tests/unit/publicTypes.test.ts",
     "tests/unit/selection.test.ts",
     "tests/unit/selectionPerf.test.ts",
@@ -98,10 +99,10 @@
     "tests/unit/views.test.ts"
   ],
   "exempt": {
-    "src/DataGrid.tsx": "rewritten for Angular: standalone component DataGrid (DataGrid.ts), inputs/outputs per spec \u00a75.3",
+    "src/DataGrid.tsx": "rewritten for Angular: standalone component DataGrid (DataGrid.ts), inputs/outputs per spec §5.3",
     "src/components/Announcer.tsx": "rewritten for Angular (components/Announcer.ts)",
     "src/components/Body/Cell.tsx": "rewritten for Angular (components/Body/Cell.ts)",
-    "src/components/Body/CellErrorBoundary.tsx": "Angular has no error boundaries: Cell catches render errors (spec \u00a75.4)",
+    "src/components/Body/CellErrorBoundary.tsx": "Angular has no error boundaries: Cell catches render errors (spec §5.4)",
     "src/components/Body/Row.tsx": "rewritten for Angular (components/Body/Row.ts)",
     "src/components/Body/VirtualBody.tsx": "rewritten for Angular (components/Body/VirtualBody.ts)",
     "src/components/GridContext.tsx": "rewritten for Angular: GRID_UI injection token (components/GridContext.ts); members grow with Phase 4",
@@ -174,7 +175,6 @@
     "tests/components/ToolbarControls.test.tsx": "not ported yet (Phase 4)",
     "tests/components/TreeData.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ViewsPanel.test.tsx": "not ported yet (Phase 4)",
-    "tests/ssr/ssr.test.tsx": "not ported yet (Phase 4)",
-    "tests/unit/publicSurface.test.ts": "not ported yet (Phase 4: lists DataGrid and the theme provider)"
+    "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }
 }

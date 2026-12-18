@@ -55,7 +55,8 @@
             ],
             "setupFiles": [
               "projects/datagrid/tests/setup.ts"
-            ]
+            ],
+            "polyfills": []
           }
         },
         "lint": {
@@ -145,7 +146,10 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "polyfills": []
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

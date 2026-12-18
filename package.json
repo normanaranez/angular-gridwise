@@ -7,7 +7,8 @@
     "build": "pnpm build:lib && ng build docs --base-href \"${DOCS_BASE:-/}\"",
     "build:lib": "ng build datagrid && tailwindcss -i projects/datagrid/src/styles.css -o dist/datagrid/styles.css --minify",
     "typecheck": "tsc -p projects/datagrid/tsconfig.lib.json --noEmit && tsc -p projects/datagrid/tsconfig.spec.json --noEmit && tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit",
-    "test": "ng test datagrid --watch=false && ng test docs --watch=false",
+    "test": "ng test datagrid --watch=false && ng test docs --watch=false && pnpm test:ssr",
+    "test:ssr": "vitest run -c vitest.ssr.config.ts",
     "lint": "ng lint",
     "size": "size-limit",
     "check:drift": "node scripts/check-core-drift.mjs",
@@ -45,6 +46,7 @@
     "@angular/cdk": "^22.3.3",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
     "@axe-core/playwright": "^4.14.1",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
@@ -76,7 +78,8 @@
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0",
     "write-excel-file": "^4.1.17",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zone.js": "^0.16.4"
   },
   "engines": {
     "node": ">=20"

@@ -1,15 +1,16 @@
 diff --git a/react b/angular
-index 1e20e66..61a1fa1 100644
+index 1e20e66..028709e 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useReducer, useRef, type Dispatch, type SetStateAction } from 'react';
-+import { computed, DestroyRef, effect, inject, signal, untracked, type Signal } from '@angular/core';
++import { computed, DestroyRef, effect, inject, signal, untracked, type Signal, PLATFORM_ID } from '@angular/core';
++import { isPlatformBrowser } from '@angular/common';
  import type { ExpandedState } from '@tanstack/angular-table';
  import type { FetchGroups, FetchPage, GroupResult } from '../../types';
  import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
-@@ -56,7 +55,8 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
+@@ -56,7 +56,8 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
   * last-level group through `fetchPage` with its `groupKeys`. Requests are queued (6 at most in
   * flight, one per level); a query or grouping change aborts them all and ignores late responses.
   */
@@ -19,7 +20,7 @@ index 1e20e66..61a1fa1 100644
    enabled: boolean;
    fetchGroups: FetchGroups | undefined;
    fetchPage: FetchPage<TData> | undefined;
-@@ -65,46 +65,51 @@ export function useServerGroups<TData>(options: {
+@@ -65,46 +66,55 @@ export function useServerGroups<TData>(options: {
    pageSize: number;
    defaultExpanded: number;
    expanded: ExpandedState;
@@ -69,7 +70,11 @@ index 1e20e66..61a1fa1 100644
    };
  
 -  const run = useCallback((req: Request) => {
++  // Angular: React requests from effects, which never run on the server; Angular's effects do, so requests start
++  // only in the browser.
++  const browser = isPlatformBrowser(inject(PLATFORM_ID));
 +  const run = (req: Request): void => {
++    if (!browser) return;
      const key = requestKey(req);
 -    if (controllers.current.has(key)) return;
 -    if (controllers.current.size >= MAX_IN_FLIGHT) {
@@ -91,7 +96,7 @@ index 1e20e66..61a1fa1 100644
      setStateOf(req, {
        items: req.append ? (prev?.items ?? []) : [],
        nextCursor: prev?.nextCursor,
-@@ -136,11 +141,11 @@ export function useServerGroups<TData>(options: {
+@@ -136,11 +146,11 @@ export function useServerGroups<TData>(options: {
      promise
        .then(
          (res) => {
@@ -105,7 +110,7 @@ index 1e20e66..61a1fa1 100644
              setStateOf(req, { ...(before ?? { items: [], nextCursor: undefined, hasMore: false }), status: 'error', error });
              return;
            }
-@@ -156,153 +161,156 @@ export function useServerGroups<TData>(options: {
+@@ -156,153 +166,156 @@ export function useServerGroups<TData>(options: {
            followUp = req.target === 'groups' && !req.path.length && !stateOf(req)!.items.length && stateOf(req)!.hasMore;
          },
          (error: unknown) => {

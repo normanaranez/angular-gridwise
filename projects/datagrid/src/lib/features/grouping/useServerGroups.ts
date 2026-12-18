@@ -1,4 +1,5 @@
-import { computed, DestroyRef, effect, inject, signal, untracked, type Signal } from '@angular/core';
+import { computed, DestroyRef, effect, inject, signal, untracked, type Signal, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import type { ExpandedState } from '@tanstack/angular-table';
 import type { FetchGroups, FetchPage, GroupResult } from '../../types';
 import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
@@ -97,7 +98,11 @@ export function injectServerGroups<TData>(
     else cache.leaves.set(k, next as PageState<TData>);
   };
 
+  // Angular: React requests from effects, which never run on the server; Angular's effects do, so requests start
+  // only in the browser.
+  const browser = isPlatformBrowser(inject(PLATFORM_ID));
   const run = (req: Request): void => {
+    if (!browser) return;
     const key = requestKey(req);
     if (controllers.has(key)) return;
     if (controllers.size >= MAX_IN_FLIGHT) {

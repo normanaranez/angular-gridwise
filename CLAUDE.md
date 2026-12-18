@@ -47,7 +47,8 @@ Run from the repo root.
 | `pnpm ng test datagrid --watch=false [--include tests/unit/x.spec.ts]` | Library tests; pass a file while iterating |
 | `pnpm typecheck` | Library, its tests and the docs with `tsc` |
 | `pnpm lint` | angular-eslint on every project |
-| `pnpm test` | Library and docs tests |
+| `pnpm test` | Library and docs tests, then `pnpm test:ssr` |
+| `pnpm test:ssr` | Server rendering against `dist/datagrid` (run `pnpm build:lib` first) |
 | `pnpm build` | Library (`dist/datagrid`, incl. `styles.css`), then docs |
 | `pnpm size` | Bundle budgets in `.size-limit.json` |
 | `pnpm check:drift` | Copied files still match React at the pinned commit |
@@ -115,3 +116,5 @@ Angular port:
 - 2026-12-18: `ng test` failed to resolve `write-excel-file/browser` only when two specs imported `exportExcel.ts`: the unit-test builder moved it into a shared chunk and left the lazy `import()` for Vitest to resolve from the workspace root, where pnpm hadn't installed the library-only dependency. A run of one spec passed. It happened again with `@tanstack/angular-pacer` once two specs shared `useGridConfig.ts`: any library dependency can end up in a shared chunk. Every `projects/datagrid` dependency is also a root `devDependency` with the same range, checked by `scripts/workspace-deps.test.mjs`.
 - 2026-12-18: The headless inject functions (`injectDataGrid`, `injectGridConfig`) read their options when they are created, but a component's `input.required()` throws NG0950 until Angular sets inputs, after construction. `DataGrid` therefore creates its grid lazily (first use, at the latest `ngOnInit`) with `runInInjectionContext` + `untracked`. Any component that hosts an inject function with eager reads needs the same.
 - 2026-12-18: `TestBed.createComponent` removes the root elements of earlier fixtures from the document. A test helper that needs a throwaway component (like `tplOf`) must use `createComponent(...)` with `TestBed.inject(EnvironmentInjector)`, or the grid it serves vanishes from `screen`.
+- 2026-12-18: Server rendering can't run under `ng test`: the unit-test builder always initialises TestBed's browser platform, and `setRootDomAdapter` is `_DOM ??= adapter`, so the server adapter never replaces it ("document is not defined"). SSR specs are `tests/ssr/*.test.ts`, run by `vitest.ssr.config.ts` against the built package. Angular effects also run on the server (React effects don't): anything that starts a request from an effect needs an `isPlatformBrowser` guard.
+- 2026-12-18: Installing `zone.js` (for `zone.spec.ts`) failed 27 zoneless tests: `@angular/build:unit-test` injects `zone.js` + `zone.js/testing` whenever it can resolve `zone.js` and the test target sets no `polyfills` (a deprecated fallback). Both test targets set `"polyfills": []`; the Zone.js spec imports `zone.js` itself.
