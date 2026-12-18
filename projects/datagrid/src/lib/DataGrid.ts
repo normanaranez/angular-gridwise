@@ -8,6 +8,7 @@ import {
   inject,
   Injector,
   input,
+  linkedSignal,
   type OnInit,
   output,
   PLATFORM_ID,
@@ -23,6 +24,7 @@ import type {
   CellEventParams,
   ConfigChangeMeta,
   DataGridProps,
+  DataGridRef,
   ExportOptions,
   FilterItem,
   GridColumn,
@@ -34,8 +36,12 @@ import type {
   PinSide,
   RowDropEvent,
   SelectionState,
+  SidebarTab,
   SortItem,
 } from './types';
+import type { ViewsApi } from './features/persistence/views';
+import { parseConfig } from './features/persistence/config';
+import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
 import type { TreeState } from './features/tree/useTreeData';
 import { injectDataGrid, type DataGridInstance } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
@@ -182,7 +188,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
     </div>
   `,
 })
-export class DataGrid<TData extends RowData> implements OnInit {
+export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TData> {
   /* -------------------------------- inputs ------------------------------- */
 
   readonly columns = input.required<DataGridProps<TData>['columns']>();
@@ -776,11 +782,158 @@ export class DataGrid<TData extends RowData> implements OnInit {
     return k && untracked(this.hotkeys)?.enabled !== false ? this.format(k as Parameters<typeof this.format>[0]) : undefined;
   }
 
-  /* ------------------------------ ref API -------------------------------- */
+  /* ------------------------------- sidebar ------------------------------- */
 
-  setSearch(text: string): void {
-    this.grid.actions.setGlobalFilter(text);
+  private readonly sidebarTabs = computed(() => resolveSidebarTabs(this.sidebar()));
+  // With every tab off there is nothing to show, so there is no sidebar or toggle.
+  private readonly sidebarEnabled = computed(() => (this.sidebar()?.enabled ?? true) && this.sidebarTabs().length > 0);
+  // The panel shown lives here, not in the sidebar, so `openSidebar(tab)` can choose it (React's `chosenTab`).
+  private readonly chosenTab = linkedSignal<SidebarTab | undefined>(() => this.sidebar()?.defaultTab);
+  // Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
+  private sidebarOpener: HTMLElement | null = null;
+
+  /* ------------------------------ ref API -------------------------------- */
+  // Angular: the component is the ref. Commands run untracked, so calling them from an effect doesn't subscribe it.
+
+  getConfig(): GridConfig {
+    return this.grid.config;
   }
+  setConfig(config: Partial<GridConfig>): void {
+    untracked(() => this.grid.configApi.setConfig(config, 'api'));
+  }
+  resetConfig(): void {
+    untracked(() => this.grid.configApi.reset());
+  }
+  exportConfig(): string {
+    return JSON.stringify(this.grid.config, null, 2);
+  }
+  importConfig(json: string): void {
+    const parsed = parseConfig(json);
+    if (parsed && typeof parsed === 'object') untracked(() => this.grid.configApi.setConfig(parsed as Record<string, never>, 'import'));
+  }
+  undo(): void {
+    untracked(() => this.grid.history.undo());
+  }
+  redo(): void {
+    untracked(() => this.grid.history.redo());
+  }
+  canUndo(): boolean {
+    return (this.grid.editing as EditingInternal<TData>).canUndoNow();
+  }
+  canRedo(): boolean {
+    return (this.grid.editing as EditingInternal<TData>).canRedoNow();
+  }
+  getSelectedRows(): TData[] {
+    return this.grid.selection.selectedRows();
+  }
+  getSelectionState(): SelectionState {
+    return this.grid.selection.state;
+  }
+  clearSelection(): void {
+    untracked(() => this.grid.selection.clear());
+  }
+  selectAll(options?: { acrossPages?: boolean }): void {
+    untracked(() => (options?.acrossPages ? this.grid.selection.selectAllAcrossPages() : this.grid.selection.setRows(this.grid.allRowIds, true)));
+  }
+  exportData(options: ExportOptions): Promise<void> {
+    return untracked(() => this.exportFile(options));
+  }
+  copySelection(): Promise<string> {
+    return untracked(() => this.copyRange());
+  }
+  autosizeColumns(columnIds?: string[]): void {
+    untracked(() => this.autosize(columnIds));
+  }
+  sizeColumnsToFit(): void {
+    untracked(() => this.fitToWidth(true));
+  }
+  setSearch(text: string): void {
+    untracked(() => this.grid.actions.setGlobalFilter(text));
+  }
+  openSidebar(tab?: SidebarTab): void {
+    untracked(() => {
+      if (!this.sidebarEnabled()) return;
+      this.sidebarOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      if (tab) this.chosenTab.set(tab);
+      this.grid.actions.toggleSidebar(true);
+    });
+  }
+  closeSidebar(): void {
+    untracked(() => this.grid.actions.toggleSidebar(false));
+  }
+  openShortcuts(): void {
+    this.shortcutsOpen.set(true);
+  }
+  setPagination(next: Partial<PaginationState>): void {
+    untracked(() => this.grid.pagination?.setPagination(next));
+  }
+  scrollToRow(index: number): void {
+    untracked(() => this.rowVirtualizer.scrollToIndex(index, { align: 'start' }));
+  }
+  refresh(): void {
+    untracked(() => this.grid.data.refresh());
+  }
+  focus(): void {
+    this.scrollEl()?.focus();
+  }
+  // Angular: master-detail joins expandAll/collapseAll/setDetailExpanded with Phase 4c.
+  expandAll(): void {
+    untracked(() => {
+      if (this.grid.tree) this.grid.tree.expandAll();
+      else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(true);
+    });
+  }
+  collapseAll(): void {
+    untracked(() => {
+      if (this.grid.tree) this.grid.tree.collapseAll();
+      else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(false);
+    });
+  }
+  setDetailExpanded(rowId: string, expanded: boolean): void {
+    void rowId;
+    void expanded;
+  }
+  startEditing(rowId: string, columnId: string): void {
+    untracked(() => {
+      const editing = this.grid.editing as EditingInternal<TData>;
+      const row = this.grid.table.getPrePaginatedRowModel().rowsById[rowId];
+      if (!row || !editing.isEditable(row, columnId)) return;
+      this.grid.table.setFocusedCell(rowId, columnId);
+      editing.start(rowId, columnId);
+    });
+  }
+  stopEditing(options?: { cancel?: boolean }): void {
+    untracked(() => this.grid.editing.stop(options));
+  }
+
+  /**
+   * The live views API (React's `ref.views`): its fields read the latest views, and its actions commit at once, so app
+   * code that calls an action and then reads a field sees the change. The `views` input is `builtInViews`.
+   */
+  readonly views: ViewsApi = (() => {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const self = this;
+    const now = (fn: (v: ViewsApi) => void) => untracked(() => fn(self.grid.views));
+    return {
+      get state() {
+        return self.grid.views.state;
+      },
+      get activeView() {
+        return self.grid.views.activeView;
+      },
+      get modified() {
+        return self.grid.views.modified;
+      },
+      apply: (id) => now((v) => v.apply(id)),
+      saveAsNew: (name) => now((v) => v.saveAsNew(name)),
+      saveActive: () => now((v) => v.saveActive()),
+      rename: (id, name) => now((v) => v.rename(id, name)),
+      duplicate: (id) => now((v) => v.duplicate(id)),
+      remove: (id) => now((v) => v.remove(id)),
+      setDefault: (id) => now((v) => v.setDefault(id)),
+      clearActive: () => now((v) => v.clearActive()),
+    };
+  })();
 
   /* -------------------------------- render ------------------------------- */
 
