@@ -1,0 +1,51 @@
+diff --git a/react b/angular
+index 136700c..aa0c778 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,4 @@
+-'use client';
+-import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
+-
+-const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
++import { afterRenderEffect, signal, type Signal } from '@angular/core';
+ 
+ export interface StickyStacks {
+   top: number;
+@@ -12,16 +9,20 @@ export interface StickyStacks {
+  * Heights of the sticky blocks at the top (header, pinned top rows) and bottom
+  * (pinned bottom rows, totals) of the scroll element, measured because borders
+  * and header rows make them differ from a multiple of the row height.
++ *
++ * Angular port of React's `useStickyStacks`: measured after render (React: a layout effect), again when `deps` change.
++ * Never runs on the server.
+  */
+-export function useStickyStacks(scrollRef: RefObject<HTMLElement | null>, deps: unknown[]): StickyStacks {
+-  const [size, setSize] = useState<StickyStacks>({ top: 0, bottom: 0 });
+-  useIsomorphicLayoutEffect(() => {
+-    const el = scrollRef.current;
++export function injectStickyStacks(scroll: () => HTMLElement | undefined, deps: () => unknown[]): Signal<StickyStacks> {
++  const size = signal<StickyStacks>({ top: 0, bottom: 0 });
++  afterRenderEffect((onCleanup) => {
++    deps();
++    const el = scroll();
+     if (!el) return;
+     const find = (side: string) => el.querySelector<HTMLElement>(`:scope > [data-dg-sticky="${side}"]`);
+     const measure = () => {
+       const next = { top: find('top')?.offsetHeight ?? 0, bottom: find('bottom')?.offsetHeight ?? 0 };
+-      setSize((prev) => (prev.top === next.top && prev.bottom === next.bottom ? prev : next));
++      size.update((prev) => (prev.top === next.top && prev.bottom === next.bottom ? prev : next));
+     };
+     measure();
+     if (typeof ResizeObserver === 'undefined') return;
+@@ -30,8 +31,7 @@ export function useStickyStacks(scrollRef: RefObject<HTMLElement | null>, deps:
+       const node = find(side);
+       if (node) observer.observe(node);
+     }
+-    return () => observer.disconnect();
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, deps);
+-  return size;
++    onCleanup(() => observer.disconnect());
++  });
++  return size.asReadonly();
+ }

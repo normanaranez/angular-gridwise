@@ -1,0 +1,122 @@
+diff --git a/react b/angular
+index 7a52ed1..a2299a4 100644
+--- a/react
++++ b/angular
+@@ -1,9 +1,9 @@
+-'use client';
+-import { useEffect, useMemo, type RefObject } from 'react';
+-import { useVirtualizer } from '@tanstack/angular-virtual';
++import { computed, effect, untracked } from '@angular/core';
++import { injectVirtualizer, type AngularVirtualizer } from '@tanstack/angular-virtual';
+ 
+ export interface GridVirtualizerOptions {
+-  scrollRef: RefObject<HTMLDivElement | null>;
++  /** Angular: the scroll element itself (React passes a ref). */
++  scrollElement: HTMLDivElement | undefined;
+   rowCount: number;
+   rowHeight: number;
+   getRowHeight?: (index: number) => number;
+@@ -26,60 +26,57 @@ export interface GridVirtualizerOptions {
+  * Row and column virtualizers. Pinned columns are rendered outside the column
+  * virtualizer and never virtualized away; the virtualizer only sees the center
+  * columns, padded by the pinned widths on each side.
++ *
++ * Angular port of React's `useGridVirtualizer`: options come as a function.
+  */
+-export function useGridVirtualizer(options: GridVirtualizerOptions) {
+-  const {
+-    scrollRef,
+-    rowCount,
+-    rowHeight,
+-    getRowHeight,
+-    getRowKey,
+-    dynamicRowHeight,
+-    overscan,
+-    centerColumnSizes,
+-    startPinnedWidth,
+-    endPinnedWidth,
+-    columnOverscan,
+-    isRtl,
+-    headerHeight,
+-    footerHeight = 0,
+-  } = options;
++export function injectGridVirtualizer(options: () => GridVirtualizerOptions): {
++  rowVirtualizer: AngularVirtualizer<HTMLDivElement, HTMLDivElement>;
++  columnVirtualizer: AngularVirtualizer<HTMLDivElement, HTMLDivElement>;
++} {
++  const opts = computed(options);
+ 
+-  const rowVirtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
+-    count: rowCount,
+-    getScrollElement: () => scrollRef.current,
+-    estimateSize: getRowHeight ?? (() => rowHeight),
+-    getItemKey: getRowKey,
+-    overscan,
+-    scrollPaddingStart: headerHeight,
+-    scrollPaddingEnd: footerHeight,
+-    initialRect: { width: 1024, height: 600 },
+-    ...(dynamicRowHeight
+-      ? { measureElement: (el: HTMLDivElement) => el.getBoundingClientRect().height }
+-      : {}),
++  const rowVirtualizer = injectVirtualizer<HTMLDivElement, HTMLDivElement>(() => {
++    const { scrollElement, rowCount, rowHeight, getRowHeight, getRowKey, dynamicRowHeight, overscan, headerHeight, footerHeight = 0 } = opts();
++    return {
++      count: rowCount,
++      scrollElement,
++      estimateSize: getRowHeight ?? (() => rowHeight),
++      getItemKey: getRowKey,
++      overscan,
++      scrollPaddingStart: headerHeight,
++      scrollPaddingEnd: footerHeight,
++      initialRect: { width: 1024, height: 600 },
++      ...(dynamicRowHeight ? { measureElement: (el: HTMLDivElement) => el.getBoundingClientRect().height } : {}),
++    };
+   });
+ 
+-  const columnVirtualizer = useVirtualizer<HTMLDivElement, HTMLDivElement>({
+-    horizontal: true,
+-    count: centerColumnSizes.length,
+-    getScrollElement: () => scrollRef.current,
+-    estimateSize: (i) => centerColumnSizes[i] ?? 150,
+-    overscan: columnOverscan,
+-    paddingStart: startPinnedWidth,
+-    paddingEnd: endPinnedWidth,
+-    isRtl,
+-    initialRect: { width: 1024, height: 600 },
++  const columnVirtualizer = injectVirtualizer<HTMLDivElement, HTMLDivElement>(() => {
++    const { scrollElement, centerColumnSizes, columnOverscan, startPinnedWidth, endPinnedWidth, isRtl } = opts();
++    return {
++      horizontal: true,
++      count: centerColumnSizes.length,
++      scrollElement,
++      estimateSize: (i: number) => centerColumnSizes[i] ?? 150,
++      overscan: columnOverscan,
++      paddingStart: startPinnedWidth,
++      paddingEnd: endPinnedWidth,
++      isRtl,
++      initialRect: { width: 1024, height: 600 },
++    };
+   });
+ 
+   // Column widths change on resize: re-measure the horizontal virtualizer.
+-  const sizeKey = useMemo(() => centerColumnSizes.join(','), [centerColumnSizes]);
+-  useEffect(() => {
+-    columnVirtualizer.measure();
+-  }, [sizeKey, startPinnedWidth, endPinnedWidth, columnVirtualizer]);
++  const sizeKey = computed(() => `${opts().centerColumnSizes.join(',')}|${opts().startPinnedWidth}|${opts().endPinnedWidth}`);
++  effect(() => {
++    sizeKey();
++    untracked(() => columnVirtualizer.measure());
++  });
+ 
+-  useEffect(() => {
+-    if (!dynamicRowHeight) rowVirtualizer.measure();
+-  }, [rowHeight, dynamicRowHeight, rowVirtualizer]);
++  effect(() => {
++    const { rowHeight, dynamicRowHeight } = opts();
++    void rowHeight;
++    if (!dynamicRowHeight) untracked(() => rowVirtualizer.measure());
++  });
+ 
+   return { rowVirtualizer, columnVirtualizer };
+ }

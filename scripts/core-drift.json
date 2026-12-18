@@ -61,7 +61,8 @@
     "tests/unit/pastePlan.test.ts",
     "tests/unit/planFill.test.ts",
     "tests/unit/serverGroups.test.ts",
-    "tests/unit/treeData.test.ts"
+    "tests/unit/treeData.test.ts",
+    "src/features/grouping/useRowGrouping.ts"
   ],
   "patch": [
     "src/core/warnOnce.ts",
@@ -88,7 +89,9 @@
     "tests/components/EditingCore.test.tsx",
     "tests/unit/selectionPerf.test.ts",
     "src/publicTypes.ts",
-    "tests/unit/publicTypes.test.ts"
+    "tests/unit/publicTypes.test.ts",
+    "src/features/virtual/useGridVirtualizer.ts",
+    "src/features/pinnedRows/useStickyStacks.ts"
   ],
   "exempt": {
     "src/DataGrid.tsx": "not ported yet (Phase 4)",
@@ -131,20 +134,17 @@
     "src/features/grouping/GroupPanel.tsx": "not ported yet (Phase 4)",
     "src/features/grouping/GroupRow.tsx": "not ported yet (Phase 4)",
     "src/features/grouping/GroupStatusRow.tsx": "not ported yet (Phase 4)",
-    "src/features/grouping/useRowGrouping.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/features/menu/CellMenu.tsx": "not ported yet (Phase 4)",
     "src/features/pagination/Pager.tsx": "not ported yet (Phase 4)",
     "src/features/pinnedRows/PinnedRows.tsx": "not ported yet (Phase 4)",
-    "src/features/pinnedRows/useStickyStacks.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/features/resize/ResizeHandle.tsx": "not ported yet (Phase 4)",
     "src/features/rowDrag/DragColumn.tsx": "not ported yet (Phase 4)",
     "src/features/rowDrag/RowDragPreview.tsx": "not ported yet (Phase 4)",
     "src/features/rowDrag/useRowDrag.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/features/selection/SelectionColumn.tsx": "not ported yet (Phase 4)",
     "src/features/sort/SortIndicator.tsx": "not ported yet (Phase 4)",
-    "src/features/virtual/useGridVirtualizer.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/reactQuery.ts": "not ported yet (Phase 4)",
-    "src/theme/ThemeProvider.tsx": "not ported yet (Phase 4)",
+    "src/theme/ThemeProvider.tsx": "rewritten for Angular: DataGridThemeProvider directive + provideDataGridTheme (theme/ThemeProvider.ts)",
     "tests/components/ApiRenames.test.tsx": "not ported yet (Phase 4)",
     "tests/components/CellEditing.test.tsx": "not ported yet (Phase 4)",
     "tests/components/CellMenu.test.tsx": "not ported yet (Phase 4)",
