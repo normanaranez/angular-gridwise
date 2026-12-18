@@ -72,6 +72,16 @@ describe('DocLayout', () => {
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
+  // The site deploys from master before the first release; following the install steps would hit an npm 404.
+  it('says the package is not on npm yet while it is private', async () => {
+    await setup();
+    const note = screen.getByRole('note');
+    expect(note.textContent).toMatch(/not on npm yet/);
+    expect(within(note).getByRole('link', { name: '@gridwise/react' }).getAttribute('href')).toBe(
+      'https://github.com/normanaranez/react-gridwise',
+    );
+  });
+
   it('shows the library version in the header', async () => {
     await setup();
     expect(screen.getByText(/^v\d+\.\d+\.\d+$/)).toBeTruthy();
