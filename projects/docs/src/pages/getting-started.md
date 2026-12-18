@@ -60,17 +60,6 @@ Every row needs a stable id: pass `getRowId`. The grid uses it for selection, pe
 
 `data` is compared by reference, as signals are. To change rows, pass a new array rather than mutating the old one.
 
-## Size
-
-The grid is 480px tall and as wide as its container. Set either with `height` and `width`: a number is pixels, a string is any CSS length.
-
-```html
-<gw-data-grid [columns]="columns" [data]="rows" [getRowId]="getRowId" [width]="360" height="100%" />
-```
-
-- The default width is `'100%'`, so the grid fills its container even inside a flex row. Pass `width="auto"` to size it by its content there instead.
-- `height="100%"` fills a container that has a height of its own, such as a flex column.
-
 ## Server data
 
 Replace `data` with `fetchPage` to load pages as the user scrolls.
