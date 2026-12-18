@@ -1,0 +1,122 @@
+diff --git a/react b/angular
+index 7db3e40..fd86844 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,17 @@
+-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
++import { ChangeDetectionStrategy, Component, input } from '@angular/core'; // Angular
++import { flexRenderComponent } from '@tanstack/angular-table'; // Angular
+ import { describe, expect, it, vi } from 'vitest';
+-import { DataGrid, type DataGridRef, type GridColumnDef } from '../../src/lib';
++import { act } from '../helpers/renderHook'; // Angular
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
++
++// Angular: React's `<b>{String(getValue())}</b>` cell renderer.
++@Component({ selector: 'gw-test-bold', changeDetection: ChangeDetectionStrategy.OnPush, template: '<b>{{ text() }}</b>' })
++class Bold {
++  readonly text = input('');
++}
+ 
+ interface Item {
+   id: string;
+@@ -14,7 +24,7 @@ const data: Item[] = [
+   { id: 'c', name: 'Cy', amount: 30 },
+ ];
+ const columns: GridColumnDef<Item>[] = [
+-  { accessorKey: 'name', header: 'Name', cell: ({ getValue }) => <b>{String(getValue())}</b> },
++  { accessorKey: 'name', header: 'Name', cell: ({ getValue }) => flexRenderComponent(Bold, { inputs: { text: String(getValue()) } }) },
+   { accessorKey: 'amount', header: 'Amount', meta: { valueFormatter: (v) => `$${String(v)}` } },
+ ];
+ const top: Item[] = [{ id: 'mine', name: 'Me', amount: 99 }];
+@@ -27,15 +37,16 @@ const dataRowTexts = () =>
+     .filter((r) => r.hasAttribute('data-row-id') && !r.hasAttribute('data-pinned'))
+     .map((r) => r.textContent);
+ 
+-function renderGrid(extra: Partial<Parameters<typeof DataGrid<Item>>[0]> = {}) {
+-  return render(
+-    <DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} pinnedTopRows={top} pinnedBottomRows={bottom} {...extra} />,
++function renderGrid(extra: Partial<DataGridProps<Item>> = {}, ref?: { current: DataGrid<Item> | null }) {
++  return render<Item>(
++    { columns, data, getRowId: (r) => r.id, height: 400, pinnedTopRows: top, pinnedBottomRows: bottom, ...extra },
++    ref ? { ref } : {},
+   );
+ }
+ 
+ describe('pinned rows', () => {
+-  it('pinned top and bottom rows render with the column renderers', () => {
+-    renderGrid();
++  it('pinned top and bottom rows render with the column renderers', async () => {
++    await renderGrid();
+     expect(pinned('top')).toHaveLength(1);
+     expect(pinned('bottom')).toHaveLength(1);
+     expect(within(pinned('top')[0]!).getByText('Me').tagName).toBe('B');
+@@ -43,13 +54,16 @@ describe('pinned rows', () => {
+     expect(pinned('bottom')[0]!.textContent).toContain('$60');
+   });
+ 
+-  it('pinned rows are not sorted or filtered with the data', () => {
+-    renderGrid();
++  it('pinned rows are not sorted or filtered with the data', async () => {
++    const { fixture } = await renderGrid();
+     fireEvent.click(screen.getByRole('columnheader', { name: /Amount/ }));
++    await fixture.whenStable(); // Angular
+     fireEvent.click(screen.getByRole('columnheader', { name: /Amount/ }));
++    await fixture.whenStable(); // Angular
+     expect(dataRowTexts()[0]).toContain('Cy');
+     expect(pinned('top')[0]!.textContent).toContain('Me');
+-    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'zzz' } });
++    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'zzz' } }); // Angular: React's onChange
++    await fixture.whenStable(); // Angular
+     expect(pinned('top')).toHaveLength(1);
+     expect(pinned('bottom')).toHaveLength(1);
+   });
+@@ -59,8 +73,8 @@ describe('pinned rows', () => {
+     Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
+     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+-    const ref = createRef<DataGridRef<Item>>();
+-    renderGrid({ ref, selectionMode: 'multiple' });
++    const ref = { current: null as DataGrid<Item> | null }; // Angular
++    await renderGrid({ selectionMode: 'multiple' }, ref);
+     expect(within(pinned('top')[0]!).queryByRole('checkbox')).toBeNull();
+     await act(() => ref.current!.exportData({ format: 'csv' }));
+     const csv = new TextDecoder().decode(new Uint8Array(await blobs.at(-1)!.arrayBuffer()));
+@@ -70,26 +84,26 @@ describe('pinned rows', () => {
+     vi.restoreAllMocks();
+   });
+ 
+-  it('a pinned row id equal to a data row id renders both', () => {
+-    renderGrid({ pinnedTopRows: [{ id: 'a', name: 'Pinned Ada', amount: 1 }] });
++  it('a pinned row id equal to a data row id renders both', async () => {
++    await renderGrid({ pinnedTopRows: [{ id: 'a', name: 'Pinned Ada', amount: 1 }] });
+     expect(pinned('top')[0]!.textContent).toContain('Pinned Ada');
+     expect(dataRowTexts().some((t) => t?.includes('Ada') && !t.includes('Pinned'))).toBe(true);
+   });
+ 
+-  it('classNames.pinnedRow styles pinned rows', () => {
+-    renderGrid({ classNames: { pinnedRow: 'my-pin' } });
++  it('classNames.pinnedRow styles pinned rows', async () => {
++    await renderGrid({ classNames: { pinnedRow: 'my-pin' } });
+     expect(pinned('top')[0]!.className).toContain('my-pin');
+     expect(pinned('bottom')[0]!.className).toContain('my-pin');
+   });
+ 
+-  it('aria-rowcount counts pinned rows', () => {
+-    renderGrid();
++  it('aria-rowcount counts pinned rows', async () => {
++    await renderGrid();
+     // One header row, three data rows, two pinned rows.
+     expect(screen.getByRole('grid').getAttribute('aria-rowcount')).toBe('6');
+   });
+ 
+-  it('without pinned rows nothing extra renders', () => {
+-    render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} />);
++  it('without pinned rows nothing extra renders', async () => {
++    await render<Item>({ columns, data, getRowId: (r) => r.id, height: 400 });
+     expect(document.querySelectorAll('[data-pinned]')).toHaveLength(0);
+   });
+ });

@@ -54,6 +54,7 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
 import { Toolbar } from './components/Toolbar/Toolbar';
 import { Pager } from './features/pagination/Pager';
+import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { ColumnDndContext } from './features/dnd/HeaderDndContext';
@@ -105,7 +106,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -173,7 +174,16 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           class="relative min-w-0 flex-1 overflow-auto outline-none"
           style="overflow-anchor: none"
         >
-          <ng-container [gwColumnDnd]="onHeaderDrop" gwColumnDndAxis="horizontal"><div gw-header></div></ng-container>
+          <ng-template #headerTpl><ng-container [gwColumnDnd]="onHeaderDrop" gwColumnDndAxis="horizontal"><div gw-header></div></ng-container></ng-template>
+          @if (pinnedTopCount()) {
+            <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->
+            <div data-dg-sticky="top" class="sticky top-0 z-30">
+              <ng-container *ngTemplateOutlet="headerTpl" />
+              <div gw-pinned-rows side="top" [rowIndexStart]="headerRowCount() + 1"></div>
+            </div>
+          } @else {
+            <ng-container *ngTemplateOutlet="headerTpl" />
+          }
           @if (isInitialLoading()) {
             @if (loadingTemplate(); as t) {
               <div gw-loading [content]="t"></div>
@@ -203,7 +213,14 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           @if (grid.data.status === 'error' && grid.rows.length > 0) {
             <div gw-error-state [error]="grid.data.error" [retry]="grid.data.retry" [render]="errorTemplate()"></div>
           }
-          @if (showFooterTotals()) {
+          @if (pinnedBottomCount()) {
+            <div data-dg-sticky="bottom" class="sticky bottom-0 z-20">
+              <div gw-pinned-rows side="bottom" [rowIndexStart]="headerRowCount() + pinnedTopCount() + dataRowCount() + 1"></div>
+              @if (showFooterTotals()) {
+                <div gw-footer-totals></div>
+              }
+            </div>
+          } @else if (showFooterTotals()) {
             <div gw-footer-totals></div>
           }
         </div>
