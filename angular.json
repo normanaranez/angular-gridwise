@@ -90,6 +90,7 @@
               }
             ],
             "styles": [
+              "projects/datagrid/src/styles.css",
               "projects/docs/src/styles.css"
             ],
             "loader": {
@@ -104,7 +105,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "511kB",
                   "maximumError": "1MB"
                 },
                 {

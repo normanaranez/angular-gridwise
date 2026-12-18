@@ -55,6 +55,8 @@ import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridT
 import { Toolbar } from './components/Toolbar/Toolbar';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
+import { ColumnDndContext } from './features/dnd/HeaderDndContext';
+import { CDK_DRAG_CONFIG, type DragDropConfig } from '@angular/cdk/drag-drop';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { injectGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
@@ -102,9 +104,13 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: GRID_UI, useFactory: () => inject(DataGrid).ui }],
+  providers: [
+    { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
+    // React's PointerSensor activation distance.
+    { provide: CDK_DRAG_CONFIG, useValue: { dragStartThreshold: 6, previewContainer: 'parent' } satisfies DragDropConfig },
+  ],
   host: {
     // `aria-label` names the grid element inside; the host carries no label and no role.
     '[attr.aria-label]': 'null',
@@ -166,7 +172,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           class="relative min-w-0 flex-1 overflow-auto outline-none"
           style="overflow-anchor: none"
         >
-          <div gw-header></div>
+          <ng-container [gwColumnDnd]="onHeaderDrop" gwColumnDndAxis="horizontal"><div gw-header></div></ng-container>
           @if (isInitialLoading()) {
             @if (loadingTemplate(); as t) {
               <div gw-loading [content]="t"></div>
@@ -1018,6 +1024,11 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly sidebarLeft = computed(() => this.sidebar()?.position === 'left');
   protected readonly sidebarOptions = computed(() => this.sidebar() ?? {});
   protected readonly sidebarReturnFocus = () => (this.sidebarOpener?.isConnected ? this.sidebarOpener : (this.scrollEl() ?? null));
+
+  /* ------------------------------ column drag ----------------------------- */
+
+  // React's onHeaderDrop. The group-panel drop target comes with the group panel (Phase 4c).
+  protected readonly onHeaderDrop = (activeId: string, overId: string): boolean => this.grid.actions.moveColumn(activeId, overId);
 
   /* ------------------------------ ref API -------------------------------- */
   // Angular: the component is the ref. Commands run untracked, so calling them from an effect doesn't subscribe it.

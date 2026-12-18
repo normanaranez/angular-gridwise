@@ -4,6 +4,8 @@ import type { Align, PinSide } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { Icon, type IconName } from '../Icons';
 import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
+import { CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 
 const alignIcons: Record<Align, IconName> = { left: 'alignLeft', center: 'alignCenter', right: 'alignRight' };
 
@@ -20,22 +22,49 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
  */
 @Component({
   selector: 'gw-sidebar-tree',
-  imports: [Icon, NgTemplateOutlet],
+  imports: [Icon, NgTemplateOutlet, ColumnDndContext, CdkDropList, CdkDrag, CdkDragHandle, CdkDragPreview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { style: 'display: contents' },
   template: `
+    <ng-container #dnd="gwColumnDnd" [gwColumnDnd]="move" gwColumnDndAxis="vertical">
     <ng-template #level let-nodes let-parentId="parentId">
-      <ul [class]="parentId ? 'ms-5 border-s border-dg-border ps-1' : ''" role="group">
+      <ul
+        [class]="parentId ? 'ms-5 border-s border-dg-border ps-1' : ''"
+        role="group"
+        cdkDropList
+        cdkDropListOrientation="vertical"
+        cdkDropListLockAxis="y"
+        [cdkDropListData]="ids(nodes)"
+        (cdkDropListDropped)="dnd.drop($event)"
+      >
         @for (node of nodes; track node.id) {
           @let info = item(node);
-          <li class="flex flex-col" [attr.aria-label]="info.label">
-            <div class="flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover">
-              <!-- Task 6 wires the drag handle (CDK); until then it only shows. -->
+          @let dragging = dnd.keyboard()?.id === node.id;
+          @let over = dnd.keyboard()?.over === node.id && !dragging;
+          <li
+            class="flex flex-col"
+            [attr.aria-label]="info.label"
+            cdkDrag
+            [cdkDragData]="node.id"
+            [cdkDragDisabled]="info.dragDisabled"
+            (cdkDragStarted)="dnd.started($event)"
+            [style.opacity]="dragging ? 0.5 : 1"
+          >
+            <ng-template cdkDragPreview>
+              <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ info.label }}</div>
+            </ng-template>
+            <div [class]="'flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover ' + (over ? 'ring-1 ring-dg-accent' : '')">
               <button
                 type="button"
+                cdkDragHandle
                 class="cursor-grab rounded p-0.5 text-dg-muted disabled:cursor-default disabled:opacity-30"
                 [attr.aria-label]="t().dragColumn(info.label)"
                 [disabled]="info.dragDisabled"
+                aria-roledescription="draggable"
+                [attr.aria-describedby]="dnd.describedById"
+                [attr.aria-disabled]="info.dragDisabled"
+                [attr.aria-pressed]="dragging || null"
+                (keydown)="dnd.keydown($event, node.id, ids(nodes), info.dragDisabled)"
               >
                 <svg gwIcon="grip"></svg>
               </button>
@@ -96,6 +125,7 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
       </ul>
     </ng-template>
     <ng-container [ngTemplateOutlet]="level" [ngTemplateOutletContext]="{ $implicit: nodes(), parentId: null }" />
+    </ng-container>
   `,
 })
 export class SidebarTree {
@@ -135,6 +165,12 @@ export class SidebarTree {
       groupLabel: grouped ? `${t.ungroup} ${label}` : t.groupByColumn(label),
       dragDisabled: !!this.query() || !grid.actions.canMoveColumn(node.id),
     };
+  }
+
+  protected readonly move = (activeId: string, overId: string): boolean => untracked(() => this.ui.grid.actions.moveColumn(activeId, overId));
+
+  protected ids(nodes: readonly ColumnNode[]): string[] {
+    return nodes.map((n) => n.id);
   }
 
   protected setVisible(id: string, visible: boolean): void {

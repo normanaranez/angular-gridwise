@@ -133,7 +133,7 @@
     "src/components/Toolbar/Toolbar.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/detail/DetailRow.tsx": "not ported yet (Phase 4)",
     "src/features/detail/useMasterDetail.tsx": "not ported yet (Phase 4)",
-    "src/features/dnd/HeaderDndContext.tsx": "not ported yet (Phase 4)",
+    "src/features/dnd/HeaderDndContext.tsx": "rewritten for Angular: Angular CDK drag-drop (one cdkDropList per run of siblings) plus a keyboard-drag bridge with React's dnd-kit announcements",
     "src/features/editing/CellEditor.tsx": "not ported yet (Phase 4)",
     "src/features/export/ExportMenu.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/fill/useFillHandle.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",

@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { CdkDrag, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
+import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import type { HeaderGroup, RowData } from '@tanstack/angular-table';
 import type { GridFeatures } from '../../core/features';
 import type { GridHeader } from '../../types';
@@ -27,10 +29,12 @@ export function windowHeaders<TData extends RowData>(
   return { offset: Math.max(0, offset), headers: out };
 }
 
-/** Angular: React's `RegionHeaders` is the `region` template; its per-parent sortable runs come with 4b. */
+const PLACEHOLDER = '__placeholder__';
+
+/** Angular: React's `RegionHeaders` is the `region` template. */
 @Component({
   selector: '[gw-header-group-row]',
-  imports: [HeaderCell, PlaceholderHeaderCell, NgTemplateOutlet],
+  imports: [HeaderCell, PlaceholderHeaderCell, NgTemplateOutlet, CdkDrag, CdkDragPreview, CdkDropList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'row',
@@ -40,17 +44,42 @@ export function windowHeaders<TData extends RowData>(
     '[style.width.px]': 'ui.layout().totalWidth',
   },
   template: `
+    <!-- React's RegionHeaders: each run of same-parent headers is its own drop list, so a column only moves among its siblings. -->
     <ng-template #region let-headers>
-      @for (h of headers; track h.id) {
-        @if (h.isPlaceholder) {
-          <div gw-placeholder-header-cell [width]="h.getSize()"></div>
+      @for (run of runs(headers); track $index) {
+        @if (run.parentId === placeholder) {
+          @for (h of run.headers; track h.id) {
+            <div gw-placeholder-header-cell [width]="h.getSize()"></div>
+          }
         } @else {
           <div
-            gw-header-cell
-            [header]="h"
-            [rowSpan]="h.subHeaders.length ? 1 : level() - h.column.depth + 1"
-            [ariaColIndex]="ui.layout().ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id)"
-          ></div>
+            class="flex"
+            cdkDropList
+            cdkDropListOrientation="horizontal"
+            [cdkDropListData]="run.ids"
+            [cdkDropListLockAxis]="dnd?.axis() === 'free' ? null : 'x'"
+            [cdkDropListDisabled]="!dnd"
+            (cdkDropListDropped)="dnd?.drop($event)"
+          >
+            <!-- Inline, not a shared template: cdkDrag finds its list through DI, which follows where a template is declared. -->
+            @for (h of run.headers; track h.id) {
+              <div
+                gw-header-cell
+                cdkDrag
+                [cdkDragData]="h.column.id"
+                [cdkDragDisabled]="!dnd || !ui.grid.actions.canMoveColumn(h.column.id)"
+                (cdkDragStarted)="dnd?.started($event)"
+                [header]="h"
+                [rowSpan]="h.subHeaders.length ? 1 : level() - h.column.depth + 1"
+                [ariaColIndex]="ui.layout().ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id)"
+                [siblings]="run.ids"
+              >
+                <ng-template cdkDragPreview>
+                  <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ ui.grid.getLabel(h.column.id) }}</div>
+                </ng-template>
+              </div>
+            }
+          </div>
         }
       }
     </ng-template>
@@ -77,5 +106,22 @@ export class HeaderGroupRow<TData extends RowData> {
   readonly start = input<Group<TData> | undefined>();
   readonly center = input<Group<TData> | undefined>();
   readonly end = input<Group<TData> | undefined>();
+  protected readonly dnd = inject(ColumnDndContext, { optional: true });
+  protected readonly placeholder = PLACEHOLDER;
   protected readonly win = computed(() => windowHeaders(this.center()?.headers ?? [], this.ui.layout().centerRange));
+
+  /** Splits a region's headers into runs of the same parent (placeholders form their own runs). */
+  protected runs(headers: GridHeader<TData>[]): { parentId: string | null; headers: GridHeader<TData>[]; ids: string[] }[] {
+    const { grid } = this.ui;
+    const runs: { parentId: string | null; headers: GridHeader<TData>[]; ids: string[] }[] = [];
+    for (const h of headers) {
+      const parentId = h.isPlaceholder ? PLACEHOLDER : (grid.columnIndex.get(h.column.id)?.parentId ?? null);
+      const last = runs[runs.length - 1];
+      if (last && last.parentId === parentId) {
+        last.headers.push(h);
+        last.ids.push(h.column.id);
+      } else runs.push({ parentId, headers: [h], ids: [h.column.id] });
+    }
+    return runs;
+  }
 }

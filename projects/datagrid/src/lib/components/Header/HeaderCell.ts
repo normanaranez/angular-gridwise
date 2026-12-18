@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, type ElementRef, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, type ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { FlexRender, type RowData } from '@tanstack/angular-table';
 import type { GridHeader } from '../../types';
 import { injectGridUi } from '../GridContext';
@@ -7,6 +7,8 @@ import { SortIndicator } from '../../features/sort/SortIndicator';
 import { Icon } from '../Icons';
 import { HeaderMenu } from './HeaderMenu';
 import { Popover } from '../Menu/Popover';
+import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
+import { getLeafIds } from '../../core/columnTree';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { isSystemColumn } from '../../core/columns';
 
@@ -36,11 +38,19 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
     '[style.height.px]': 'rowSpan() > 1 ? ui.headerHeight() * rowSpan() : null',
     '[style.margin-top.px]': 'rowSpan() > 1 ? -ui.headerHeight() * (rowSpan() - 1) : null',
     '[style.width.px]': 'header().getSize()',
-    '[style.opacity]': '1',
+    '[style.opacity]': 'keyboardDragging() ? 0.5 : 1',
+    // dnd-kit's draggable attributes (React spreads them on every header but the system columns').
+    '[attr.aria-roledescription]': "draggable() ? 'sortable column header' : null",
+    '[attr.aria-describedby]': 'draggable() ? dnd?.describedById : null',
+    '[attr.aria-disabled]': 'draggable() ? dragDisabled() : null',
     '[style.font-weight]': "'var(--dg-header-font-weight)'",
-    '[style.background-color]': 'headerBg() ?? null',
+    // While a column is dragged over it, the hover colour marks the drop target.
+    '[style.background-color]': '(!over() && headerBg()) || null',
   },
   template: `
+    @if (over()) {
+      <span aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent"></span>
+    }
     <div [class]="'flex min-w-0 flex-1 items-center gap-1 ' + justify[align().headerAlign]">
       <span [class]="'truncate ' + textAlign[align().headerAlign]">
         @if (!header().isPlaceholder) {
@@ -67,6 +77,8 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
             aria-haspopup="dialog"
             [attr.aria-expanded]="filterOpen()"
             (pointerdown)="$event.stopPropagation()"
+            (mousedown)="$event.stopPropagation()"
+            (touchstart)="$event.stopPropagation()"
             (keydown)="$event.stopPropagation()"
             (click)="$event.stopPropagation(); ui.filterOpenFor.set(filterOpen() ? null : id())"
             [class]="'rounded p-0.5 hover:bg-dg-hover ' + (filtered() ? 'text-dg-accent' : 'text-dg-muted')"
@@ -82,6 +94,8 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
             aria-haspopup="menu"
             [attr.aria-expanded]="menuOpen()"
             (pointerdown)="$event.stopPropagation()"
+            (mousedown)="$event.stopPropagation()"
+            (touchstart)="$event.stopPropagation()"
             (keydown)="$event.stopPropagation()"
             (click)="$event.stopPropagation(); menuOpen.set(!menuOpen())"
             class="rounded p-0.5 text-dg-muted hover:bg-dg-hover"
@@ -110,6 +124,9 @@ export class HeaderCell<TData extends RowData> {
   /** Number of header rows this cell spans (leaf columns span the remaining rows). */
   readonly rowSpan = input.required<number>();
   readonly ariaColIndex = input.required<number | undefined>();
+  /** The sibling ids of this header's drop list; unset where columns don't move. */
+  readonly siblings = input<readonly string[] | null>(null);
+  protected readonly dnd = inject(ColumnDndContext, { optional: true });
 
   protected readonly justify = justify;
   protected readonly textAlign = textAlign;
@@ -133,9 +150,16 @@ export class HeaderCell<TData extends RowData> {
     const s = this.sorted();
     return s === 'asc' ? 'ascending' : s === 'desc' ? 'descending' : this.canSort() ? 'none' : null;
   });
+  protected readonly draggable = computed(() => !!this.dnd && !!this.siblings() && !this.isSystem());
+  protected readonly dragDisabled = computed(() => !this.ui.grid.actions.canMoveColumn(this.id()));
+  protected readonly keyboardDragging = computed(() => this.dnd?.keyboard()?.id === this.id());
+  protected readonly over = computed(() => {
+    const drag = this.dnd?.keyboard();
+    return !!drag && drag.over === this.id() && drag.id !== this.id();
+  });
   protected readonly cls = computed(
     () =>
-      `dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${this.canSort() ? 'cursor-pointer' : ''}  ${this.ui.classNames().headerCell ?? ''}`,
+      `dg-cell group/header relative flex h-full shrink-0 items-center gap-1 border-e border-b border-dg-border bg-dg-header text-dg-header-text select-none ${this.canSort() ? 'cursor-pointer' : ''} ${this.over() ? 'bg-dg-hover' : ''} ${this.ui.classNames().headerCell ?? ''}`,
   );
 
   protected onClick(e: MouseEvent): void {
@@ -145,6 +169,8 @@ export class HeaderCell<TData extends RowData> {
 
   protected onKeyDown(e: KeyboardEvent): void {
     if (e.target !== e.currentTarget || e.defaultPrevented) return;
+    // The keyboard drag (React: dnd-kit's keyboard sensor; Space picks the column up).
+    if (this.draggable() && this.dnd?.keydown(e, this.id(), this.keyboardSiblings(), this.dragDisabled())) return;
     if (e.key === 'Enter' && this.canSort()) {
       e.preventDefault();
       this.header().column.toggleSorting(undefined, e.shiftKey);
@@ -155,6 +181,17 @@ export class HeaderCell<TData extends RowData> {
       e.preventDefault();
       this.menuOpen.set(true);
     }
+  }
+
+  /**
+   * The shown columns this one can move among, in order. From the column tree, not the drop list: a root leaf sits in
+   * the last header row and root groups in the first, but React's collision finds them all by position.
+   */
+  private keyboardSiblings(): string[] {
+    const { grid } = this.ui;
+    const parentId = grid.columnIndex.get(this.id())?.parentId ?? null;
+    const nodes = parentId === null ? grid.columnTree : (grid.columnIndex.get(parentId)?.children ?? []);
+    return nodes.filter((n) => getLeafIds(n).some((id) => grid.config.columnVisibility[id] !== false)).map((n) => n.id);
   }
 
   protected onContextMenu(e: MouseEvent): void {
