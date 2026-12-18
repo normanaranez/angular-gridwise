@@ -10,7 +10,7 @@
       "@gridwise/angular/angular-query": ["./projects/datagrid/angular-query/public-api.ts"]
     },
     "noImplicitOverride": true,
-    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
     "skipLibCheck": true,

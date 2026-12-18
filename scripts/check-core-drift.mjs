@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { angularPath as mapPath } from './drift-paths.mjs';
 
 const write = process.argv.includes('--write');
 const root = resolve(process.env.DRIFT_ROOT ?? join(dirname(fileURLToPath(import.meta.url)), '..'));
@@ -32,6 +33,7 @@ const { react: commit, map, same = [], patch = [], exempt = {} } = manifest;
 const patchDir = join(root, 'scripts', 'drift');
 const pkg = 'packages/datagrid';
 const problems = [];
+const angularPath = (reactPath) => mapPath(map, reactPath);
 
 /** Import and name substitutions applied to React's text before comparing. */
 const SUBSTITUTIONS = [
@@ -48,15 +50,6 @@ const SUBSTITUTIONS = [
 const gitEnv = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_COUNT: '0' };
 function git(cwd, args) {
   return spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env: gitEnv, maxBuffer: 64 * 1024 * 1024 });
-}
-
-function angularPath(reactPath) {
-  // The longest matching prefix, so `src/styles.css` beats `src/` whatever the manifest order.
-  const prefix = Object.keys(map)
-    .filter((p) => reactPath.startsWith(p))
-    .sort((a, b) => b.length - a.length)[0];
-  if (!prefix) return null;
-  return map[prefix] + reactPath.slice(prefix.length).replace(/\.test\.tsx?$/, '.spec.ts').replace(/\.tsx$/, '.ts');
 }
 
 function reactText(reactPath) {

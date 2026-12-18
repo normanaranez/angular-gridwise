@@ -27,7 +27,7 @@ export function splitExamples(md: string): PageChunk[] {
   for (const m of md.matchAll(MARKER)) {
     if (inFence(m.index)) continue;
     if (m.index > last) chunks.push({ kind: 'md', text: md.slice(last, m.index) });
-    chunks.push({ kind: 'example', name: m[1] });
+    chunks.push({ kind: 'example', name: m[1]! });
     last = m.index + m[0].length;
   }
   if (last < md.length) chunks.push({ kind: 'md', text: md.slice(last) });

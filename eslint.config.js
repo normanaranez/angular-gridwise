@@ -3,6 +3,7 @@ import eslint from '@eslint/js';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
+import { copiedFiles } from './scripts/drift-paths.mjs';
 
 export default defineConfig([
   {
@@ -30,6 +31,20 @@ export default defineConfig([
           prefix: 'gw',
           style: 'kebab-case',
         },
+      ],
+    },
+  },
+  {
+    // Files kept in step with React (scripts/core-drift.json) keep React's style, so they still
+    // diff cleanly: React lints with oxlint's defaults, not typescript-eslint's stylistic rules.
+    files: copiedFiles(),
+    rules: {
+      '@typescript-eslint/array-type': 'off',
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
       ],
     },
   },
