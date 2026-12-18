@@ -5,7 +5,7 @@
     "ng": "ng",
     "dev": "ng serve docs",
     "build": "pnpm build:lib && ng build docs --base-href \"${DOCS_BASE:-/}\"",
-    "build:lib": "ng build datagrid && tailwindcss -i projects/datagrid/src/styles.css -o dist/datagrid/styles.css --minify",
+    "build:lib": "ng build datagrid && cd projects/datagrid && tailwindcss -i src/styles.css -o ../../dist/datagrid/styles.css --minify",
     "typecheck": "tsc -p projects/datagrid/tsconfig.lib.json --noEmit && tsc -p projects/datagrid/tsconfig.spec.json --noEmit && tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit",
     "test": "ng test datagrid --watch=false && ng test docs --watch=false && pnpm test:ssr",
     "test:ssr": "vitest run -c vitest.ssr.config.ts",
