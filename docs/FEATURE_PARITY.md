@@ -39,6 +39,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | Where | What | Status |
 | --- | --- | --- |
 | `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ⚠ asked; copied as is |
+| `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way; pinned by `injectGridConfig.spec.ts` | ⚠ asked; copied as is |
 
 ## Exports
 

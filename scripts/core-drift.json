@@ -69,12 +69,14 @@
     "src/features/filter/FilterChips.tsx",
     "src/features/hotkeys/useGridHotkeys.ts",
     "src/features/i18n/LocaleProvider.tsx",
+    "src/features/persistence/useGridConfig.ts",
     "src/features/persistence/views.ts",
     "src/features/selection/useRowSelection.ts",
     "src/headless.ts",
     "src/index.ts",
     "src/types.ts",
     "tests/unit/selection.test.ts",
+    "tests/unit/useGridConfig.test.ts",
     "tests/unit/views.test.ts"
   ],
   "exempt": {
@@ -125,7 +127,6 @@
     "src/features/infinite/useInfiniteRows.ts": "not ported yet (Phase 3)",
     "src/features/menu/CellMenu.tsx": "not ported yet (Phase 4)",
     "src/features/pagination/Pager.tsx": "not ported yet (Phase 4)",
-    "src/features/persistence/useGridConfig.ts": "not ported yet (Phase 3)",
     "src/features/pinnedRows/PinnedRows.tsx": "not ported yet (Phase 4)",
     "src/features/pinnedRows/useStickyStacks.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
     "src/features/resize/ResizeHandle.tsx": "not ported yet (Phase 4)",
@@ -174,7 +175,6 @@
     "tests/unit/publicSurface.test.ts": "not ported yet (Phase 4: lists DataGrid and the theme provider)",
     "tests/unit/publicTypes.test.ts": "not ported yet (Phase 3)",
     "tests/unit/selectionPerf.test.ts": "not ported yet (Phase 3)",
-    "tests/unit/useGridConfig.test.ts": "not ported yet (Phase 3)",
     "tests/unit/useInfiniteRows.test.ts": "not ported yet (Phase 3)"
   }
 }
