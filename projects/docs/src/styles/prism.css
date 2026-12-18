@@ -1,0 +1,67 @@
+/* Prism tokens in GitHub's light and dark colours (React's docs use Shiki's github-light / github-dark). */
+pre[class*='language-'],
+code[class*='language-'] {
+  --pr-fg: #24292e;
+  --pr-bg: #fff;
+  --pr-comment: #6a737d;
+  --pr-keyword: #d73a49;
+  --pr-string: #032f62;
+  --pr-func: #6f42c1;
+  --pr-const: #005cc5;
+  --pr-tag: #22863a;
+  --pr-attr: #6f42c1;
+  color: var(--pr-fg);
+  background: var(--pr-bg);
+  text-shadow: none;
+  tab-size: 2;
+}
+.dark pre[class*='language-'],
+.dark code[class*='language-'] {
+  --pr-fg: #e1e4e8;
+  --pr-bg: #24292e;
+  --pr-comment: #6a737d;
+  --pr-keyword: #f97583;
+  --pr-string: #9ecbff;
+  --pr-func: #b392f0;
+  --pr-const: #79b8ff;
+  --pr-tag: #85e89d;
+  --pr-attr: #b392f0;
+}
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--pr-comment);
+}
+.token.keyword,
+.token.operator,
+.token.important,
+.token.atrule .token.rule {
+  color: var(--pr-keyword);
+}
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.url {
+  color: var(--pr-string);
+}
+.token.function,
+.token.class-name,
+.token.attr-name,
+.token.selector {
+  color: var(--pr-func);
+}
+.token.number,
+.token.boolean,
+.token.constant,
+.token.property,
+.token.builtin {
+  color: var(--pr-const);
+}
+.token.tag {
+  color: var(--pr-tag);
+}
+.token.punctuation {
+  color: var(--pr-fg);
+}

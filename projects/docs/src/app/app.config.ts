@@ -1,7 +1,20 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { ViewportScroller } from '@angular/common';
+import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
+import { provideDocsMarkdown } from './markdown/provide-docs-markdown';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)],
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(
+      routes,
+      withComponentInputBinding(),
+      withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
+    ),
+    provideDocsMarkdown(),
+    // The router scrolls to anchors with window.scrollTo, which ignores CSS scroll-padding-top; keep headings clear
+    // of the sticky header (5rem, as React's html { scroll-padding-top }).
+    provideAppInitializer(() => inject(ViewportScroller).setOffset([0, 80])),
+  ],
 };

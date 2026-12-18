@@ -85,3 +85,15 @@ Phase 4's header, group-panel and virtualization e2e specs replace them.
 broken export fails `e2e/repro-template.spec.ts` even when the docs (which use source) build. A folder of a CLI
 workspace can't be forked on StackBlitz alone, so its README starts from StackBlitz's Angular starter and the npm
 package.
+
+## Docs site (2026-12-18)
+
+| Decision | React | Angular | Why |
+| --- | --- | --- | --- |
+| Page format | MDX with `<Example name>` | Markdown bundled as text (`loader: { ".md": "text" }`), rendered by `ngx-markdown`; `<gw-example name="X"></gw-example>` markers are split out and rendered as live components | Angular has no MDX; ngx-markdown is the standard Angular Markdown renderer |
+| Code highlighting | Shiki (`github-light` / `github-dark`) at build time | Prism at runtime, GitHub light/dark token colours in `styles/prism.css` | ngx-markdown integrates Prism; Shiki would need a custom build step |
+| Sanitizing | n/a (MDX compiles to components) | `[disableSanitizer]="true"` on page Markdown | Pages are this repo's own bundled files; Angular's sanitizer strips heading `id`s, which the table of contents needs |
+| In-page links | `href="#id"` | Router links with `fragment`, scroll offset 80px (`ViewportScroller.setOffset`) | Under `<base href>` a bare `#id` resolves to the site root; the router scrolls with `window.scrollTo`, which ignores `scroll-padding-top` |
+| Library version in header | `__LIB_VERSION__` define | `import pkg from '../../../datagrid/package.json'` | Typed, no build define needed |
+| Unported pages | every nav page routed | a page is routed and linked only once its `.md` exists (`PAGES` / `hasPage`); `/` redirects to Getting Started until the home page is ported | The nav never shows a page that hasn't been ported |
+| Example settings panel | theme/density picker | deferred to Phase 4 | Needs the grid's themes |

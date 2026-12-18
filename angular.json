@@ -87,6 +87,12 @@
             ],
             "styles": [
               "projects/docs/src/styles.css"
+            ],
+            "loader": {
+              ".md": "text"
+            },
+            "allowedCommonJsDependencies": [
+              "prismjs"
             ]
           },
           "configurations": {
