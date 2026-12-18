@@ -49,7 +49,7 @@ Run from the repo root.
 | `pnpm lint` | angular-eslint on every project |
 | `pnpm test` | Library and docs tests |
 | `pnpm build` | Library (`dist/datagrid`, incl. `styles.css`), then docs |
-| `pnpm size` | Bundle budgets in `projects/datagrid/.size-limit.json` |
+| `pnpm size` | Bundle budgets in `.size-limit.json` |
 | `pnpm check:drift` | Copied files still match React at the pinned commit |
 | `pnpm test:e2e:docker [spec…]` | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |

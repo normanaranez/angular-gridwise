@@ -1,0 +1,90 @@
+name: Bug report
+description: Something in the grid doesn't work as documented.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug!
+
+        **A minimal reproduction is required.** Issues without one are labelled `needs-repro`
+        and closed automatically after 14 days. The fastest way to make one:
+
+        1. Fork StackBlitz's Angular starter (https://stackblitz.com/fork/angular), run `npm install @gridwise/angular`
+           and follow [`projects/repro-template`](https://github.com/normanaranez/angular-gridwise/tree/master/projects/repro-template)'s README.
+        2. Change the root component until it shows the bug, keeping only what's needed.
+        3. Fork/save it and paste the link below.
+
+        Please search [existing issues](https://github.com/normanaranez/angular-gridwise/issues) first. Questions belong in
+        [Discussions](https://github.com/normanaranez/angular-gridwise/discussions).
+  - type: input
+    id: version
+    attributes:
+      label: "@gridwise/angular version"
+      description: Run `npm ls @gridwise/angular` (or `pnpm why`).
+      placeholder: "0.3.1"
+    validations:
+      required: true
+  - type: input
+    id: angular-version
+    attributes:
+      label: Angular version
+      description: Run `ng version`. Say whether the app is zoneless or uses Zone.js.
+      placeholder: "22.3.0"
+    validations:
+      required: false
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser(s)
+      multiple: true
+      options:
+        - Chrome / Chromium
+        - Edge
+        - Firefox
+        - Safari (macOS)
+        - Safari (iOS)
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: repro
+    attributes:
+      label: Minimal reproduction link
+      description: |
+        A StackBlitz / CodeSandbox app built from `projects/repro-template`, or a public GitHub repository.
+        Screenshots and code snippets are not a reproduction.
+      placeholder: https://stackblitz.com/edit/...
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the reproduction
+        2. Click the "Age" header to sort
+        3. Scroll to the bottom
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include console errors and screenshots/recordings if helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: OS, screen reader, SSR / hydration, Zone.js or zoneless, anything else relevant.
+    validations:
+      required: false
