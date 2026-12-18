@@ -17,7 +17,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { injectFormatForDisplay } from '@tanstack/angular-hotkeys';
 import type { RowData } from '@tanstack/angular-table';
 import type {
@@ -51,7 +51,9 @@ import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
-import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState } from './components/templates';
+import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
+import { Toolbar } from './components/Toolbar/Toolbar';
+import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { injectGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
@@ -99,7 +101,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: GRID_UI, useFactory: () => inject(DataGrid).ui }],
   host: {
@@ -117,6 +119,13 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       [class]="'dg-root relative flex flex-col overflow-hidden border border-dg-border ' + (classNamesValue().root ?? '')"
       [style]="rootStyle()"
     >
+      <ng-template #defaultToolbar><gw-toolbar [controls]="toolbarControls()" [viewsEnabled]="viewsEnabled()" /></ng-template>
+      <ng-template #noToolbar></ng-template>
+      @if (toolbarTemplate(); as t) {
+        <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: showToolbar() !== false ? defaultToolbar : noToolbar }" />
+      } @else if (showToolbar() !== false) {
+        <ng-container [ngTemplateOutlet]="defaultToolbar" />
+      }
       <gw-filter-chips />
       @if (showSelectAllAcrossPages()) {
         <div role="status" class="flex items-center justify-center gap-2 border-b border-dg-border bg-dg-selected px-2 py-1 text-xs">
@@ -187,6 +196,9 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       </div>
       @if (hasEditableColumns() || rowDrag()) {
         <div gw-announcer></div>
+      }
+      @if (shortcutsOpen()) {
+        <gw-shortcuts-dialog (closed)="shortcutsOpen.set(false)" />
       }
       <div #portal></div>
     </div>
@@ -300,6 +312,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly emptyTemplate = computed(() => this.emptyState() ?? this.emptyContent()?.template);
   protected readonly loadingTemplate = computed(() => this.loadingState() ?? this.loadingContent()?.template);
   protected readonly errorTemplate = computed(() => this.errorState() ?? this.errorContent()?.template);
+  private readonly toolbarContent = contentChild(DataGridToolbar);
+  protected readonly toolbarTemplate = computed(() => this.toolbar() ?? this.toolbarContent()?.template);
+  protected readonly viewsEnabled = computed(() => !!this.storage() || !!this.builtInViews()?.length || this.sidebarTabs().includes('views'));
 
   /* -------------------------------- props -------------------------------- */
 
@@ -777,7 +792,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   /* -------------------------------- hotkeys ------------------------------ */
 
-  private readonly shortcutsOpen = signal(false);
+  protected readonly shortcutsOpen = signal(false);
   private readonly filterOpenFor = signal<string | null>(null);
   private readonly format = injectFormatForDisplay();
   private readonly bindings = computed(() => resolveHotkeys(this.hotkeys()));

@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderGrid } from '../helpers/renderGrid'; // Angular
+import { renderGrid, tplOf, waitFor } from '../helpers/renderGrid'; // Angular
 import type { ConfigChangeMeta, DataGridProps, GridColumnDef, GridConfig } from '../../src/lib/types'; // Angular
 import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
 
@@ -27,6 +27,8 @@ const columnText = (id: string) =>
   Array.from(document.querySelectorAll<HTMLElement>('[data-row-id]'))
     .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
     .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
+
+const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
 
 const justifyOf = (el: Element | null | undefined): string | undefined => el?.className.match(/justify-(start|center|end)/)?.[1];
 
@@ -120,7 +122,17 @@ describe('alignment independence', () => {
     expect(cellAligns('lastName')).toEqual(['start']);
   });
 
-  // TASK4: 'undo restores the previous alignment' (the toolbar's Undo button).
+  it('undo restores the previous alignment', async () => {
+    // sortable: false isolates this from the menu-click-sorts bug below.
+    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
+    await render({ columns, data: makePeople(5), getRowId: (r) => r.id, toolbarControls: { undoRedo: true } });
+    const menu = await openColumnMenu('First name');
+    await click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+    expect(cellAligns('firstName')).toEqual(['center']);
+    await click(screen.getByRole('button', { name: 'Undo' }));
+    expect(cellAligns('firstName')).toEqual(['start']);
+    expect(headerAlign('firstName')).toBe('start');
+  });
 });
 
 /* ------------------------- header popover click-through ------------------------ */
@@ -343,5 +355,64 @@ describe('sorting from the header', () => {
     await settle();
     expect(onSortChange).not.toHaveBeenCalled();
     expect(headerOf('age')).not.toHaveAttribute('aria-sort');
+  });
+});
+
+/* ------------------------------ global search ----------------------------- */
+
+describe('global search', () => {
+  it('filters rows across columns after the debounce, and Escape clears it', async () => {
+    const onFilterChange = vi.fn();
+    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, onFilterChange });
+    expect(bodyRowCount()).toBe(8);
+    const search = screen.getByRole('searchbox', { name: 'Search' });
+
+    await userEvent.type(search, 'berlin');
+    await waitFor(() => expect(bodyRowCount()).toBe(2));
+    expect(columnText('city')).toEqual(['Berlin', 'Berlin']);
+    expect(screen.getByText('2 of 8 rows')).toBeInTheDocument();
+    expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
+
+    await userEvent.type(search, '{Escape}');
+    await settle(); // Angular
+    expect(search).toHaveValue('');
+    await waitFor(() => expect(bodyRowCount()).toBe(8));
+  });
+
+  it('matches any column, e.g. a number', async () => {
+    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id });
+    await userEvent.type(screen.getByRole('searchbox'), '27');
+    await waitFor(() => expect(bodyRowCount()).toBe(1));
+    expect(columnText('firstName')).toEqual(['First8']);
+  });
+
+  it('shows the empty state when nothing matches', async () => {
+    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, emptyState: tplOf('<span>nothing here</span>') });
+    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+    expect(await screen.findByText('nothing here')).toBeInTheDocument();
+    expect(bodyRowCount()).toBe(0);
+  });
+
+  it('the clear button resets the search', async () => {
+    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, initialConfig: { globalFilter: 'tokyo' } });
+    expect(bodyRowCount()).toBe(2);
+    expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
+    await click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
+    expect(bodyRowCount()).toBe(8);
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+  });
+
+  // Regression (fixed in React): Escape right after typing must cancel the pending debounced commit.
+  it('Escape right after typing is not undone by the pending debounced commit', async () => {
+    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id });
+    const search = screen.getByRole('searchbox');
+    fireEvent.input(search, { target: { value: 'berlin' } }); // Angular: React's onChange is the input event
+    fireEvent.keyDown(search, { key: 'Escape' });
+    await settle(); // Angular
+    expect(search).toHaveValue('');
+    await new Promise((r) => setTimeout(r, 400));
+    await settle(); // Angular
+    expect(search).toHaveValue('');
+    expect(bodyRowCount()).toBe(8);
   });
 });

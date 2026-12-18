@@ -35,3 +35,24 @@ export class DataGridErrorState {
     return true;
   }
 }
+
+/** Context of the `gwToolbar` template: the built-in toolbar, to place with `ngTemplateOutlet` (or leave out). */
+export interface DataGridToolbarContext {
+  $implicit: TemplateRef<unknown>;
+}
+
+/**
+ * Renders the toolbar (React's `toolbar` prop): `<ng-template gwToolbar let-toolbar>…</ng-template>` inside
+ * `<gw-data-grid>`. The context is the built-in toolbar, so you can wrap it, add to it or replace it. A `[toolbar]`
+ * input wins over it.
+ */
+@Directive({ selector: 'ng-template[gwToolbar]' })
+export class DataGridToolbar {
+  readonly template = inject<TemplateRef<DataGridToolbarContext>>(TemplateRef);
+
+  // Types `let-toolbar` in the template.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static ngTemplateContextGuard(_dir: DataGridToolbar, ctx: unknown): ctx is DataGridToolbarContext {
+    return true;
+  }
+}

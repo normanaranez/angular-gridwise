@@ -1,15 +1,15 @@
 diff --git a/react b/angular
-index 0f863bc..7147c11 100644
+index 0f863bc..345c43e 100644
 --- a/react
 +++ b/angular
-@@ -1,17 +1,33 @@
+@@ -1,17 +1,35 @@
 -import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 +import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
  import userEvent from '@testing-library/user-event';
 -import { DataGrid, type GridColumnDef, type GridConfig, type ConfigChangeMeta } from '../../src/lib';
 -import { CellErrorBoundary } from '../../src/lib/components/Body/CellErrorBoundary';
 +import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-+import { renderGrid } from '../helpers/renderGrid'; // Angular
++import { renderGrid, tplOf, waitFor } from '../helpers/renderGrid'; // Angular
 +import type { ConfigChangeMeta, DataGridProps, GridColumnDef, GridConfig } from '../../src/lib/types'; // Angular
  import { flatColumns, groupedColumns, makePeople, type Person } from '../fixtures';
  
@@ -36,10 +36,12 @@ index 0f863bc..7147c11 100644
 +    .sort((a, b) => Number(a.getAttribute('aria-rowindex')) - Number(b.getAttribute('aria-rowindex')))
 +    .map((row) => row.querySelector(`[role="gridcell"][data-col-id="${id}"]`)?.textContent ?? '');
 +
++const bodyRowCount = () => document.querySelectorAll('[data-row-id]').length;
++
  const justifyOf = (el: Element | null | undefined): string | undefined => el?.className.match(/justify-(start|center|end)/)?.[1];
  
  /** Alignment of the header label (its content wrapper). */
-@@ -24,24 +40,22 @@ const cellAligns = (id: string) => {
+@@ -24,24 +42,22 @@ const cellAligns = (id: string) => {
    return [...new Set(cells.map(justifyOf))];
  };
  
@@ -72,7 +74,7 @@ index 0f863bc..7147c11 100644
      expect(headerAlign('age')).toBe('end');
      expect(cellAligns('age')).toEqual(['end']);
      expect(headerAlign('firstName')).toBe('start');
-@@ -51,19 +65,17 @@ describe('alignment independence', () => {
+@@ -51,19 +67,17 @@ describe('alignment independence', () => {
    it('changing cell alignment from the header menu does not move the header label', async () => {
      const changes: ConfigChangeMeta[] = [];
      let last: GridConfig | undefined;
@@ -102,7 +104,7 @@ index 0f863bc..7147c11 100644
  
      expect(cellAligns('age')).toEqual(['start']);
      expect(headerAlign('age')).toBe('end');
-@@ -71,37 +83,35 @@ describe('alignment independence', () => {
+@@ -71,37 +85,35 @@ describe('alignment independence', () => {
      expect(last?.alignment).toEqual({ age: { align: 'left' } });
    });
  
@@ -151,24 +153,22 @@ index 0f863bc..7147c11 100644
  
      expect(headerAlign('name')).toBe('end');
      expect(headerAlign('firstName')).toBe('start');
-@@ -110,35 +120,18 @@ describe('alignment independence', () => {
-     expect(cellAligns('lastName')).toEqual(['start']);
-   });
- 
--  it('undo restores the previous alignment', async () => {
--    // sortable: false isolates this from the menu-click-sorts bug below.
--    const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
+@@ -113,11 +125,11 @@ describe('alignment independence', () => {
+   it('undo restores the previous alignment', async () => {
+     // sortable: false isolates this from the menu-click-sorts bug below.
+     const columns: GridColumnDef<Person>[] = [{ accessorKey: 'firstName', header: 'First name', meta: { sortable: false } }];
 -    render(<DataGrid columns={columns} data={makePeople(5)} getRowId={(r) => r.id} toolbarControls={{ undoRedo: true }} />);
--    const menu = await openColumnMenu('First name');
++    await render({ columns, data: makePeople(5), getRowId: (r) => r.id, toolbarControls: { undoRedo: true } });
+     const menu = await openColumnMenu('First name');
 -    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
--    expect(cellAligns('firstName')).toEqual(['center']);
++    await click(within(menu).getByRole('menuitemcheckbox', { name: /Align center/ }));
+     expect(cellAligns('firstName')).toEqual(['center']);
 -    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
--    expect(cellAligns('firstName')).toEqual(['start']);
--    expect(headerAlign('firstName')).toBe('start');
--  });
-+  // TASK4: 'undo restores the previous alignment' (the toolbar's Undo button).
- });
- 
++    await click(screen.getByRole('button', { name: 'Undo' }));
+     expect(cellAligns('firstName')).toEqual(['start']);
+     expect(headerAlign('firstName')).toBe('start');
+   });
+@@ -126,19 +138,12 @@ describe('alignment independence', () => {
  /* ------------------------- header popover click-through ------------------------ */
  
  describe('header popovers', () => {
@@ -191,7 +191,7 @@ index 0f863bc..7147c11 100644
      expect(onSortChange).not.toHaveBeenCalled();
      expect(headerOf('firstName')).toHaveAttribute('aria-sort', 'none');
    });
-@@ -146,25 +139,25 @@ describe('header popovers', () => {
+@@ -146,25 +151,25 @@ describe('header popovers', () => {
    // Same root cause as above, for the column filter popover.
    it('clicking inside the column filter popover does not sort the column', async () => {
      const onSortChange = vi.fn();
@@ -223,7 +223,7 @@ index 0f863bc..7147c11 100644
  
  describe('CellErrorBoundary', () => {
    let consoleError: ReturnType<typeof vi.spyOn>;
-@@ -176,7 +169,7 @@ describe('CellErrorBoundary', () => {
+@@ -176,7 +181,7 @@ describe('CellErrorBoundary', () => {
      consoleError.mockRestore();
    });
  
@@ -232,7 +232,7 @@ index 0f863bc..7147c11 100644
      const onRenderError = vi.fn<(e: unknown, info: { rowId: string; columnId: string }) => void>();
      const columns: GridColumnDef<Person>[] = [
        { accessorKey: 'firstName', header: 'First name' },
-@@ -185,11 +178,11 @@ describe('CellErrorBoundary', () => {
+@@ -185,11 +190,11 @@ describe('CellErrorBoundary', () => {
          header: 'City',
          cell: (ctx) => {
            if (ctx.row.original.id === '2') throw new Error('bad cell');
@@ -246,7 +246,7 @@ index 0f863bc..7147c11 100644
  
      const grid = screen.getByRole('grid');
      expect(within(grid).getAllByRole('img', { name: 'Error' })).toHaveLength(1);
-@@ -204,64 +197,61 @@ describe('CellErrorBoundary', () => {
+@@ -204,64 +209,61 @@ describe('CellErrorBoundary', () => {
      expect(onRenderError).toHaveBeenCalledWith(expect.any(Error), { rowId: '2', columnId: 'city' });
    });
  
@@ -347,7 +347,7 @@ index 0f863bc..7147c11 100644
      const content = document.querySelector('[role="gridcell"][data-col-id="firstName"] .dg-cell-content');
      expect(content?.className).toContain('text-start');
    });
-@@ -273,52 +263,61 @@ describe('sorting from the header', () => {
+@@ -273,52 +275,61 @@ describe('sorting from the header', () => {
    // Ages 24, 23, 22, 21, 20 in data order.
    const data = makePeople(5).reverse();
  
@@ -417,7 +417,7 @@ index 0f863bc..7147c11 100644
      expect(onSortChange).toHaveBeenLastCalledWith([
        { id: 'city', desc: false },
        { id: 'lastName', desc: false },
-@@ -327,82 +326,22 @@ describe('sorting from the header', () => {
+@@ -327,19 +338,21 @@ describe('sorting from the header', () => {
      expect(headerOf('lastName')).toHaveAttribute('aria-sort', 'ascending');
      // Plain Enter replaces the multi-sort.
      fireEvent.keyDown(headerOf('firstName'), { key: 'Enter', code: 'Enter' });
@@ -441,66 +441,71 @@ index 0f863bc..7147c11 100644
      expect(onSortChange).not.toHaveBeenCalled();
      expect(headerOf('age')).not.toHaveAttribute('aria-sort');
    });
- });
--
--/* ------------------------------ global search ----------------------------- */
--
--describe('global search', () => {
--  it('filters rows across columns after the debounce, and Escape clears it', async () => {
--    const onFilterChange = vi.fn();
+@@ -350,7 +363,7 @@ describe('sorting from the header', () => {
+ describe('global search', () => {
+   it('filters rows across columns after the debounce, and Escape clears it', async () => {
+     const onFilterChange = vi.fn();
 -    render(<DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} onFilterChange={onFilterChange} />);
--    expect(bodyRowCount()).toBe(8);
--    const search = screen.getByRole('searchbox', { name: 'Search' });
--
--    await userEvent.type(search, 'berlin');
--    await waitFor(() => expect(bodyRowCount()).toBe(2));
--    expect(columnText('city')).toEqual(['Berlin', 'Berlin']);
--    expect(screen.getByText('2 of 8 rows')).toBeInTheDocument();
--    expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
--
--    await userEvent.type(search, '{Escape}');
--    expect(search).toHaveValue('');
--    await waitFor(() => expect(bodyRowCount()).toBe(8));
--  });
--
--  it('matches any column, e.g. a number', async () => {
++    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, onFilterChange });
+     expect(bodyRowCount()).toBe(8);
+     const search = screen.getByRole('searchbox', { name: 'Search' });
+ 
+@@ -361,47 +374,44 @@ describe('global search', () => {
+     expect(onFilterChange).toHaveBeenLastCalledWith([], 'berlin');
+ 
+     await userEvent.type(search, '{Escape}');
++    await settle(); // Angular
+     expect(search).toHaveValue('');
+     await waitFor(() => expect(bodyRowCount()).toBe(8));
+   });
+ 
+   it('matches any column, e.g. a number', async () => {
 -    render(<DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} />);
--    await userEvent.type(screen.getByRole('searchbox'), '27');
--    await waitFor(() => expect(bodyRowCount()).toBe(1));
--    expect(columnText('firstName')).toEqual(['First8']);
--  });
--
--  it('shows the empty state when nothing matches', async () => {
++    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id });
+     await userEvent.type(screen.getByRole('searchbox'), '27');
+     await waitFor(() => expect(bodyRowCount()).toBe(1));
+     expect(columnText('firstName')).toEqual(['First8']);
+   });
+ 
+   it('shows the empty state when nothing matches', async () => {
 -    render(<DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} emptyState={<span>nothing here</span>} />);
--    await userEvent.type(screen.getByRole('searchbox'), 'zzz');
--    expect(await screen.findByText('nothing here')).toBeInTheDocument();
--    expect(bodyRowCount()).toBe(0);
--  });
--
--  it('the clear button resets the search', async () => {
++    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, emptyState: tplOf('<span>nothing here</span>') });
+     await userEvent.type(screen.getByRole('searchbox'), 'zzz');
+     expect(await screen.findByText('nothing here')).toBeInTheDocument();
+     expect(bodyRowCount()).toBe(0);
+   });
+ 
+   it('the clear button resets the search', async () => {
 -    render(<DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} initialConfig={{ globalFilter: 'tokyo' }} />);
--    expect(bodyRowCount()).toBe(2);
--    expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
++    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id, initialConfig: { globalFilter: 'tokyo' } });
+     expect(bodyRowCount()).toBe(2);
+     expect(screen.getByRole('searchbox')).toHaveValue('tokyo');
 -    await userEvent.click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
--    expect(bodyRowCount()).toBe(8);
--    expect(screen.getByRole('searchbox')).toHaveValue('');
--  });
--
++    await click(within(screen.getByRole('toolbar')).getByRole('button', { name: 'Clear search' }));
+     expect(bodyRowCount()).toBe(8);
+     expect(screen.getByRole('searchbox')).toHaveValue('');
+   });
+ 
 -  // Regression (fixed): GlobalSearch commits through a 250ms debounce, but Escape (and the
 -  // clear button) set the filter to '' immediately without cancelling the
 -  // pending debounced commit. Typing and pressing Escape within 250ms clears
 -  // the box, then the stale commit fires and re-applies the typed text: the
 -  // search box fills back up with "berlin" and the rows are filtered again.
--  it('Escape right after typing is not undone by the pending debounced commit', async () => {
++  // Regression (fixed in React): Escape right after typing must cancel the pending debounced commit.
+   it('Escape right after typing is not undone by the pending debounced commit', async () => {
 -    render(<DataGrid columns={flatColumns} data={makePeople(8)} getRowId={(r) => r.id} />);
--    const search = screen.getByRole('searchbox');
++    await render({ columns: flatColumns, data: makePeople(8), getRowId: (r) => r.id });
+     const search = screen.getByRole('searchbox');
 -    fireEvent.change(search, { target: { value: 'berlin' } });
--    fireEvent.keyDown(search, { key: 'Escape' });
--    expect(search).toHaveValue('');
++    fireEvent.input(search, { target: { value: 'berlin' } }); // Angular: React's onChange is the input event
+     fireEvent.keyDown(search, { key: 'Escape' });
++    await settle(); // Angular
+     expect(search).toHaveValue('');
 -    await act(async () => {
 -      await new Promise((r) => setTimeout(r, 400));
 -    });
--    expect(search).toHaveValue('');
--    expect(bodyRowCount()).toBe(8);
--  });
--});
++    await new Promise((r) => setTimeout(r, 400));
++    await settle(); // Angular
+     expect(search).toHaveValue('');
+     expect(bodyRowCount()).toBe(8);
+   });
