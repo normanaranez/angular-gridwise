@@ -1,0 +1,173 @@
+diff --git a/react b/angular
+index d2c7fe8..171c498 100644
+--- a/react
++++ b/angular
+@@ -1,5 +1,7 @@
+-import { fireEvent, render, screen, within } from '@testing-library/react';
+-import { DataGrid, type DataGridProps, type GridView } from '../../src/lib';
++import { fireEvent, screen, within } from '@testing-library/dom'; // Angular
++import { describe, expect, it } from 'vitest';
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGridProps, GridView } from '../../src/lib/types'; // Angular
+ import { flatColumns, makePeople, type Person } from '../fixtures';
+ 
+ const builtIn: GridView = {
+@@ -18,50 +20,63 @@ const builtIn: GridView = {
+   },
+ };
+ 
+-const renderGrid = (props: Partial<DataGridProps<Person>> = {}) =>
+-  render(
+-    <DataGrid
+-      columns={flatColumns}
+-      data={makePeople(5)}
+-      getRowId={(r) => r.id}
+-      sidebar={{ views: true, defaultTab: 'views' }}
+-      initialConfig={{ sidebarOpen: true }}
+-      {...props}
+-    />,
+-  );
++// Angular: each render returns its fixture; `settle()` waits for it, like act().
++let current: { whenStable: () => Promise<unknown> } | null = null;
++const renderGrid = async (props: Partial<DataGridProps<Person>> = {}) => {
++  const r = await render<Person>({
++    columns: flatColumns,
++    data: makePeople(5),
++    getRowId: (r) => r.id,
++    sidebar: { views: true, defaultTab: 'views' },
++    initialConfig: { sidebarOpen: true },
++    ...props,
++  });
++  current = r.fixture;
++  return r;
++};
++const settle = () => current!.whenStable(); // Angular
++// Angular: React's fireEvent runs in act(); React's onChange is the input event.
++const fire = async (event: 'click' | 'submit', el: Element) => {
++  fireEvent[event](el);
++  await settle();
++};
++const change = async (el: Element, value: string) => {
++  fireEvent.input(el, { target: { value } });
++  await settle();
++};
+ 
+ const panel = () => within(screen.getByRole('tabpanel', { name: 'Views' }));
+ const list = () => within(panel().getByRole('list', { name: 'Views' }));
+-const saveNew = (name: string) => {
+-  fireEvent.change(panel().getByRole('textbox', { name: 'View name' }), { target: { value: name } });
+-  fireEvent.click(panel().getByRole('button', { name: 'Save as new view' }));
++const saveNew = async (name: string) => {
++  await change(panel().getByRole('textbox', { name: 'View name' }), name);
++  await fire('click', panel().getByRole('button', { name: 'Save as new view' }));
+ };
+ const viewItem = (name: string) => list().getAllByRole('listitem').find((li) => li.textContent?.includes(name))!;
+ 
+ describe('views panel', () => {
+-  it('a saved view is listed as the current view', () => {
+-    renderGrid();
+-    saveNew('Mine');
++  it('a saved view is listed as the current view', async () => {
++    await renderGrid();
++    await saveNew('Mine');
+     expect(list().getByRole('button', { name: /^Mine/ })).toHaveAttribute('aria-current', 'true');
+   });
+ 
+-  it('saving with no name uses the default name', () => {
+-    renderGrid();
+-    fireEvent.click(panel().getByRole('button', { name: 'Save as new view' }));
++  it('saving with no name uses the default name', async () => {
++    await renderGrid();
++    await fire('click', panel().getByRole('button', { name: 'Save as new view' }));
+     expect(list().getByRole('button', { name: /^My view/ })).toBeInTheDocument();
+   });
+ 
+-  it('each view has icon actions named after the view', () => {
+-    renderGrid();
+-    saveNew('Mine');
++  it('each view has icon actions named after the view', async () => {
++    await renderGrid();
++    await saveNew('Mine');
+     const item = within(viewItem('Mine'));
+     for (const name of ['Rename Mine', 'Duplicate Mine', 'Set as default Mine', 'Delete Mine']) {
+       expect(item.getByRole('button', { name })).toBeInTheDocument();
+     }
+   });
+ 
+-  it('built-in views can be duplicated and made default but not renamed or deleted', () => {
+-    renderGrid({ views: [builtIn] });
++  it('built-in views can be duplicated and made default but not renamed or deleted', async () => {
++    await renderGrid({ views: [builtIn] });
+     const item = within(viewItem('Top earners'));
+     expect(item.getByText('Built-in')).toBeInTheDocument();
+     expect(item.getByRole('button', { name: 'Duplicate Top earners' })).toBeInTheDocument();
+@@ -69,47 +84,48 @@ describe('views panel', () => {
+     expect(item.queryByRole('button', { name: 'Delete Top earners' })).not.toBeInTheDocument();
+   });
+ 
+-  it('renaming saves on Enter and Escape cancels', () => {
+-    renderGrid();
+-    saveNew('Mine');
+-    fireEvent.click(within(viewItem('Mine')).getByRole('button', { name: 'Rename Mine' }));
++  it('renaming saves on Enter and Escape cancels', async () => {
++    await renderGrid();
++    await saveNew('Mine');
++    await fire('click', within(viewItem('Mine')).getByRole('button', { name: 'Rename Mine' }));
+     const input = panel().getByRole('textbox', { name: 'Rename Mine' });
+-    fireEvent.change(input, { target: { value: 'Ours' } });
++    await change(input, 'Ours');
+     fireEvent.keyDown(input, { key: 'Escape' });
++    await settle(); // Angular
+     expect(list().getByRole('button', { name: /^Mine/ })).toBeInTheDocument();
+ 
+-    fireEvent.click(within(viewItem('Mine')).getByRole('button', { name: 'Rename Mine' }));
++    await fire('click', within(viewItem('Mine')).getByRole('button', { name: 'Rename Mine' }));
+     const again = panel().getByRole('textbox', { name: 'Rename Mine' });
+-    fireEvent.change(again, { target: { value: 'Ours' } });
+-    fireEvent.submit(again);
++    await change(again, 'Ours');
++    await fire('submit', again);
+     expect(list().getByRole('button', { name: /^Ours/ })).toBeInTheDocument();
+   });
+ 
+-  it('deleting asks for a second click', () => {
+-    renderGrid();
+-    saveNew('Mine');
+-    fireEvent.click(within(viewItem('Mine')).getByRole('button', { name: 'Delete Mine' }));
++  it('deleting asks for a second click', async () => {
++    await renderGrid();
++    await saveNew('Mine');
++    await fire('click', within(viewItem('Mine')).getByRole('button', { name: 'Delete Mine' }));
+     // Armed: still listed, and the button now says Delete.
+     const confirm = within(viewItem('Mine')).getByRole('button', { name: 'Delete Mine' });
+     expect(confirm).toHaveTextContent('Delete');
+-    fireEvent.click(confirm);
++    await fire('click', confirm);
+     expect(list().queryByRole('button', { name: /^Mine/ })).not.toBeInTheDocument();
+   });
+ 
+-  it('the star marks the default view', () => {
+-    renderGrid();
+-    saveNew('Mine');
++  it('the star marks the default view', async () => {
++    await renderGrid();
++    await saveNew('Mine');
+     const star = within(viewItem('Mine')).getByRole('button', { name: 'Set as default Mine' });
+     expect(star).toHaveAttribute('aria-pressed', 'false');
+-    fireEvent.click(star);
++    await fire('click', star);
+     expect(within(viewItem('Mine')).getByRole('button', { name: 'Set as default Mine' })).toHaveAttribute('aria-pressed', 'true');
+     expect(within(viewItem('Mine')).getByText('Default')).toBeInTheDocument();
+   });
+ 
+-  it('duplicating adds a copy', () => {
+-    renderGrid();
+-    saveNew('Mine');
+-    fireEvent.click(within(viewItem('Mine')).getByRole('button', { name: 'Duplicate Mine' }));
++  it('duplicating adds a copy', async () => {
++    await renderGrid();
++    await saveNew('Mine');
++    await fire('click', within(viewItem('Mine')).getByRole('button', { name: 'Duplicate Mine' }));
+     expect(list().getByRole('button', { name: /^Mine \(copy\)/ })).toBeInTheDocument();
+   });
+ });

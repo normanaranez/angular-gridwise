@@ -54,6 +54,7 @@ import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
 import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
 import { Toolbar } from './components/Toolbar/Toolbar';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
+import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
 import { injectGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
@@ -101,7 +102,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, NgTemplateOutlet],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: GRID_UI, useFactory: () => inject(DataGrid).ui }],
   host: {
@@ -142,6 +143,16 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
         </div>
       }
       <div class="flex min-h-0 flex-1">
+        @if (sidebarEnabled() && sidebarLeft()) {
+          <gw-columns-sidebar
+              [options]="sidebarOptions()"
+              [tabs]="sidebarTabs()"
+              [open]="showSidebar()"
+              [tab]="sidebarTab()"
+              (tabChange)="chosenTab.set($event)"
+              [returnFocus]="sidebarReturnFocus"
+            />
+        }
         <div
           #scroll
           [attr.role]="grid.tree || grid.grouped ? 'treegrid' : 'grid'"
@@ -189,6 +200,16 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
             <div gw-footer-totals></div>
           }
         </div>
+        @if (sidebarEnabled() && !sidebarLeft()) {
+          <gw-columns-sidebar
+              [options]="sidebarOptions()"
+              [tabs]="sidebarTabs()"
+              [open]="showSidebar()"
+              [tab]="sidebarTab()"
+              (tabChange)="chosenTab.set($event)"
+              [returnFocus]="sidebarReturnFocus"
+            />
+        }
       </div>
       <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
         <span>{{ footerText() }}</span>
@@ -981,13 +1002,22 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   /* ------------------------------- sidebar ------------------------------- */
 
-  private readonly sidebarTabs = computed(() => resolveSidebarTabs(this.sidebar()));
+  protected readonly sidebarTabs = computed(() => resolveSidebarTabs(this.sidebar()));
   // With every tab off there is nothing to show, so there is no sidebar or toggle.
-  private readonly sidebarEnabled = computed(() => (this.sidebar()?.enabled ?? true) && this.sidebarTabs().length > 0);
+  protected readonly sidebarEnabled = computed(() => (this.sidebar()?.enabled ?? true) && this.sidebarTabs().length > 0);
   // The panel shown lives here, not in the sidebar, so `openSidebar(tab)` can choose it (React's `chosenTab`).
-  private readonly chosenTab = linkedSignal<SidebarTab | undefined>(() => this.sidebar()?.defaultTab);
+  protected readonly chosenTab = linkedSignal<SidebarTab | undefined>(() => this.sidebar()?.defaultTab);
   // Where focus goes when a panel opened from outside (no button strip) closes: the control that opened it.
   private sidebarOpener: HTMLElement | null = null;
+  protected readonly sidebarTab = computed<SidebarTab>(() => {
+    const chosen = this.chosenTab();
+    const tabs = this.sidebarTabs();
+    return chosen && tabs.includes(chosen) ? chosen : (tabs[0] ?? 'columns');
+  });
+  protected readonly showSidebar = computed(() => this.sidebarEnabled() && !!this.grid.config.sidebarOpen);
+  protected readonly sidebarLeft = computed(() => this.sidebar()?.position === 'left');
+  protected readonly sidebarOptions = computed(() => this.sidebar() ?? {});
+  protected readonly sidebarReturnFocus = () => (this.sidebarOpener?.isConnected ? this.sidebarOpener : (this.scrollEl() ?? null));
 
   /* ------------------------------ ref API -------------------------------- */
   // Angular: the component is the ref. Commands run untracked, so calling them from an effect doesn't subscribe it.
