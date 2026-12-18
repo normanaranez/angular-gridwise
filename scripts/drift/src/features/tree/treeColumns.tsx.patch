@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 4b6e337..ba7d537 100644
+index 4b6e337..d907602 100644
 --- a/react
 +++ b/angular
 @@ -1,10 +1,11 @@
@@ -18,7 +18,7 @@ index 4b6e337..ba7d537 100644
  import { leafDescendantsOf, TREE_COLUMN_ID, type TreeModel } from './treeData';
  import { SET_LEAF_READER } from '../editing/overlay';
  
-@@ -63,46 +64,66 @@ export function wrapColumnsForTree<TData extends RowData>(
+@@ -63,46 +64,61 @@ export function wrapColumnsForTree<TData extends RowData>(
    return defs.map((def) => wrap(asShape(def)) as unknown as GridColumnDef<TData>);
  }
  
@@ -78,13 +78,8 @@ index 4b6e337..ba7d537 100644
 +      } @else {
 +        <span aria-hidden="true" class="inline-block w-5 shrink-0"></span>
 +      }
-+      <span class="min-w-0 truncate">
-+        @if (labelTemplate(); as template) {
-+          <ng-container *ngTemplateOutlet="template; context: { $implicit: row(), label: label() }" />
-+        } @else {
-+          {{ labelText() }}
-+        }
-+      </span>
++      <!-- No whitespace around the label: React's cell holds only its text, and textContent must match. -->
++      <span class="min-w-0 truncate">@if (labelTemplate(); as template) {<ng-container *ngTemplateOutlet="template; context: { $implicit: row(), label: label() }" />} @else {<ng-container>{{ labelText() }}</ng-container>}</span>
 +      @if (options()?.showChildCount && childCount() > 0) {
 +        <span class="shrink-0 text-dg-muted">({{ childCount() }})</span>
 +      }
@@ -120,7 +115,7 @@ index 4b6e337..ba7d537 100644
  }
  
  /** The automatic tree column: indentation, expand button and the row's label. */
-@@ -118,9 +139,8 @@ export function createTreeColumn<TData extends RowData>(
+@@ -118,9 +134,8 @@ export function createTreeColumn<TData extends RowData>(
      accessorFn: (row: TData) => labelOf(row),
      size: getOptions()?.size ?? 260,
      minSize: getOptions()?.minSize ?? 120,

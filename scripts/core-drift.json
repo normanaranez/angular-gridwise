@@ -98,8 +98,11 @@
     "tests/components/NumberDateFilters.test.tsx",
     "tests/components/Pagination.test.tsx",
     "tests/components/PinnedRows.test.tsx",
+    "tests/components/RowGrouping.test.tsx",
+    "tests/components/ServerGrouping.test.tsx",
     "tests/components/SidebarTabs.test.tsx",
     "tests/components/ToolbarControls.test.tsx",
+    "tests/components/TreeData.test.tsx",
     "tests/components/ViewsPanel.test.tsx",
     "tests/unit/publicSurface.test.ts",
     "tests/unit/publicTypes.test.ts",
@@ -172,9 +175,6 @@
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
     "tests/components/RowDrag.test.tsx": "not ported yet (Phase 4)",
     "tests/components/RowEditing.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/RowGrouping.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/ServerGrouping.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/TreeData.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }
 }

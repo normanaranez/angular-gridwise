@@ -61,9 +61,7 @@ const justify = { left: 'justify-start', center: 'justify-center', right: 'justi
             [label]="checkboxLabel()"
             (toggled)="onToggle($event)"
           />
-        } @else {
-          {{ aggregateOf(column) }}
-        }
+        } @else {<ng-container>{{ aggregateOf(column) }}</ng-container>}
       </div>
     }
   `,

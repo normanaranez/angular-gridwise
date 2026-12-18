@@ -28,9 +28,7 @@ const justify = { left: 'justify-start', center: 'justify-center', right: 'justi
           [class]="'dg-cell flex shrink-0 items-center border-e border-dg-border font-semibold ' + justifyOf(c)"
           [style.width.px]="c.getSize()"
           [style.height.px]="ui.rowHeight()"
-        >
-          {{ contentOf(c) }}
-        </div>
+        >{{ contentOf(c) }}</div>
       }
     </ng-template>
     <div role="row" class="flex">

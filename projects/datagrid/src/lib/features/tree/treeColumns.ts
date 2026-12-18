@@ -86,13 +86,8 @@ export function wrapColumnsForTree<TData extends RowData>(
       } @else {
         <span aria-hidden="true" class="inline-block w-5 shrink-0"></span>
       }
-      <span class="min-w-0 truncate">
-        @if (labelTemplate(); as template) {
-          <ng-container *ngTemplateOutlet="template; context: { $implicit: row(), label: label() }" />
-        } @else {
-          {{ labelText() }}
-        }
-      </span>
+      <!-- No whitespace around the label: React's cell holds only its text, and textContent must match. -->
+      <span class="min-w-0 truncate">@if (labelTemplate(); as template) {<ng-container *ngTemplateOutlet="template; context: { $implicit: row(), label: label() }" />} @else {<ng-container>{{ labelText() }}</ng-container>}</span>
       @if (options()?.showChildCount && childCount() > 0) {
         <span class="shrink-0 text-dg-muted">({{ childCount() }})</span>
       }
