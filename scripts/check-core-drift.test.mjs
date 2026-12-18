@@ -151,3 +151,25 @@ test('react working-tree edits are ignored', () => {
   const r = run(root, react.dir);
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
+
+test('a React commit without library files fails instead of passing with nothing checked', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'drift-react-'));
+  git(dir, 'init', '-q');
+  write(dir, 'README.md', 'not the library');
+  git(dir, 'add', '-A');
+  git(dir, '-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'react');
+  const root = angularRepo(manifestFor(git(dir, 'rev-parse', 'HEAD'), {}));
+  const r = run(root, dir);
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /no files under packages\/datagrid/);
+});
+
+test('the most specific "map" prefix wins, whatever the manifest order', () => {
+  const react = reactRepo({ 'src/styles.css': 'a {}\n' });
+  const manifest = manifestFor(react.commit, { same: ['src/styles.css'] });
+  // The broad prefix first: first-match would look for projects/datagrid/src/lib/styles.css.
+  manifest.map = { 'src/': 'projects/datagrid/src/lib/', 'src/styles.css': 'projects/datagrid/src/styles.css' };
+  const root = angularRepo(manifest, { 'projects/datagrid/src/styles.css': 'a {}\n' });
+  const r = run(root, react.dir);
+  assert.equal(r.status, 0, r.stderr);
+});

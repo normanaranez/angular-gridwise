@@ -47,7 +47,10 @@ function git(cwd, args) {
 }
 
 function angularPath(reactPath) {
-  const prefix = Object.keys(map).find((p) => reactPath.startsWith(p));
+  // The longest matching prefix, so `src/styles.css` beats `src/` whatever the manifest order.
+  const prefix = Object.keys(map)
+    .filter((p) => reactPath.startsWith(p))
+    .sort((a, b) => b.length - a.length)[0];
   if (!prefix) return null;
   return map[prefix] + reactPath.slice(prefix.length).replace(/\.test\.tsx?$/, '.spec.ts').replace(/\.tsx$/, '.ts');
 }
@@ -65,6 +68,8 @@ function diff(reactPath, angularText) {
     writeFileSync(join(dir, 'react'), reactText(reactPath));
     writeFileSync(join(dir, 'angular'), angularText);
     const r = git(dir, ['diff', '--no-index', '--no-color', '--diff-algorithm=myers', 'react', 'angular']);
+    // 0 = same, 1 = different; anything else is a git error, whose empty stdout would read as "same".
+    if (r.status !== 0 && r.status !== 1) throw new Error(`git diff failed for ${reactPath}: ${r.stderr.trim()}`);
     return r.stdout;
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -78,7 +83,16 @@ if (commitCheck.status !== 0) {
 }
 
 const listing = git(reactDir, ['ls-tree', '-r', '--name-only', commit, `${pkg}/src`, `${pkg}/tests`]);
+if (listing.status !== 0) {
+  console.error(`Cannot list ${pkg} at ${commit}: ${listing.stderr.trim()}`);
+  process.exit(1);
+}
 const reactFiles = new Set(listing.stdout.split('\n').filter(Boolean).map((p) => p.slice(pkg.length + 1)));
+// A wrong commit or package path would otherwise check nothing and report "in sync".
+if (reactFiles.size === 0) {
+  console.error(`React has no files under ${pkg}/src or ${pkg}/tests at ${commit}; check "react" in scripts/core-drift.json.`);
+  process.exit(1);
+}
 
 const listed = new Map();
 for (const [list, paths] of [['same', same], ['patch', patch], ['exempt', Object.keys(exempt)]]) {
