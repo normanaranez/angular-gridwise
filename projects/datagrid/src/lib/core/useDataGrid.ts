@@ -243,6 +243,7 @@ const noop = () => undefined;
  *
  * Angular port of React's `useDataGrid`: options come as a function (read it inside, like an `input()` signal), and
  * every field of the result reads the grid's current state, so templates, `computed` and `effect` follow it.
+ * Read members off the instance (`grid.rows`): destructuring (`const { rows } = grid`) copies today's value.
  */
 export function injectDataGrid<TData extends RowData>(options: () => InjectDataGridOptions<TData>): DataGridInstance<TData> {
   const opts = computed(options);

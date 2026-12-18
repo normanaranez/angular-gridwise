@@ -1,0 +1,11 @@
+diff --git a/react b/angular
+index 3c8c4cb..6651409 100644
+--- a/react
++++ b/angular
+@@ -1,5 +1,5 @@
+ /**
+- * Types that appear on the grid instance (`useDataGrid`) and the ref, exported so you can name them.
++ * Types that appear on the grid instance (`injectDataGrid`) and the ref, exported so you can name them.
+  */
+ export type { GridConfigApi, UpdateOptions } from './features/persistence/useGridConfig';
+ export type { ColumnNode } from './core/columnTree';

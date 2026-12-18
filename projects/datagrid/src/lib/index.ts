@@ -4,6 +4,10 @@
  * Main entry: the `DataGrid` component, theming, locales, storage adapters and
  * every public type. Import `@gridwise/angular/styles.css` once in your app.
  */
+export { injectDataGrid } from './core/useDataGrid';
+export type { DataGridInstance, GridActions, DataState, InjectDataGridOptions } from './core/useDataGrid';
+export type * from './publicTypes';
+
 export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
 export type { ThemeName } from './theme/presets';
 export { defaultDensity } from './theme/tokens';

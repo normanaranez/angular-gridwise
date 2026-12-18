@@ -119,3 +119,17 @@ package.
 | Lint of copied files | oxlint defaults | typescript-eslint, but for `same`/`patch` files (`scripts/drift-paths.mjs`) the stylistic rules are off, `_`-prefixed names may be unused and regexes may hold no-break spaces | Restyling the copies would break the drift check |
 | Template-typed props | `ReactNode` / `ComponentType<CellEditorProps>` / `React.MouseEvent<HTMLElement>` | `TemplateRef<ctx>` with inline context types / `Type<unknown>` / DOM `MouseEvent` | Angular renders templates and components; no new exported names (user ruling, 2026-12-18) |
 | Package version export | n/a | `GRIDWISE_VERSION` (Phase 1 placeholder) removed | React exports no version; the repro template shows `CONFIG_VERSION` instead |
+
+## Headless port (2026-12-18)
+
+| Decision | React | Angular | Why |
+| --- | --- | --- | --- |
+| Hook → inject function | `useDataGrid(options)`, `useGridConfig`, `useViews`… | `injectDataGrid(() => options)`, `injectGridConfig`, `injectViews`… in the same files (`patch`) | Angular's counterpart of a hook is an `inject*` function on signals (CLAUDE.md); the options function is read inside `computed`, so an `input()` signal or any signal passes straight through |
+| Instance shape | a new object every render | one object whose members are getters over signals (`grid.rows`, `grid.config`, `grid.selection.count`…); methods read the current state when called | Same `DataGridInstance` interface as React; templates, `computed` and `effect` follow it with no `Signal` wrapper in the public type |
+| Nullable internal results | `ServerGroupsApi \| null`, `TreeState \| null` from hooks | `Signal<… \| null>` from `injectServerGroups` / `injectTreeModel` (internal) | A getter can't be null and non-null at once; the instance unwraps them (`grid.serverGroups`, `grid.tree`) |
+| Render-time state fixes | `setPage` while rendering (query change, shrinking data) | `linkedSignal` resets the page on a query change; an effect stores the clamped page (`pageIndex` shows it at once) | Angular has no render pass to set state in; the result is the same (`injectDataGrid.spec.ts`) |
+| Table | `useTable` | `injectTable` from `@tanstack/angular-table`; `DataGridInstance.table` is its `AngularTable<GridFeatures, TData>` | Official adapter. It applies options in an effect, so table reads follow a change once effects flush (like React's next render) |
+| Debounce/throttle | `useDebouncedCallback` / `useThrottledCallback` | `injectDebouncer` / `injectThrottler` `.maybeExecute` | The Phase 1 pacer bridge |
+| Hook tests | Testing Library's `renderHook` / `act` | `tests/helpers/renderHook.ts` with the same shape (`result.current`, `rerender`, `unmount`, `act` flushes effects) | Twins stay line-for-line React's; `useX(args)` becomes `injectX(() => (args))` |
+| UI-only hooks | `useGridVirtualizer`, `useRowDrag`, `useFillHandle`, `useStickyStacks`, `useRowGrouping` | Ported with the components in Phase 4 | They read DOM elements and component state; nothing headless uses them |
+| Headless size budget | `{ useDataGrid }`, 46 kB | `{ injectDataGrid }`, 50 kB (measured 48.9 kB) | Measured like React (the named import, tree-shaken; Phase 1 measured `*` as a placeholder). The extra is `@tanstack/angular-table`'s adapter (16 kB minified: options store, flexRender, contexts) and `@tanstack/store`, which React's adapter doesn't carry; rule 10 keeps the official adapter. The grid's own code is the same size |
