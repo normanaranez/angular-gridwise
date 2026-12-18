@@ -1,0 +1,39 @@
+diff --git a/react b/angular
+index 0422bd6..e85bf95 100644
+--- a/react
++++ b/angular
+@@ -1,5 +1,5 @@
+-import { act, renderHook } from '@testing-library/react';
+-import { isNearEnd, useInfiniteRows, type DataQuery } from '../../src/lib/features/infinite/useInfiniteRows';
++import { act, renderHook } from '../helpers/renderHook';
++import { isNearEnd, injectInfiniteRows, type DataQuery } from '../../src/lib/features/infinite/useInfiniteRows';
+ import type { FetchPage, FetchPageParams, FetchPageResult } from '../../src/lib';
+ 
+ interface Item {
+@@ -34,7 +34,7 @@ const query = (globalFilter = ''): DataQuery => ({ sorting: [], columnFilters: [
+ 
+ function setup(fetchPage: FetchPage<Item> | undefined, q: DataQuery = query()) {
+   return renderHook((props: { query: DataQuery; fetchPage: FetchPage<Item> | undefined }) =>
+-    useInfiniteRows<Item>({ fetchPage: props.fetchPage, pageSize: 3, query: props.query, stuckCursorMessage: 'stuck' }),
++    injectInfiniteRows<Item>(() => ({ fetchPage: props.fetchPage, pageSize: 3, query: props.query, stuckCursorMessage: 'stuck' })),
+   { initialProps: { query: q, fetchPage } });
+ }
+ 
+@@ -53,7 +53,7 @@ describe('useInfiniteRows', () => {
+ 
+   it('does not fetch when enabled is false', () => {
+     const { fetchPage } = controllableFetch();
+-    const { result } = renderHook(() => useInfiniteRows<Item>({ fetchPage, pageSize: 3, query: query(), enabled: false, stuckCursorMessage: 'stuck' }));
++    const { result } = renderHook(() => injectInfiniteRows<Item>(() => ({ fetchPage, pageSize: 3, query: query(), enabled: false, stuckCursorMessage: 'stuck' })));
+     expect(fetchPage).not.toHaveBeenCalled();
+     expect(result.current.status).toBe('idle');
+   });
+@@ -284,7 +284,7 @@ describe('useInfiniteRows: pageIndex', () => {
+     const { fetchPage, last } = controllableFetch();
+     const { result, rerender } = renderHook(
+       (props: { pageIndex: number }) =>
+-        useInfiniteRows<Item>({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } }),
++        injectInfiniteRows<Item>(() => ({ fetchPage, pageSize: 3, query: query(), stuckCursorMessage: 'stuck', paged: { pageIndex: props.pageIndex } })),
+       { initialProps: { pageIndex: 0 } },
+     );
+     expect(last().params).toMatchObject({ pageIndex: 0, pageParam: undefined });
