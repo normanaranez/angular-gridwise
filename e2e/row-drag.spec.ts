@@ -60,7 +60,10 @@ test('dragging near the bottom edge scrolls, and the row can be dropped far down
 
 test('keyboard: Shift+Tab to the grip, Space, arrow down, Space', async ({ page }) => {
   const grid = await openExample(page, PATH, 'RowDrag');
-  await grid.locator('[data-row-id="i2"] [role="gridcell"][data-col-id="title"]').click();
+  const title = grid.locator('[data-row-id="i2"] [role="gridcell"][data-col-id="title"]');
+  await title.click();
+  // Angular takes the focused cell on the next frame (React: in the click); its roving tabindex shows it.
+  await expect(title).toHaveAttribute('tabindex', '0');
   await page.keyboard.press('Shift+Tab');
   await expect(grip(grid, 'i2')).toBeFocused();
   await page.keyboard.press('Space');

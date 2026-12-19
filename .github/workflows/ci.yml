@@ -39,6 +39,12 @@ jobs:
       - run: pnpm check:drift
         env:
           REACT_DIR: react-gridwise
+      # Informational (spec §5.4): Angular's visual baselines against React's, in the job summary. Never fails CI.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm report:visual-parity
+        continue-on-error: true
+        env:
+          REACT_DIR: react-gridwise
   e2e:
     runs-on: ubuntu-latest
     # Playwright's own image: the same fonts and browser as `pnpm test:e2e:docker`,

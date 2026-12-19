@@ -260,3 +260,12 @@ package.
 | Playground code | JSX props | an Angular template with bindings (`CodeBlock` gains `lang="html"`, Prism's built-in markup) | What an Angular user pastes |
 | Docs bundle warning | — | 588 → 618 kB (measured 616.55 kB: ~22 kB CSS, ~6 kB JS) | Size rule |
 
+
+## Parity sign-off (Phase 6, 2026-12-19)
+
+| What | React | Angular | Why |
+| --- | --- | --- | --- |
+| Visual-parity report | — | `pnpm report:visual-parity` (`scripts/visual-parity.mjs`, `pngjs` + `pixelmatch`, dev-only): each Angular baseline against React's at the pin, over the area both share; a non-blocking step in the CI drift job writes it to the job summary | Spec §5.4. Angular's own baselines stay the gate |
+| Visual-parity review | — | Reviewed 2026-12-19: 0.64–1.07% of pixels differ in light modes and shadcn, 2.21–2.71% in the other dark modes. The images show the same grid: the differences are text anti-aliasing on rows below the first (fractional row offsets), the source file name (`theming.ts`) and the right edge, where React's section is 224 px wider (Angular's page has its table of contents) | No visible difference to fix |
+| First npm release | — | `0.2.0` as a 0.x partial release before the sign-off, on the user's request; `"private"` removed, the docs' "not on npm yet" banner removed | Released on request (2026-12-19) |
+| Stored layout on the server | `useEffect` loads storage only in the browser | the config and views loads are browser-only effects (`isPlatformBrowser`), so the server HTML shows the default layout and `hydrated` stays false, as in React | An app adapter may do I/O (Phase 6 review: an adapter was read and `configChange` emitted during SSR) |

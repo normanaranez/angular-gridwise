@@ -19,7 +19,10 @@ test('Next shows the next page from its top', async ({ page }) => {
 test('keyboard focus follows to the new page', async ({ page }) => {
   const grid = await openExample(page, PATH, 'Pagination');
   const pager = exampleSection(page, 'Pagination').getByRole('navigation', { name: 'Pagination' });
-  await grid.locator('[role="gridcell"]').nth(2).click();
+  const cell = grid.locator('[role="gridcell"]').nth(2);
+  await cell.click();
+  // Angular takes the focused cell on the next frame (React: in the click); its roving tabindex shows it.
+  await expect(cell).toHaveAttribute('tabindex', '0');
   await page.keyboard.press('ArrowDown');
   await pager.getByRole('button', { name: 'Next page' }).click();
   // The button keeps focus after a click on it; arrows still work once the user returns to the grid.

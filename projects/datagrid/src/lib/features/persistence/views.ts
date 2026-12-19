@@ -1,4 +1,5 @@
-import { computed, effect, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, effect, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
 import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
 import { configsEqual, parseConfig, upgradeSchema } from './config';
 
@@ -127,10 +128,12 @@ export function injectViews(
     return { ...user, views: [...builtInViews(), ...user.views.filter((v) => !v.readOnly)] };
   });
 
+  // Angular: effects run on the server too, React's never do; an app adapter may do I/O, so the browser loads it.
+  const browser = isPlatformBrowser(inject(PLATFORM_ID));
   effect((onCleanup) => {
     const store = storage();
     const storeKey = key();
-    if (!store) return;
+    if (!store || !browser) return;
     let cancelled = false;
     const apply = (json: string | null) => {
       if (cancelled) return;

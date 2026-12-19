@@ -151,6 +151,29 @@ describe('server rendering', () => {
     expect(html).toContain('role="grid"');
   });
 
+  // Angular-only (Phase 6 review): Angular's effects run on the server, React's never do. The twin above uses
+  // localStorageAdapter, which returns null without `window`, so it can't see an app adapter being read on the server.
+  it('does not read an app storage adapter or emit configChange on the server', async () => {
+    const get = vi.fn(() => JSON.stringify({ density: 'compact' }));
+    const configChange = vi.fn();
+    @Component({
+      selector: 'gw-ssr-root',
+      imports: [DataGrid],
+      template: `<gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" [storage]="storage" storageKey="ssr" (configChange)="configChange($event)" />`,
+    })
+    class Root {
+      columns = flatColumns;
+      data = makePeople(5);
+      getRowId = getRowId;
+      storage = { get, set: vi.fn(), remove: vi.fn() };
+      configChange = configChange;
+    }
+    const html = await renderToString(Root);
+    expect(html).toContain('role="grid"');
+    expect(get).not.toHaveBeenCalled();
+    expect(configChange).not.toHaveBeenCalled();
+  });
+
   // Angular-only: Angular's effects run on the server, React's never do.
   // Angular (plan Review Focus 5): the row features' effects (pager focus, row drag listeners, the panel's template
   // outlet) must not reach for the DOM on the server.
