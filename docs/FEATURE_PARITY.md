@@ -44,6 +44,8 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `src/features/rowDrag/useRowDrag.ts` | Turning `rowDrag` off while a row is lifted by keyboard keeps the window key handler: every key is swallowed until Tab, Escape or a click | ✅ fixed in Angular (approved 2026-12-19); `tests/components/ReactFindings.spec.ts` |
 | `src/features/dnd/HeaderDndContext.tsx` announcements | A header dropped on the group panel announces `Dropped column X at __group_panel__.`: `getLabel` falls back to the panel's id | ✅ fixed in Angular (approved 2026-12-19): `Dropped column X on the group-by panel.`; `tests/components/GroupPanel.spec.ts` |
 | `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way; pinned by `injectGridConfig.spec.ts` | ⚠ asked; copied as is |
+- Docs: `InstallTabs` re-reads `localStorage` on its own change event, so with storage blocked a click on pnpm, yarn or bun snaps back to npm. ✅ fixed in Angular (pre-approved): the event carries the choice; `install-tabs.spec.ts` ("falls back to npm when localStorage throws").
+- Docs: `DocLayout`'s `Toc` reads the page's headings one frame after navigation, before a lazily loaded page has rendered, so pages such as Theming show no table of contents on load. Angular's TOC follows the rendered headings (`PageHeadings`); the visual baselines differ by the TOC's 224 px.
 - Docs: an example card's heading id is its title's slug, so it equals the page's h1 id when they match (Pagination, Filtering, Export, Resizing, Pinning, Alignment); the table of contents entry then scrolls to the top. Kept as React (`LiveExample` + rehype-slug), found in the 5a review.
 
 ## Exports
@@ -572,8 +574,8 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 
 | React | Tests | Angular | Phase | Status |
 | --- | --- | --- | --- | --- |
-| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | 5 | ◐ 16 of 18 pages scan clean, plus the cell-editing test (5b); the landing page is `fixme` until 5c |
-| `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | 5 | ☐ todo |
+| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | 5 | ☑ done (17 pages scan clean, the landing page since 5c; plus the cell-editing test) |
+| `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | 5 | ☑ done (5c; blocks `**/*.js`: Angular's bundles sit at the site root, not under `assets/`) |
 | `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | 5 | ☑ done (5a; waits for the menu before Escape: Angular renders on the next frame) |
 | `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | 5 | ☑ done (5b; waits for the roving tabindex before keys; found the fast-typing bug, see DECISIONS) |
@@ -582,20 +584,20 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ◐ 16 of 17 pass; `dragging a group moves all its children` runs as `test.fail()` (the pointer limitation in DECISIONS, "Pointer drag past a column group") |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | 5 | ☑ done (5b) |
-| `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | 5 | ☐ todo |
-| `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | 5 | ☐ todo |
-| `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | 5 | ☐ todo |
+| `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | 5 | ☑ done (5c; one npm request: `@gridwise/angular` has no old package name whose downloads React adds) |
+| `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | 5 | ☑ done (5c; commands name `@angular/cdk`, a peer Yarn doesn't install) |
+| `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | 5 | ☑ done (5c) |
 | `e2e/master-detail.spec.ts` | 5 | `e2e/master-detail.spec.ts` | 5 | ☑ done (5b) |
-| `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | 5 | ☐ todo |
+| `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | 5 | ☑ done (5c) |
 | `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | 5 | ☑ done (5a; waits for the roving tabindex before the first key) |
 | `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | 5 | ☑ done (5a) |
-| `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | 5 | ☐ todo |
+| `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | 5 | ☑ done (5c; own baselines, recorded in the Playwright image. React's are 224 px wider: its Theming page shows no table of contents, see Findings in React) |
 
-Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`. Phase 4b adds `e2e/header-drag.spec.ts` (CDK pointer drag in the header and the sidebar, on the unlisted test page `__spike/grid`; it replaces the spike's header tests, whose group-panel and virtualization tests stay until 4c/4e). Phase 4c adds `e2e/group-panel.spec.ts` (on `__spike/grid?groupPanel=…`; it replaces the spike's group-panel test and `spike-drag`) and `e2e/row-drag-pointer.spec.ts` (on `__spike/rows`). Phase 5b moves the Phase 4d fill test to `e2e/fill-handle-pointer.spec.ts`. Phase 5a adds `e2e/example-card.spec.ts` (the example card's tabs, copy button and theme) and `e2e/examples-smoke.spec.ts` (every example on every page loads without console errors).
+Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`. Phase 4b adds `e2e/header-drag.spec.ts` (CDK pointer drag in the header and the sidebar, on the unlisted test page `__spike/grid`; it replaces the spike's header tests, whose group-panel and virtualization tests stay until 4c/4e). Phase 4c adds `e2e/group-panel.spec.ts` (on `__spike/grid?groupPanel=…`; it replaces the spike's group-panel test and `spike-drag`) and `e2e/row-drag-pointer.spec.ts` (on `__spike/rows`). Phase 5b moves the Phase 4d fill test to `e2e/fill-handle-pointer.spec.ts`. Phase 5c adds `e2e/landing-live.spec.ts` (the hero's prices tick while on screen). Phase 5a adds `e2e/example-card.spec.ts` (the example card's tabs, copy button and theme) and `e2e/examples-smoke.spec.ts` (every example on every page loads without console errors).
 
 ## Docs examples
 
@@ -628,8 +630,8 @@ Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.s
 | `apps/docs/src/examples/I18nRtl.tsx` | `projects/docs/src/app/examples/i18n-rtl.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/InfiniteReactQuery.tsx` | `projects/docs/src/app/examples/infinite-react-query.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/InfiniteScroll.tsx` | `projects/docs/src/app/examples/infinite-scroll.ts` | 5 | ☑ done (5a) |
-| `apps/docs/src/examples/KitchenSink.tsx` | `projects/docs/src/app/examples/kitchen-sink.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/KitchenSinkServer.tsx` | `projects/docs/src/app/examples/kitchen-sink-server.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/KitchenSink.tsx` | `projects/docs/src/app/examples/kitchen-sink.ts` | 5 | ☑ done (5c) |
+| `apps/docs/src/examples/KitchenSinkServer.tsx` | `projects/docs/src/app/examples/kitchen-sink-server.ts` | 5 | ☑ done (5c) |
 | `apps/docs/src/examples/MasterDetail.tsx` | `projects/docs/src/app/examples/master-detail.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/MasterDetailForm.tsx` | `projects/docs/src/app/examples/master-detail-form.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/MasterDetailSingle.tsx` | `projects/docs/src/app/examples/master-detail-single.ts` | 5 | ☑ done (5b) |
@@ -639,8 +641,8 @@ Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.s
 | `apps/docs/src/examples/Persistence.tsx` | `projects/docs/src/app/examples/persistence.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/PinnedRows.tsx` | `projects/docs/src/app/examples/pinned-rows.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/Pinning.tsx` | `projects/docs/src/app/examples/pinning.ts` | 5 | ☑ done (5a) |
-| `apps/docs/src/examples/Playground.tsx` | `projects/docs/src/app/examples/playground.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/QuickStart.tsx` | `projects/docs/src/app/examples/quick-start.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Playground.tsx` | `projects/docs/src/app/examples/playground.ts` | 5 | ☑ done (5c) |
+| `apps/docs/src/examples/QuickStart.tsx` | `projects/docs/src/app/examples/quick-start.ts` | 5 | ☑ done (5c) |
 | `apps/docs/src/examples/Resizing.tsx` | `projects/docs/src/app/examples/resizing.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/RowDrag.tsx` | `projects/docs/src/app/examples/row-drag.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/RowEditing.tsx` | `projects/docs/src/app/examples/row-editing.ts` | 5 | ☑ done (5b) |
@@ -655,8 +657,8 @@ Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.s
 | `apps/docs/src/examples/SpreadsheetEditing.tsx` | `projects/docs/src/app/examples/spreadsheet-editing.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/Theming.tsx` | `projects/docs/src/app/examples/theming.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/ToolbarControls.tsx` | `projects/docs/src/app/examples/toolbar-controls.ts` | 5 | ☑ done (5a) |
-| `apps/docs/src/examples/TourCustom.tsx` | `projects/docs/src/app/examples/tour-custom.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/TourTree.tsx` | `projects/docs/src/app/examples/tour-tree.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/TourCustom.tsx` | `projects/docs/src/app/examples/tour-custom.ts` | 5 | ☑ done (5c) |
+| `apps/docs/src/examples/TourTree.tsx` | `projects/docs/src/app/examples/tour-tree.ts` | 5 | ☑ done (5c) |
 | `apps/docs/src/examples/TreeData.tsx` | `projects/docs/src/app/examples/tree-data.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/TreeDataOrgChart.tsx` | `projects/docs/src/app/examples/tree-data-org-chart.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/TreeRowDrag.tsx` | `projects/docs/src/app/examples/tree-row-drag.ts` | 5 | ☑ done (5a) |
@@ -709,9 +711,9 @@ Shared example helpers (`columns.ts`, `mockApi.ts`, `toolbar.ts`) are ported wit
 | `apps/docs/src/pages/getting-started.mdx` | `projects/docs/src/pages/getting-started.md` | 1 | ☑ done (5a) |
 | `apps/docs/src/pages/headless.mdx` | `projects/docs/src/pages/headless.md` | 5 | ☑ done (5b) |
 | `apps/docs/src/pages/hotkeys.mdx` | `projects/docs/src/pages/hotkeys.md` | 5 | ☑ done (5b) |
-| `apps/docs/src/pages/index.mdx` | `projects/docs/src/pages/index.md` | 5 | ☐ todo |
+| `apps/docs/src/pages/index.mdx` | `projects/docs/src/app/overview/overview.ts` (the `''` route; React's `components/{landing,overview}` are `projects/docs/src/app/overview/*`) | 5 | ☑ done (5c) |
 | `apps/docs/src/pages/performance.mdx` | `projects/docs/src/pages/performance.md` | 5 | ☑ done (5b) |
-| `apps/docs/src/pages/playground.mdx` | `projects/docs/src/pages/playground.md` | 5 | ☐ todo |
+| `apps/docs/src/pages/playground.mdx` | `projects/docs/src/pages/playground.md` | 5 | ☑ done (5c) |
 | `apps/docs/src/pages/recipes.mdx` | `projects/docs/src/pages/recipes.md` | 5 | ☑ done (5b) |
 | `apps/docs/src/pages/theming.mdx` | `projects/docs/src/pages/theming.md` | 5 | ☑ done (5b) |
 | `apps/docs/src/pages/versioning.mdx` | `projects/docs/src/pages/versioning.md` | 5 | ☑ done (5b) |

@@ -47,6 +47,8 @@ export const PAGES: Record<string, () => Promise<string>> = {
   'contributing': () => import('../pages/contributing.md').then((m) => m.default),
   'changelog': () => import('../pages/changelog.md').then((m) => m.default),
   'versioning': () => import('../pages/versioning.md').then((m) => m.default),
+  'playground': () => import('../pages/playground.md').then((m) => m.default),
 };
 
-export const hasPage = (slug: string): boolean => slug in PAGES;
+/** Whether a nav slug has a page: a Markdown page, or the home page (`''`, its own route). */
+export const hasPage = (slug: string): boolean => slug === '' || slug in PAGES;

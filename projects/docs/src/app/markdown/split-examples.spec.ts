@@ -47,4 +47,11 @@ describe('splitExamples', () => {
   it('turns a marker it cannot read into an error chunk instead of dropping it', () => {
     expect(splitExamples("<gw-example name='Basic' />")).toEqual([{ kind: 'error', text: "<gw-example name='Basic' />" }]);
   });
+  it('splits around an install-tabs marker, React\'s <InstallTabs />', () => {
+    expect(splitExamples('# Install\n<gw-install-tabs></gw-install-tabs>\nMore')).toEqual([
+      { kind: 'md', text: '# Install\n' },
+      { kind: 'install' },
+      { kind: 'md', text: '\nMore' },
+    ]);
+  });
 });

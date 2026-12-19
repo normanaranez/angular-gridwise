@@ -243,3 +243,20 @@ package.
 | URL recipe | `setSearchParams(…, { preventScrollReset: true })` | `router.navigate([], { queryParams, replaceUrl: true, scroll: 'manual' })` | The docs router restores scroll on every navigation; found in the 5b review, `e2e/recipes.spec.ts` |
 | API data in CI | built on every build | `pnpm build` regenerates `api.json`, then CI runs `git diff --exit-code` on it | Running the drift test after the build compared a fresh file with itself (5b review) |
 | Docs bundle warning | — | 576 → 582 kB (props table and parser), → 586 kB (registry), → 588 kB (measured 586.30 kB) | Size rule. `@defer` around the table made the bundle larger (583.99 kB) |
+
+## Landing page and playground (Phase 5c, 2026-12-19)
+
+| Topic | React | Angular | Why |
+| --- | --- | --- | --- |
+| Home page | `pages/index.mdx` renders `<Overview/>` | the `''` route loads `overview/overview.ts` lazily (layout `full`); `hasPage('')` is true so the sidebar lists Overview | Keeps the grid out of the initial bundle |
+| Landing stylesheet | `overview.css` imported by `Overview.tsx` | copied verbatim to `styles/overview.css`, imported by `styles.css` | Component styles are budgeted at 4 kB; a lazy `<link>` would flash unstyled on the first page visitors see |
+| `LazyMount` | children, rendered once near the viewport | an `<ng-template>` child (`contentChild(TemplateRef)`) | Projected components are created even while `<ng-content>` is hidden, so children would mount at once |
+| `Reveal` | wrapper component with an `as` prop | `gwReveal` directive (and a host directive on the bento card) | Keeps each section's own element |
+| Custom cells (live market, styled showcase) | JSX in `cell` | small components through `flexRenderComponent` with inputs | FlexRender updates the inputs of the same component in place, so the price flash still fires per tick |
+| Hero and copy | "React data grid", "React Query support" | "Angular data grid", "Angular Query support"; the feature tour says "Grid methods" and "inputs" | Framework names |
+| Size card | React's measured kB | this package's `pnpm size` (138.1 / 49.3 / 4.0 kB), "Angular excluded" | Real numbers for this package |
+| Comparison table | GridWise, AG Grid Community, MUI X (free), TanStack Table | MUI X dropped (React-only); AG Grid sources point at `/angular-data-grid/` | Only grids an Angular app can use |
+| Install tabs | `npm install @gridwise/react` … | `… @gridwise/angular @angular/cdk`; Getting Started keeps `ng add` first | `@angular/cdk` is a peer Yarn doesn't install |
+| Playground code | JSX props | an Angular template with bindings (`CodeBlock` gains `lang="html"`, Prism's built-in markup) | What an Angular user pastes |
+| Docs bundle warning | — | 588 → 618 kB (measured 616.55 kB: ~22 kB CSS, ~6 kB JS) | Size rule |
+

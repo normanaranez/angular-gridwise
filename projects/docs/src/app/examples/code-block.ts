@@ -21,7 +21,7 @@ import '../markdown/prism';
 })
 export class CodeBlock {
   readonly code = input.required<string>();
-  readonly lang = input<'typescript' | 'bash' | 'json' | 'css'>('typescript');
+  readonly lang = input<'typescript' | 'bash' | 'json' | 'css' | 'html'>('typescript');
   protected readonly copied = signal(false);
   private readonly sanitizer = inject(DomSanitizer);
   // Prism escapes the source; the HTML is its own token spans, so it is marked trusted rather than sanitized away.
