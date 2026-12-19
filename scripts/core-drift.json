@@ -100,6 +100,7 @@
     "tests/components/NumberDateFilters.test.tsx",
     "tests/components/Pagination.test.tsx",
     "tests/components/PinnedRows.test.tsx",
+    "tests/components/RowDrag.test.tsx",
     "tests/components/RowGrouping.test.tsx",
     "tests/components/ServerGrouping.test.tsx",
     "tests/components/SidebarTabs.test.tsx",
@@ -158,9 +159,9 @@
     "src/features/pagination/Pager.tsx": "rewritten for Angular (component)",
     "src/features/pinnedRows/PinnedRows.tsx": "rewritten for Angular (component)",
     "src/features/resize/ResizeHandle.tsx": "rewritten for Angular (features/resize/ResizeHandle.ts)",
-    "src/features/rowDrag/DragColumn.tsx": "not ported yet (Phase 4)",
-    "src/features/rowDrag/RowDragPreview.tsx": "not ported yet (Phase 4)",
-    "src/features/rowDrag/useRowDrag.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
+    "src/features/rowDrag/DragColumn.tsx": "rewritten for Angular: cell/header are flexRenderComponents (features/rowDrag/DragColumn.ts)",
+    "src/features/rowDrag/RowDragPreview.tsx": "rewritten for Angular: component whose host moves into the portal (features/rowDrag/RowDragPreview.ts)",
+    "src/features/rowDrag/useRowDrag.ts": "rewritten for Angular: injectRowDrag on signals; listeners, frame and cursor synced in setState and removed on destroy (features/rowDrag/useRowDrag.ts)",
     "src/features/selection/SelectionColumn.tsx": "rewritten for Angular: cell/header are flexRenderComponents (features/selection/SelectionColumn.ts)",
     "src/features/sort/SortIndicator.tsx": "rewritten for Angular (features/sort/SortIndicator.ts)",
     "src/reactQuery.ts": "not ported yet (Phase 4)",
@@ -173,7 +174,6 @@
     "tests/components/FillHandle.test.tsx": "not ported yet (Phase 4)",
     "tests/components/PasteClear.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/RowDrag.test.tsx": "not ported yet (Phase 4)",
     "tests/components/RowEditing.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }

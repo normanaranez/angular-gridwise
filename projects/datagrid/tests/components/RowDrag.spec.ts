@@ -1,0 +1,319 @@
+import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
+import { describe, expect, test, vi } from 'vitest';
+import { act } from '../helpers/renderHook'; // Angular
+import { renderGrid as render } from '../helpers/renderGrid'; // Angular
+import type { DataGridProps, GridColumnDef, RowDropEvent } from '../../src/lib/types'; // Angular
+
+interface Item {
+  id: string;
+  name: string;
+  parentId?: string | null;
+}
+
+const items: Item[] = [
+  { id: 'a', name: 'Ada' },
+  { id: 'b', name: 'Bob' },
+  { id: 'c', name: 'Cy' },
+  { id: 'd', name: 'Di' },
+];
+const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
+
+// Angular: React's act() flushes after each event; here each step awaits the fixture.
+let settle: () => Promise<void> = async () => undefined;
+
+async function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+  const onRowDrop = vi.fn<(e: RowDropEvent<Item>) => void>();
+  const utils = await render<Item>({ columns, data: items, getRowId: (r) => r.id, height: 400, rowDrag: true, onRowDrop, ...props });
+  settle = () => utils.fixture.whenStable(); // Angular
+  return { onRowDrop, ...utils };
+}
+
+const rowEl = (id: string) => document.querySelector<HTMLElement>(`[data-row-id="${id}"]`)!;
+const handleOf = (id: string) => rowEl(id).querySelector<HTMLButtonElement>('[data-dg-drag-handle]')!;
+const announcer = () => document.querySelector('.dg-sr[role="status"]');
+const key = async (k: string) => {
+  fireEvent.keyDown(document.activeElement ?? document.body, { key: k });
+  await settle(); // Angular
+};
+const dropOf = (fn: Awaited<ReturnType<typeof renderGrid>>['onRowDrop']) => {
+  const e = fn.mock.calls.at(-1)?.[0];
+  return e && `${e.rowId} ${e.position} ${e.targetRowId}`;
+};
+const lift = async (id: string) => {
+  act(() => handleOf(id).focus());
+  await key(' ');
+};
+const rect = { top: 100, bottom: 140, height: 40, left: 0, right: 300, width: 300, x: 0, y: 100, toJSON: () => ({}) };
+
+describe('row drag', () => {
+  test('without rowDrag there are no grips', async () => {
+    await renderGrid({ rowDrag: false });
+    expect(document.querySelector('[data-dg-drag-handle]')).toBeNull();
+  });
+
+  test('each row has a grip named for screen readers', async () => {
+    await renderGrid();
+    expect(screen.getAllByRole('button', { name: 'Drag to move row' })).toHaveLength(4);
+  });
+
+  test('keyboard: pick up, move down, drop', async () => {
+    const { onRowDrop } = await renderGrid();
+    await lift('b');
+    await key('ArrowDown');
+    await key(' ');
+    expect(onRowDrop).toHaveBeenCalledTimes(1);
+    expect(dropOf(onRowDrop)).toBe('b after c');
+    expect(onRowDrop.mock.calls[0]![0].row).toBe(items[1]);
+    expect(onRowDrop.mock.calls[0]![0].targetRow).toBe(items[2]);
+  });
+
+  test('keyboard: moving up past the first row drops before it', async () => {
+    const { onRowDrop } = await renderGrid();
+    await lift('b');
+    await key('ArrowUp');
+    await key('ArrowUp');
+    await key('Enter');
+    expect(dropOf(onRowDrop)).toBe('b before a');
+  });
+
+  test('each step is announced', async () => {
+    await renderGrid();
+    await lift('b');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Picked up Bob.'));
+    await key('ArrowDown');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Bob: after Cy'));
+    await key(' ');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Moved Bob after Cy'));
+  });
+
+  test('the drop position is shown on the target row', async () => {
+    await renderGrid();
+    await lift('b');
+    await key('ArrowDown');
+    expect(rowEl('c')).toHaveAttribute('data-drop', 'after');
+    expect(rowEl('b')).toHaveAttribute('data-dragging');
+  });
+
+  test('Escape cancels', async () => {
+    const { onRowDrop } = await renderGrid();
+    await lift('b');
+    await key('ArrowDown');
+    await key('Escape');
+    expect(onRowDrop).not.toHaveBeenCalled();
+    expect(rowEl('c')).not.toHaveAttribute('data-drop');
+    await waitFor(() => expect(announcer()).toHaveTextContent('Move of Bob cancelled'));
+  });
+
+  test('dropping without moving changes nothing', async () => {
+    const { onRowDrop } = await renderGrid();
+    await lift('b');
+    await key(' ');
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test('while a row is lifted, Space and the arrows do not select rows or move cell focus', async () => {
+    const onSelectionChange = vi.fn();
+    const { onRowDrop } = await renderGrid({ selectionMode: 'multiple', onSelectionChange });
+    const cell = rowEl('a').querySelector<HTMLElement>('[data-col-id="name"]')!;
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    await settle(); // Angular
+    onSelectionChange.mockClear();
+    await lift('b');
+    await key('ArrowDown');
+    await key('ArrowDown');
+    await key(' ');
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(rowEl('a').querySelector('[data-col-id="name"]')).toHaveAttribute('data-focused', 'true');
+    expect(dropOf(onRowDrop)).toBe('b after d');
+  });
+
+  test('canDropRow removes positions', async () => {
+    const { onRowDrop } = await renderGrid({ canDropRow: (e) => e.targetRowId !== 'c' });
+    await lift('b');
+    await key('ArrowDown');
+    await key(' ');
+    expect(dropOf(onRowDrop)).toBe('b after d');
+  });
+
+  test('grips are disabled while the grid is sorted', async () => {
+    const { onRowDrop } = await renderGrid({ initialConfig: { sorting: [{ id: 'name', desc: true }] } });
+    expect(handleOf('b')).toHaveAttribute('aria-disabled', 'true');
+    await lift('b');
+    await key('ArrowDown');
+    await key(' ');
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test("only the focused row's grip is in the tab order", async () => {
+    await renderGrid();
+    const cell = rowEl('c').querySelector<HTMLElement>('[data-col-id="name"]')!;
+    fireEvent.mouseDown(cell);
+    fireEvent.mouseUp(cell);
+    await settle(); // Angular
+    expect(handleOf('c').tabIndex).toBe(0);
+    expect(handleOf('b').tabIndex).toBe(-1);
+  });
+
+  test('pointer: drag a grip over the lower half of a row to drop after it', async () => {
+    const { onRowDrop } = await renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = () => rect;
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => target;
+    try {
+      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+      fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      await settle(); // Angular
+      expect(rowEl('c')).toHaveAttribute('data-drop', 'after');
+      fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(dropOf(onRowDrop)).toBe('a after c');
+  });
+
+  test('pointer: a click on the grip without moving does not drop', async () => {
+    const { onRowDrop } = await renderGrid();
+    fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    fireEvent.mouseUp(document, { clientX: 10, clientY: 20 });
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+});
+
+describe('row drag: review fixes', () => {
+  test('Escape cancels a pointer drag even when the mouse moves before release', async () => {
+    const { onRowDrop } = await renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = () => rect;
+    const original = document.elementFromPoint;
+    document.elementFromPoint = () => target;
+    try {
+      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+      fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      await settle(); // Angular
+      fireEvent.keyDown(document.body, { key: 'Escape' });
+      fireEvent.mouseMove(document, { clientX: 11, clientY: 136 });
+      await settle(); // Angular
+      expect(rowEl('c')).not.toHaveAttribute('data-drop');
+      fireEvent.mouseUp(document, { clientX: 11, clientY: 136 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test('a click anywhere cancels a keyboard drag', async () => {
+    const { onRowDrop } = await renderGrid();
+    await lift('b');
+    await key('ArrowDown');
+    fireEvent.pointerDown(document.body);
+    await settle(); // Angular
+    expect(rowEl('c')).not.toHaveAttribute('data-drop');
+    await key(' ');
+    expect(onRowDrop).not.toHaveBeenCalled();
+  });
+
+  test('focus leaving the grid cancels a keyboard drag, and keys outside it are left alone', async () => {
+    const { onRowDrop } = await renderGrid();
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    try {
+      await lift('b');
+      await key('ArrowDown');
+      act(() => input.focus());
+      await settle(); // Angular
+      const typed = fireEvent.keyDown(input, { key: 'x' });
+      expect(typed).toBe(true);
+      fireEvent.keyDown(input, { key: 'Enter' });
+      expect(onRowDrop).not.toHaveBeenCalled();
+    } finally {
+      input.remove();
+    }
+  });
+
+  test('lifting a row in a large grid stays fast', async () => {
+    const many = Array.from({ length: 40000 }, (_, i) => ({ id: `r${i}`, name: `Row ${i}` }));
+    await renderGrid({ data: many });
+    const started = performance.now();
+    act(() => handleOf('r0').focus());
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: ' ' }); // Angular: timed without the settle
+    expect(performance.now() - started).toBeLessThan(400);
+  });
+});
+
+describe('row drag preview', () => {
+  test('while dragging, a preview follows the pointer and says where the row will land', async () => {
+    await renderGrid();
+    const target = rowEl('c');
+    target.getBoundingClientRect = () => rect;
+    const original = document.elementFromPoint;
+    const preview = () => document.querySelector<HTMLElement>('[data-dg-drag-preview]');
+    try {
+      document.elementFromPoint = () => null;
+      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+      await settle(); // Angular
+      expect(preview()).toBeNull();
+      fireEvent.mouseMove(document, { clientX: 50, clientY: 60 });
+      await settle(); // Angular
+      expect(preview()).toHaveTextContent('Ada');
+      expect(preview()!.style.transform).toBe('translate(62px, 72px)');
+      expect(document.body.style.cursor).toBe('grabbing');
+      document.elementFromPoint = () => target;
+      fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+      await settle(); // Angular
+      expect(preview()).toHaveTextContent('Ada: after Cy');
+      expect(preview()!.style.transform).toBe('translate(22px, 147px)');
+      fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
+      await settle(); // Angular
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(preview()).toBeNull();
+    expect(document.body.style.cursor).toBe('');
+  });
+
+  test('the preview is hidden from screen readers (announcements cover the keyboard)', async () => {
+    await renderGrid();
+    fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 50, clientY: 60 });
+    await settle(); // Angular
+    expect(document.querySelector('[data-dg-drag-preview]')).toHaveAttribute('aria-hidden', 'true');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await settle(); // Angular
+    expect(document.querySelector('[data-dg-drag-preview]')).toBeNull();
+  });
+});
+
+describe('row drag with tree data', () => {
+  const tree: Item[] = [
+    { id: 'docs', name: 'Docs', parentId: null },
+    { id: 'a', name: 'Ada', parentId: 'docs' },
+    { id: 'b', name: 'Bob', parentId: null },
+  ];
+  const treeProps = { data: tree, treeData: { getParentId: (r: Item) => r.parentId ?? null, getLabel: (r: Item) => r.name, defaultExpanded: -1 } } as Partial<DataGridProps<Item>>;
+
+  test('a row can be dropped inside another', async () => {
+    const { onRowDrop } = await renderGrid(treeProps);
+    await lift('b');
+    // Up from Bob: after Ada (last child of Docs), inside Ada, inside Docs.
+    await key('ArrowUp');
+    await key('ArrowUp');
+    await key('ArrowUp');
+    await key(' ');
+    expect(dropOf(onRowDrop)).toBe('b inside docs');
+  });
+
+  test('a parent is never offered its own children', async () => {
+    await renderGrid(treeProps);
+    await lift('docs');
+    const heard: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      await key('ArrowDown');
+      await waitFor(() => expect(announcer()?.textContent).toMatch(/Docs: /));
+      heard.push(announcer()!.textContent!);
+    }
+    expect(heard.some((t) => t.includes('Ada'))).toBe(false);
+    expect(heard).toContain('Docs: inside Bob');
+  });
+});

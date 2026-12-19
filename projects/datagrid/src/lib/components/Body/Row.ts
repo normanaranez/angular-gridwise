@@ -14,7 +14,7 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
 
 /**
  * A data row. Angular: React's `children` (group rows replace the cells) is `[cells]="false"` plus projected
- * content; React's `detail` node is `[detail]="true"`, which renders the panel. Row drag and editing state come with 4c and 4d.
+ * content; React's `detail` node is `[detail]="true"`, which renders the panel. Editing state comes with 4d.
  */
 @Component({
   selector: '[gw-row]',
@@ -29,6 +29,8 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
     '[attr.aria-expanded]': '(ui.grid.tree || ui.grid.grouped) && row().getCanExpand() ? row().getIsExpanded() : null',
     '[attr.data-index]': 'index()',
     '[attr.data-row-id]': 'row().id',
+    '[attr.data-dragging]': 'ui.rowDrag.state()?.rowId === row().id || null',
+    '[attr.data-drop]': 'ui.rowDrag.state()?.target?.rowId === row().id ? ui.rowDrag.state()?.target?.position : null',
     '(click)': 'onClick($event)',
     '(dblclick)': 'onDoubleClick($event)',
     '[class]': "'dg-row absolute start-0 top-0 flex flex-col ' + (ui.classNames().row ?? '')",

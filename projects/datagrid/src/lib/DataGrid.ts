@@ -75,6 +75,10 @@ import { injectThemeContext } from './theme/ThemeProvider';
 import { resolveTheme, themeToCssVars } from './theme/tokens';
 import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
+import { injectRowDrag } from './features/rowDrag/useRowDrag';
+import { createDragColumn } from './features/rowDrag/DragColumn';
+import { RowDragPreview } from './features/rowDrag/RowDragPreview';
+import { formatValue } from './core/format';
 import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
@@ -109,7 +113,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -252,6 +256,9 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       </div>
       @if (hasEditableColumns() || rowDrag()) {
         <div gw-announcer></div>
+      }
+      @if (rowDrag()) {
+        <div gw-row-drag-preview></div>
       }
       @if (shortcutsOpen()) {
         <gw-shortcuts-dialog (closed)="shortcutsOpen.set(false)" />
@@ -489,7 +496,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   private readonly systemColumns = computed(() => {
     const cols: GridColumnDef<TData>[] = [];
-    // Angular: the drag (rowDrag) column comes with row drag in 4c.
+    if (this.rowDrag()) cols.push(createDragColumn<TData>());
     if (this.checkboxSelectionValue() && this.selectionModeValue() !== 'none') cols.push(createSelectionColumn<TData>());
     if (this.renderDetail() && !this.treeData()) cols.push(createExpandColumn<TData>());
     return cols;
@@ -1261,6 +1268,32 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       : footerCount(this.grid.tree, this.grid.rows.length, this.grid.data.totalCount, this.grid.locale),
   );
 
+  private readonly announcerCmp = viewChild(Announcer);
+  private readonly rowDragUi = injectRowDrag<TData>(() => {
+    const grid = this.grid;
+    const labelColumn = this.navColumns()[0];
+    return {
+      enabled: !!this.rowDrag(),
+      // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+      disabled: grid.config.sorting.length > 0 || grid.grouped,
+      tree: !!grid.tree,
+      rows: grid.rows,
+      isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+      scrollEl: this.scrollEl,
+      rowVirtualizer: this.rowVirtualizer,
+      onRowDrop: (event) => this.rowDrop.emit(event),
+      canDropRow: this.canDropRow(),
+      announce: (text) => (grid.editing as EditingInternal<TData>).announce(text),
+      labelOf: (row) =>
+        labelColumn ? formatValue(row.getValue(labelColumn.id), row.original, labelColumn.columnDef.meta, grid.locale.code) || row.id : row.id,
+      locale: grid.locale,
+      refocus: (rowId) =>
+        requestAnimationFrame(() => {
+          this.scrollEl()?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+        }),
+    };
+  });
+
   /** What the grid's parts read (React's context value). @internal */
   readonly ui: GridUiContextValue<TData> = (() => {
     // The getters below read the latest grid and inputs.
@@ -1304,10 +1337,17 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         return untracked(self.getContextMenuItems);
       },
       onRenderError: (error, info) => this.renderError.emit({ error, info }),
+      rowDrag: this.rowDragUi,
     };
   })();
 
   constructor() {
+    // React's `<Announcer ref={announcerRef} />`: the live region editing and row drag speak through.
+    effect(() => {
+      const announcer = this.announcerCmp();
+      untracked(() => (this.grid.editing as EditingInternal<TData>).setAnnouncer(announcer ? (text) => announcer.announce(text) : null));
+    });
+
     // Scroll a cell reached from the keyboard into view and give it DOM focus.
     effect((onCleanup) => {
       this.focusedKey();
