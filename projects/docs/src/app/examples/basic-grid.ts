@@ -17,7 +17,7 @@ const columns: GridColumnDef<Person>[] = [
 const data = people(500);
 
 @Component({
-  selector: 'gw-basic-grid',
+  selector: 'gw-ex-basic-grid',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

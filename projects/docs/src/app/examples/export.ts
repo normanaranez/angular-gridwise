@@ -10,7 +10,7 @@ const data = people(1000);
 // Grouped headers become merged cells in Excel. Use the toolbar's Export menu
 // or call `exportData` on the grid.
 @Component({
-  selector: 'gw-export',
+  selector: 'gw-ex-export',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

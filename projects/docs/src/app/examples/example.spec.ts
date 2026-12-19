@@ -27,7 +27,7 @@ describe('gw-example', () => {
     // Prism splits the source into token spans; the code element holds it whole.
     const code = () => document.querySelector('section code')?.textContent ?? '';
     await waitFor(() => expect(code()).toContain('export class BasicGrid'));
-    expect(code()).toContain("selector: 'gw-basic-grid'");
+    expect(code()).toContain("selector: 'gw-ex-basic-grid'");
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Copy' }));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('export class BasicGrid'));

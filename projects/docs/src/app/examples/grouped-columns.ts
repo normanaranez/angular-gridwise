@@ -9,7 +9,7 @@ const data = people(300);
 // Columns with `columns: [...]` become header groups. Drag a child header:
 // it only moves among its siblings. Drag a group header: the whole group moves.
 @Component({
-  selector: 'gw-grouped-columns',
+  selector: 'gw-ex-grouped-columns',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

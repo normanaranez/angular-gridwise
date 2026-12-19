@@ -7,7 +7,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 // With infinite loading only some rows are in memory. "All rows" calls
 // `fetchAllForExport`, shows progress and can be cancelled.
 @Component({
-  selector: 'gw-export-all',
+  selector: 'gw-ex-export-all',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

@@ -7,7 +7,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 // `fetchPage` receives the cursor, page size, sorting, filters and an AbortSignal.
 // Sorting and filtering are sent to the "server"; the grid refetches from page 1.
 @Component({
-  selector: 'gw-infinite-scroll',
+  selector: 'gw-ex-infinite-scroll',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

@@ -9,7 +9,7 @@ const data = people(2000);
 // Text, number, date and set filters are picked from `meta.filterType`
 // or `meta.dataType`. Floating filters add a quick-filter row under the headers.
 @Component({
-  selector: 'gw-filtering',
+  selector: 'gw-ex-filtering',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

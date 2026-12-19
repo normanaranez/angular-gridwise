@@ -9,7 +9,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 const fetchByPage = (params: FetchPageParams) => fetchPeople({ ...params, pageParam: params.pageIndex * params.pageSize });
 
 @Component({
-  selector: 'gw-server-pagination',
+  selector: 'gw-ex-server-pagination',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

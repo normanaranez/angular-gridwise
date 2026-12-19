@@ -84,4 +84,76 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./export-all').then((m) => m.ExportAll),
     source: () => text(import('./export-all', { with: { loader: 'text' } })),
   },
+  HeaderMenu: {
+    load: () => import('./header-menu').then((m) => m.HeaderMenu),
+    source: () => text(import('./header-menu', { with: { loader: 'text' } })),
+  },
+  CellMenu: {
+    load: () => import('./cell-menu').then((m) => m.CellMenu),
+    source: () => text(import('./cell-menu', { with: { loader: 'text' } })),
+  },
+  DragAndDrop: {
+    load: () => import('./drag-and-drop').then((m) => m.DragAndDrop),
+    source: () => text(import('./drag-and-drop', { with: { loader: 'text' } })),
+  },
+  Resizing: {
+    load: () => import('./resizing').then((m) => m.Resizing),
+    source: () => text(import('./resizing', { with: { loader: 'text' } })),
+  },
+  FitColumns: {
+    load: () => import('./fit-columns').then((m) => m.FitColumns),
+    source: () => text(import('./fit-columns', { with: { loader: 'text' } })),
+  },
+  Pinning: {
+    load: () => import('./pinning').then((m) => m.Pinning),
+    source: () => text(import('./pinning', { with: { loader: 'text' } })),
+  },
+  PinnedRows: {
+    load: () => import('./pinned-rows').then((m) => m.PinnedRows),
+    source: () => text(import('./pinned-rows', { with: { loader: 'text' } })),
+  },
+  RowDrag: {
+    load: () => import('./row-drag').then((m) => m.RowDrag),
+    source: () => text(import('./row-drag', { with: { loader: 'text' } })),
+  },
+  TreeRowDrag: {
+    load: () => import('./tree-row-drag').then((m) => m.TreeRowDrag),
+    source: () => text(import('./tree-row-drag', { with: { loader: 'text' } })),
+  },
+  Alignment: {
+    load: () => import('./alignment').then((m) => m.Alignment),
+    source: () => text(import('./alignment', { with: { loader: 'text' } })),
+  },
+  ColumnColors: {
+    load: () => import('./column-colors').then((m) => m.ColumnColors),
+    source: () => text(import('./column-colors', { with: { loader: 'text' } })),
+  },
+  Sidebar: {
+    load: () => import('./sidebar').then((m) => m.Sidebar),
+    source: () => text(import('./sidebar', { with: { loader: 'text' } })),
+  },
+  ToolbarControls: {
+    load: () => import('./toolbar-controls').then((m) => m.ToolbarControls),
+    source: () => text(import('./toolbar-controls', { with: { loader: 'text' } })),
+  },
+  ExternalControls: {
+    load: () => import('./external-controls').then((m) => m.ExternalControls),
+    source: () => text(import('./external-controls', { with: { loader: 'text' } })),
+  },
+  Persistence: {
+    load: () => import('./persistence').then((m) => m.Persistence),
+    source: () => text(import('./persistence', { with: { loader: 'text' } })),
+  },
+  SavedViews: {
+    load: () => import('./saved-views').then((m) => m.SavedViews),
+    source: () => text(import('./saved-views', { with: { loader: 'text' } })),
+  },
+  ErrorHandling: {
+    load: () => import('./error-handling').then((m) => m.ErrorHandling),
+    source: () => text(import('./error-handling', { with: { loader: 'text' } })),
+  },
+  EmptyLoading: {
+    load: () => import('./empty-loading').then((m) => m.EmptyLoading),
+    source: () => text(import('./empty-loading', { with: { loader: 'text' } })),
+  },
 };

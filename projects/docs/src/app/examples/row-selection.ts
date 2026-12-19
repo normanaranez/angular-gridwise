@@ -9,7 +9,7 @@ const data = people(500);
 // Click a row to select it, Ctrl/Cmd+click to toggle, Shift+click for a range.
 // Inactive employees can't be selected.
 @Component({
-  selector: 'gw-row-selection',
+  selector: 'gw-ex-row-selection',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

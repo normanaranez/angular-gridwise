@@ -9,7 +9,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 // back, and the rows are still there. (The app provides the client:
 // `provideTanStackQuery(() => new QueryClient())` in its config.)
 @Component({
-  selector: 'gw-infinite-react-query',
+  selector: 'gw-ex-infinite-react-query',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

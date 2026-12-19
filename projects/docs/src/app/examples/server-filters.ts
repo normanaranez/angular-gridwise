@@ -7,7 +7,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 // With `fetchPage`, filtering and sorting are manual: the grid sends them to the
 // server. Set filters load their options from the server too.
 @Component({
-  selector: 'gw-server-filters',
+  selector: 'gw-ex-server-filters',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

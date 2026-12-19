@@ -1,0 +1,31 @@
+# Columns Sidebar
+
+The sidebar shows the column tree. From it you can:
+
+- show and hide columns (a group's checkbox is checked, unchecked or mixed),
+- search columns,
+- pin and align columns,
+- drag to reorder, with the same rules as the headers,
+- group rows: with `showGroupPanel`, each column has a **Group by** toggle, and a **Row groups** section at the top lists the grouped columns, to reorder or remove from the keyboard ([Row Grouping](/advanced/row-grouping)).
+
+It can also show **Filters** and **Views** panels. Like AG Grid's side bar, a strip of buttons sits on the grid's edge, one per panel: click a button to open its panel, click it again to close it, or click another to switch. The open panel has a header with its name and a close button. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>B</kbd> opens the last panel you chose. To open panels from your own buttons, call `openSidebar('filters')` on the grid (a `viewChild(DataGrid)`), and hide the strip with `[sidebar]="{ buttons: false }"` (see [External controls](/features/external-controls)). In the strip, the arrow keys (and Home and End) move between buttons and switch the panel while it's open; Enter or Space opens a button's panel, or closes it if it's the open one.
+
+## Panels
+
+Only the **Columns** panel is on by default. Turn the others on one by one:
+
+| Key | Panel | Default |
+| --- | --- | --- |
+| `columns` | Column tree | `true` |
+| `filters` | Every column's filter in one list | `false` |
+| `views` | [Saved views](/features/saved-views); also shows the toolbar's **Views** button | `false` |
+
+```html
+<gw-data-grid [sidebar]="{ filters: true, views: true }" />
+```
+
+Each panel that's on gets a button in the strip, even when it's the only one. With every panel off, there is no sidebar and no toggle. `tabs` sets the order of the buttons (`tabs: ['views', 'columns']`); a panel listed there is on unless its flag is `false`. `defaultTab` is the panel that opens first; after that, the grid reopens the last one chosen (this isn't saved in the stored layout). The examples in these docs turn every panel on.
+
+<gw-example name="Sidebar"></gw-example>
+
+<gw-props-table of="SidebarOptions"></gw-props-table>

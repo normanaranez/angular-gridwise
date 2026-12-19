@@ -35,7 +35,7 @@ const columns: GridColumnDef<Employee>[] = [
 
 // Flat rows that point at their parent: `getParentId` builds the tree.
 @Component({
-  selector: 'gw-tree-data-org-chart',
+  selector: 'gw-ex-tree-data-org-chart',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

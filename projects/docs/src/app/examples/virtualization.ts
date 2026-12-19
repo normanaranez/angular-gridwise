@@ -17,7 +17,7 @@ const columns = [...personColumns, ...metricColumns];
 const data = allPeople();
 
 @Component({
-  selector: 'gw-virtualization',
+  selector: 'gw-ex-virtualization',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

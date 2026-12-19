@@ -8,7 +8,7 @@ const data = people(500);
 
 // Client data, one page at a time. The pager offers 10, 25, 50 or 100 rows per page.
 @Component({
-  selector: 'gw-pagination',
+  selector: 'gw-ex-pagination',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

@@ -8,7 +8,7 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 // "Select all" on an infinite grid selects every row on the server, not only the
 // loaded ones. The selection is stored as "all, except these ids".
 @Component({
-  selector: 'gw-select-across-pages',
+  selector: 'gw-ex-select-across-pages',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid, JsonPipe],
   template: `

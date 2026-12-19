@@ -41,7 +41,7 @@ const columns: GridColumnDef<FileRow>[] = [
 ];
 
 @Component({
-  selector: 'gw-tree-data',
+  selector: 'gw-ex-tree-data',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

@@ -9,7 +9,7 @@ const data = people(500);
 // Drag across cells (or Shift+arrows) to select a range, then Ctrl/Cmd+C.
 // The copy is tab-separated, so it pastes straight into Excel or Sheets.
 @Component({
-  selector: 'gw-cell-range',
+  selector: 'gw-ex-cell-range',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `

@@ -9,7 +9,7 @@ const data = people(1000);
 // Click a header to sort; Shift+click (or Shift+Enter) adds a secondary sort.
 // The small numbers next to the arrows show the sort order.
 @Component({
-  selector: 'gw-multi-sort',
+  selector: 'gw-ex-multi-sort',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `
