@@ -34,6 +34,10 @@ export const PAGES: Record<string, () => Promise<string>> = {
   'api/props': () => import('../pages/api/props.md').then((m) => m.default),
   'api/ref': () => import('../pages/api/ref.md').then((m) => m.default),
   'api/storage': () => import('../pages/api/storage.md').then((m) => m.default),
+  'advanced/cell-editing': () => import('../pages/advanced/cell-editing.md').then((m) => m.default),
+  'advanced/fill-handle': () => import('../pages/advanced/fill-handle.md').then((m) => m.default),
+  'advanced/master-detail': () => import('../pages/advanced/master-detail.md').then((m) => m.default),
+  'advanced/row-grouping': () => import('../pages/advanced/row-grouping.md').then((m) => m.default),
 };
 
 export const hasPage = (slug: string): boolean => slug in PAGES;

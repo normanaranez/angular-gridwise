@@ -164,4 +164,48 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./controlled-config').then((m) => m.ControlledConfig),
     source: () => text(import('./controlled-config', { with: { loader: 'text' } })),
   },
+  CellEditing: {
+    load: () => import('./cell-editing').then((m) => m.CellEditing),
+    source: () => text(import('./cell-editing', { with: { loader: 'text' } })),
+  },
+  SpreadsheetEditing: {
+    load: () => import('./spreadsheet-editing').then((m) => m.SpreadsheetEditing),
+    source: () => text(import('./spreadsheet-editing', { with: { loader: 'text' } })),
+  },
+  RowEditing: {
+    load: () => import('./row-editing').then((m) => m.RowEditing),
+    source: () => text(import('./row-editing', { with: { loader: 'text' } })),
+  },
+  CustomEditor: {
+    load: () => import('./custom-editor').then((m) => m.CustomEditor),
+    source: () => text(import('./custom-editor', { with: { loader: 'text' } })),
+  },
+  FillHandle: {
+    load: () => import('./fill-handle').then((m) => m.FillHandle),
+    source: () => text(import('./fill-handle', { with: { loader: 'text' } })),
+  },
+  MasterDetail: {
+    load: () => import('./master-detail').then((m) => m.MasterDetail),
+    source: () => text(import('./master-detail', { with: { loader: 'text' } })),
+  },
+  MasterDetailSingle: {
+    load: () => import('./master-detail-single').then((m) => m.MasterDetailSingle),
+    source: () => text(import('./master-detail-single', { with: { loader: 'text' } })),
+  },
+  MasterDetailForm: {
+    load: () => import('./master-detail-form').then((m) => m.MasterDetailForm),
+    source: () => text(import('./master-detail-form', { with: { loader: 'text' } })),
+  },
+  RowGroupingGrid: {
+    load: () => import('./row-grouping-grid').then((m) => m.RowGroupingGrid),
+    source: () => text(import('./row-grouping-grid', { with: { loader: 'text' } })),
+  },
+  GroupPanelSizes: {
+    load: () => import('./group-panel-sizes').then((m) => m.GroupPanelSizes),
+    source: () => text(import('./group-panel-sizes', { with: { loader: 'text' } })),
+  },
+  ServerGroupingGrid: {
+    load: () => import('./server-grouping-grid').then((m) => m.ServerGroupingGrid),
+    source: () => text(import('./server-grouping-grid', { with: { loader: 'text' } })),
+  },
 };
