@@ -17,11 +17,13 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { injectWarnOnce } from './core/warnOnce';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { injectFormatForDisplay } from '@tanstack/angular-hotkeys';
 import type { RowData } from '@tanstack/angular-table';
 import type {
   CellEventParams,
+  EditMove,
   ConfigChangeMeta,
   DataGridProps,
   DataGridRef,
@@ -48,6 +50,7 @@ import { isSystemColumn } from './core/columns';
 import { fitWidths } from './core/columnTree';
 import { GRID_UI, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
+import { ownElement } from './components/rows';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
@@ -76,6 +79,8 @@ import { resolveTheme, themeToCssVars } from './theme/tokens';
 import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
 import { injectRowDrag } from './features/rowDrag/useRowDrag';
+import { injectFillHandle } from './features/fill/useFillHandle';
+import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import { RowDragPreview } from './features/rowDrag/RowDragPreview';
 import { formatValue } from './core/format';
@@ -105,6 +110,15 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
   return kept === all ? locale.rowsCount(all, undefined) : locale.rowsCount(kept, all);
 }
 
+/** Keys and pastes aimed at the grid or a cell, not at an editor or a control inside a cell, header or detail panel. */
+const INTERACTIVE =
+  '[data-dg-detail], .dg-editor-wrap, input, select, textarea, button, a[href], [contenteditable="true"], [tabindex]:not([role="gridcell"]):not([role="grid"]):not([role="treegrid"])';
+function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
+  if (!(target instanceof HTMLElement) || !grid.contains(target)) return false;
+  const hit = target.closest(INTERACTIVE);
+  return !hit || !grid.contains(hit);
+}
+
 /**
  * The data grid component.
  *
@@ -113,7 +127,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview, CellMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -262,6 +276,9 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
       }
       @if (shortcutsOpen()) {
         <gw-shortcuts-dialog (closed)="shortcutsOpen.set(false)" />
+      }
+      @if (cellMenu(); as target) {
+        <gw-cell-menu [target]="target" (closed)="cellMenu.set(null)" />
       }
       <div #portal></div>
     </div>
@@ -633,6 +650,93 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   /** Moves focus to a cell and puts DOM focus on it, even when it is already the focused cell. */
   /** Focuses a cell. When its row is gone by then (filtered out by the edit), the row now at `fallbackIndex` gets it. */
+  /** The next or previous editable cell in display order, wrapping across rows; null at the grid's ends. */
+  private nextEditable(rowId: string, columnId: string, dir: 1 | -1, sameRow: boolean): { rowId: string; columnId: string } | null {
+    const rows = this.grid.rows;
+    const navColumns = untracked(this.navColumns);
+    const editing = this.grid.editing as EditingInternal<TData>;
+    let r = rows.findIndex((x) => x.id === rowId);
+    let c = navColumns.findIndex((x) => x.id === columnId);
+    if (r < 0 || c < 0) return null;
+    for (let guard = 0; guard < rows.length * navColumns.length; guard++) {
+      c += dir;
+      if (c < 0 || c >= navColumns.length) {
+        if (sameRow) return null;
+        r += dir;
+        if (r < 0 || r >= rows.length) return null;
+        c = dir > 0 ? 0 : navColumns.length - 1;
+      }
+      const row = rows[r];
+      const col = navColumns[c];
+      if (row && col && editing.isEditable(row, col.id) && editing.editorOf(col.id) !== 'checkbox') return { rowId: row.id, columnId: col.id };
+    }
+    return null;
+  }
+
+  private afterCommit(move: EditMove, from: { rowId: string; columnId: string }): void {
+    untracked(() => {
+      const rows = this.grid.rows;
+      if (move === 'none') {
+        // Closed from code (stopEditing) while the editor had focus: keep the user's place. A blur to elsewhere
+        // leaves focus where the user put it.
+        if (this.scrollEl()?.contains(document.activeElement)) {
+          this.focusCell(from.rowId, from.columnId, Math.max(0, rows.findIndex((x) => x.id === from.rowId)));
+        }
+        return;
+      }
+      if (move === 'down' || move === 'up') {
+        const i = rows.findIndex((x) => x.id === from.rowId);
+        const target = rows[i + (move === 'down' ? 1 : -1)];
+        this.focusCell(target && !isServerNode(target.original) ? target.id : from.rowId, from.columnId);
+        return;
+      }
+      const next = this.nextEditable(from.rowId, from.columnId, move === 'next' ? 1 : -1, false);
+      if (!next) {
+        this.focusCell(from.rowId, from.columnId);
+        return;
+      }
+      this.keyboardNav = true;
+      this.grid.table.setFocusedCell(next.rowId, next.columnId);
+      this.grid.editing.start(next.rowId, next.columnId);
+    });
+  }
+
+  private fillDown(): void {
+    const editing = this.grid.editing as EditingInternal<TData>;
+    const filled = editing.fillDown();
+    const c = filled && editing.getRangeContext();
+    const first = c && filled && c.rows[filled.minRowIndex];
+    const last = c && filled && c.rows[filled.maxRowIndex];
+    const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+    const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+    if (first && last && firstColumn && lastColumn) {
+      this.grid.table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+    }
+  }
+
+  private moveRowEditor(rowId: string, columnId: string, move: 'next' | 'previous'): void {
+    untracked(() => {
+      const next = this.nextEditable(rowId, columnId, move === 'next' ? 1 : -1, true);
+      if (!next) return;
+      this.grid.table.setFocusedCell(next.rowId, next.columnId);
+      this.grid.editing.start(next.rowId, next.columnId);
+    });
+  }
+
+  private typeToEdit(e: KeyboardEvent, el: HTMLElement): void {
+    if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const editing = this.grid.editing as EditingInternal<TData>;
+    // Only keys aimed at the grid or a cell: an open editor, detail panels and header controls keep theirs.
+    if (!isGridTarget(e.target, el) || editing.active) return;
+    const f = this.grid.table.getFocusedCell();
+    if (!f || !editing.isEditable(f.row, f.column.id)) return;
+    const editor = editing.editorOf(f.column.id);
+    if (editor === 'checkbox') return;
+    e.preventDefault();
+    e.stopPropagation();
+    editing.start(f.row.id, f.column.id, editor === 'select' ? undefined : e.key);
+  }
+
   private focusCell(rowId: string, columnId: string, fallbackIndex?: number): void {
     const table = this.grid.table;
     this.keyboardNav = true;
@@ -646,9 +750,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
         table.setFocusedCell(id, columnId);
       }
-      const el = this.scrollEl()?.querySelector<HTMLElement>(
-        `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
-      );
+      const el = ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`);
       el?.focus({ preventScroll: true });
     });
   }
@@ -724,6 +826,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   private readonly exportProgress = signal<{ loaded: number; total?: number } | null>(null);
   private readonly exportMenuOpen = signal(false);
+  protected readonly cellMenu = signal<CellMenuTarget | null>(null);
   private exportAbort: AbortController | null = null;
 
   private async exportFile(options: ExportOptions): Promise<void> {
@@ -1004,6 +1107,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       actions: {
         copy: cmd(() => void this.copyRange()),
         ...(editable ? { clearCells: cmd(() => (this.grid.editing as EditingInternal<TData>).clear()) } : {}),
+        ...(editable && this.fillHandle() ? { fillDown: cmd(() => this.fillDown()) } : {}),
         selectAll: cmd(() => this.grid.table.selectAllCells()),
         toggleRowSelection: cmd(() => {
           const editing = this.grid.editing as EditingInternal<TData>;
@@ -1272,6 +1376,11 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   );
 
   private readonly announcerCmp = viewChild(Announcer);
+  private readonly fill = injectFillHandle<TData>(() => ({
+    table: this.grid.table,
+    editing: this.grid.editing as EditingInternal<TData>,
+    enabled: !!this.fillHandle(),
+  }));
   private readonly rowDragUi = injectRowDrag<TData>(() => {
     const grid = this.grid;
     const labelColumn = this.navColumns()[0];
@@ -1292,7 +1401,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       locale: grid.locale,
       refocus: (rowId) =>
         requestAnimationFrame(() => {
-          this.scrollEl()?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+          ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
         }),
     };
   });
@@ -1325,7 +1434,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       autosize: (ids) => this.autosize(ids),
       sizeColumnsToFit: () => this.fitToWidth(true),
       focusCell: (rowId, columnId) => this.focusCell(rowId, columnId),
-      moveRowEditor: () => undefined,
+      moveRowEditor: (rowId, columnId, move) => this.moveRowEditor(rowId, columnId, move),
       exportData: (options) => this.exportFile(options),
       copyRange: (withHeaders) => this.copyRange(withHeaders),
       exportProgress: this.exportProgress,
@@ -1341,6 +1450,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       },
       onRenderError: (error, info) => this.renderError.emit({ error, info }),
       rowDrag: this.rowDragUi,
+      fill: this.fill,
+      openCellMenu: (target) => this.cellMenu.set(target),
     };
   })();
 
@@ -1349,6 +1460,65 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     effect(() => {
       const announcer = this.announcerCmp();
       untracked(() => (this.grid.editing as EditingInternal<TData>).setAnnouncer(announcer ? (text) => announcer.announce(text) : null));
+    });
+    // After a commit closes an editor: move focus as Enter (down/up) or Tab (next/previous editable cell) would.
+    effect((onCleanup) => {
+      const editing = this.grid.editing as EditingInternal<TData>;
+      untracked(() => editing.setMoveHandler((move, from) => this.afterCommit(move, from)));
+      onCleanup(() => editing.setMoveHandler(null));
+    });
+    // Typing a printable character on an editable cell starts editing with it. Capture phase, so it runs before the
+    // grid's shortcuts (a key bound to a shortcut still types into the cell).
+    effect((onCleanup) => {
+      const el = this.scrollEl();
+      if (!el || !this.browser || !this.hasEditableColumns()) return;
+      const onKeyDown = (e: KeyboardEvent) => untracked(() => this.typeToEdit(e, el));
+      el.addEventListener('keydown', onKeyDown, true);
+      onCleanup(() => el.removeEventListener('keydown', onKeyDown, true));
+    });
+    // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+    effect((onCleanup) => {
+      const el = this.scrollEl();
+      if (!el || !this.browser || !this.cellContextMenu()) return;
+      const onKeyDown = (e: KeyboardEvent) =>
+        untracked(() => {
+          if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+          if (!isGridTarget(e.target, el) || this.grid.editing.active) return;
+          const f = this.grid.table.getFocusedCell();
+          const anchor = f
+            ? ownElement(el, `[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+            : null;
+          if (!f || !anchor) return;
+          e.preventDefault();
+          this.cellMenu.set({ rowId: f.row.id, columnId: f.column.id, anchor });
+        });
+      el.addEventListener('keydown', onKeyDown);
+      onCleanup(() => el.removeEventListener('keydown', onKeyDown));
+    });
+    // Paste uses the browser's own paste event (Mod+V, Edit menu, context menu), so it needs no clipboard permission.
+    // Its binding can only be turned off.
+    const pasteBinding = () => this.hotkeys()?.bindings?.paste;
+    injectWarnOnce(
+      () => {
+        const b = pasteBinding();
+        return b !== undefined && b !== null && b !== 'Mod+V';
+      },
+      () => "[angular-gridwise] hotkeys.bindings.paste can only be null (paste off). Paste follows the browser's paste shortcut.",
+    );
+    effect((onCleanup) => {
+      const el = this.scrollEl();
+      const pasteEnabled = this.hotkeys()?.enabled !== false && pasteBinding() !== null;
+      if (!el || !this.browser || !this.hasEditableColumns() || !pasteEnabled) return;
+      const onPaste = (e: ClipboardEvent) =>
+        untracked(() => {
+          if (!isGridTarget(e.target, el) || this.grid.editing.active) return;
+          const text = e.clipboardData?.getData('text/plain');
+          if (!text) return;
+          e.preventDefault();
+          (this.grid.editing as EditingInternal<TData>).paste(text);
+        });
+      el.addEventListener('paste', onPaste);
+      onCleanup(() => el.removeEventListener('paste', onPaste));
     });
 
     // Scroll a cell reached from the keyboard into view and give it DOM focus.
@@ -1365,9 +1535,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         const id = requestAnimationFrame(() => {
           // An open editor keeps focus; the cell gets it back when the editor closes.
           if (this.grid.editing.active) return;
-          const el = this.scrollEl()?.querySelector<HTMLElement>(
-            `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
-          );
+          const el = ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`);
           el?.focus({ preventScroll: true });
         });
         onCleanup(() => cancelAnimationFrame(id));

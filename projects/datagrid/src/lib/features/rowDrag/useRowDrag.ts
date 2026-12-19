@@ -223,7 +223,8 @@ export function injectRowDrag<TData extends RowData>(argsFn: () => UseRowDragArg
   const targetAt = (rowId: string, x: number, y: number): DropTarget | null => {
     const el = document.elementFromPoint?.(x, y)?.closest<HTMLElement>('[data-row-id]');
     const scroll = untracked(latest().scrollEl);
-    if (!el || !scroll?.contains(el)) return null;
+    // Angular: only this grid's rows, not those of a grid nested in a detail panel (React finding, fixed 2026-12-19).
+    if (!el || !scroll?.contains(el) || el.closest('[role="grid"],[role="treegrid"]') !== scroll) return null;
     const id = el.getAttribute('data-row-id') as string;
     const rows = slotRows();
     const dragIndex = rows.findIndex((r) => r.id === rowId);
@@ -312,6 +313,19 @@ export function injectRowDrag<TData extends RowData>(argsFn: () => UseRowDragArg
       const s = state();
       if (!s) return;
       if (rowByIdIn(rows, s.rowId) && (!s.target || rowByIdIn(rows, s.target.rowId))) return;
+      pointer = null;
+      keyboard = null;
+      removeDocument();
+      setState(null);
+    });
+  });
+
+  // Angular: `rowDrag` turned off ends a drag in progress, with no drop. React kept the window key handler, which
+  // swallowed every key until Tab, Escape or a click (React finding, fixed with approval 2026-12-19).
+  effect(() => {
+    if (argsFn().enabled) return;
+    untracked(() => {
+      if (!state() && !pointer) return;
       pointer = null;
       keyboard = null;
       removeDocument();

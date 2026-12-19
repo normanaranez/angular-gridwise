@@ -6,15 +6,13 @@ import { injectGridUi } from '../GridContext';
 import { Cell } from './Cell';
 import { DetailRow } from '../../features/detail/DetailRow';
 import { cellBgColor } from '../../core/format';
+import type { EditingInternal } from '../../features/editing/useCellEditing';
+import { pageOffset } from '../rows';
 
-/** Rows before the current page, so `aria-rowindex` is a row's place in the whole list. */
-function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } | null }): number {
-  return grid.pagination ? grid.pagination.pageIndex * grid.pagination.pageSize : 0;
-}
 
 /**
  * A data row. Angular: React's `children` (group rows replace the cells) is `[cells]="false"` plus projected
- * content; React's `detail` node is `[detail]="true"`, which renders the panel. Editing state comes with 4d.
+ * content; React's `detail` node is `[detail]="true"`, which renders the panel. Editing state goes to each cell as React's `RegionCells` does.
  */
 @Component({
   selector: '[gw-row]',
@@ -27,6 +25,7 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
     '[attr.aria-selected]': "selectable() ? selected() : null",
     // Rows may only be aria-expanded in a treegrid; master-detail puts it on the expand button.
     '[attr.aria-expanded]': '(ui.grid.tree || ui.grid.grouped) && row().getCanExpand() ? row().getIsExpanded() : null',
+    '[attr.aria-busy]': 'edit.isRowSaving(row().id) || null',
     '[attr.data-index]': 'index()',
     '[attr.data-row-id]': 'row().id',
     '[attr.data-dragging]': 'ui.rowDrag.state()?.rowId === row().id || null',
@@ -34,6 +33,8 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
     '(click)': 'onClick($event)',
     '(dblclick)': 'onDoubleClick($event)',
     '[class]': "'dg-row absolute start-0 top-0 flex flex-col ' + (ui.classNames().row ?? '')",
+    // The editing row stays above its neighbours, so an error message under a cell isn't covered.
+    '[style.z-index]': 'edit.active?.rowId === row().id ? 30 : null',
     '[style.transform]': "'translateY(' + start() + 'px)'",
     '[style.width.px]': 'ui.layout().totalWidth',
     '[style.height.px]': 'ui.dynamicRowHeight() || detail() ? null : ui.rowHeight()',
@@ -53,6 +54,13 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
             [rowHeight]="ui.dynamicRowHeight() ? ui.rowHeight() : undefined"
             [width]="column.getSize()"
             [bg]="bgOf(column)"
+            [editable]="editsOn() ? edit.isEditable(row(), column.id) : undefined"
+            [editing]="editsOn() ? edit.hasDraft(row().id, column.id) : undefined"
+            [editorActive]="editsOn() ? edit.active?.rowId === row().id && edit.active?.columnId === column.id : undefined"
+            [editStatus]="editsOn() ? edit.getStatus(row().id, column.id) : undefined"
+            [editError]="editsOn() ? edit.getError(row().id, column.id) : undefined"
+            [fillCorner]="ui.fill.corner()?.rowId === row().id && ui.fill.corner()?.columnId === column.id"
+            [fillPreview]="ui.fill.dragging() && ui.fill.isPreview(row().id, column.id)"
           ></div>
         }
       }
@@ -84,6 +92,10 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
 })
 export class Row<TData extends RowData> {
   protected readonly ui = injectGridUi<TData>();
+  protected get edit(): EditingInternal<TData> {
+    return this.ui.grid.editing as EditingInternal<TData>;
+  }
+  protected readonly editsOn = computed(() => this.edit.hasEditableColumns);
   readonly row = input.required<GridRow<TData>>();
   readonly index = input.required<number>();
   readonly start = input.required<number>();

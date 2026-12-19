@@ -5,13 +5,14 @@ import type { DataGridInstance } from '../core/useDataGrid';
 import type { ClassNameSlot, ContextMenuItem, ContextMenuParams, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
 import type { RowDragUi } from '../features/rowDrag/useRowDrag';
+import type { FillUi } from '../features/fill/useFillHandle';
+import type { CellMenuTarget } from '../features/menu/CellMenu';
 
 /**
  * What the styled grid shares with its parts (React's `GridUiContext`). Internal: `DataGrid` provides it.
  *
  * Angular: React's per-render values are signals, its element refs are element signals, and `props` is a signal of
- * every input as React's props object. Members for features ported later (cell menu, fill handle) are added
- * with them.
+ * every input as React's props object.
  */
 export interface GridUiContextValue<TData extends RowData = RowData> {
   grid: DataGridInstance<TData>;
@@ -52,6 +53,9 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
   rowDrag: RowDragUi<TData>;
+  fill: FillUi;
+  /** Opens the cell menu (`cellContextMenu`). */
+  openCellMenu: (target: CellMenuTarget) => void;
 }
 
 export const GRID_UI = new InjectionToken<GridUiContextValue>('GRID_UI');

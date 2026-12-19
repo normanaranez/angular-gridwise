@@ -1,0 +1,200 @@
+diff --git a/react b/angular
+index 8d83b61..36ce696 100644
+--- a/react
++++ b/angular
+@@ -1,9 +1,12 @@
+-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
++import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
++import { ChangeDetectionStrategy, Component, input } from '@angular/core'; // Angular
+ import { describe, expect, test, vi } from 'vitest';
+-import { DataGrid, type CellEditorProps, type CellEditParams, type DataGridProps, type GridColumnDef } from '../../src/lib';
++import { act, renderHook } from '../helpers/renderHook'; // Angular
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { CellEditParams, DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
+ import type { EditingInternal } from '../../src/lib/features/editing/useCellEditing';
+ import { createEditHistory } from '../../src/lib/features/editing/editHistory';
+-import { useDataGrid } from '../../src/lib/core/useDataGrid';
++import { injectDataGrid } from '../../src/lib/core/useDataGrid'; // Angular
+ 
+ interface Item {
+   id: string;
+@@ -31,10 +34,13 @@ function deferred() {
+   return { promise, resolve, reject };
+ }
+ 
++// Angular: React's act() flushes after each event; these steps await the fixture instead.
++let settle: () => Promise<void> = async () => undefined;
++
+ async function flush() {
+-  await act(async () => {
+-    for (let i = 0; i < 5; i++) await Promise.resolve();
+-  });
++  for (let i = 0; i < 5; i++) await Promise.resolve();
++  await new Promise((r) => setTimeout(r, 0)); // Angular: React's async act
++  await settle(); // Angular
+ }
+ 
+ const priceEdit = (oldValue: number, newValue: number): CellEditParams<Item> => ({
+@@ -47,8 +53,9 @@ const priceEdit = (oldValue: number, newValue: number): CellEditParams<Item> =>
+ });
+ 
+ function harness(saves: ReturnType<typeof deferred>[], data: Item[] = items) {
++  settle = async () => undefined; // Angular: no fixture in the headless cases
+   const onCellEdit = vi.fn(() => (saves.shift() as ReturnType<typeof deferred>).promise);
+-  const h = renderHook((props: { data: Item[] }) => useDataGrid<Item>({ columns, data: props.data, getRowId: (r) => r.id, onCellEdit }), {
++  const h = renderHook((props: { data: Item[] }) => injectDataGrid<Item>(() => ({ columns, data: props.data, getRowId: (r) => r.id, onCellEdit })), {
+     initialProps: { data },
+   });
+   const editing = () => h.result.current.editing as EditingInternal<Item>;
+@@ -63,10 +70,8 @@ describe('save ordering (review C1, I1)', () => {
+     const { editing, price } = harness([A, B]);
+     act(() => void editing().applyBatch([priceEdit(10, 11)], true));
+     act(() => void editing().applyBatch([priceEdit(11, 12)], true));
+-    await act(async () => {
+-      A.reject(new Error('first'));
+-      B.reject(new Error('second'));
+-    });
++    A.reject(new Error('first'));
++    B.reject(new Error('second'));
+     await flush();
+     expect(price()).toBe(10);
+     expect(editing().getStatus('a', 'price')).toBeUndefined();
+@@ -78,8 +83,9 @@ describe('save ordering (review C1, I1)', () => {
+     const { editing, price } = harness([A, B]);
+     act(() => void editing().applyBatch([priceEdit(10, 11)], true));
+     act(() => void editing().applyBatch([priceEdit(11, 12)], true));
+-    await act(async () => A.resolve());
+-    await act(async () => B.reject(new Error('second')));
++    A.resolve();
++    await flush(); // Angular: React's act(async () => A.resolve())
++    B.reject(new Error('second'));
+     await flush();
+     expect(price()).toBe(11);
+     expect(editing().getStatus('a', 'price')).toBe('saved');
+@@ -91,7 +97,8 @@ describe('save ordering (review C1, I1)', () => {
+     const { h, editing, price } = harness([A, B]);
+     act(() => void editing().applyBatch([priceEdit(10, 11)], true));
+     act(() => void editing().applyBatch([priceEdit(11, 12)], true));
+-    await act(async () => A.resolve());
++    A.resolve();
++    await flush(); // Angular: React's act(async () => A.resolve())
+     h.rerender({ data: items.map((i) => (i.id === 'a' ? { ...i, price: 11 } : i)) });
+     await flush();
+     expect(price()).toBe(12);
+@@ -101,56 +108,78 @@ describe('save ordering (review C1, I1)', () => {
+ 
+ const cellEl = (rowId: string, colId: string) =>
+   document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+-const focusCell = (el: HTMLElement) => {
++const focusCell = async (el: HTMLElement) => {
+   fireEvent.mouseDown(el);
+   fireEvent.mouseUp(el);
++  await settle(); // Angular
++};
++const renderGrid = async (props: Partial<DataGridProps<Item>> = {}) => {
++  const base = { columns, data: items, getRowId: (r: Item) => r.id, height: 400 }; // Angular
++  const utils = await render<Item>({ ...base, ...props });
++  settle = () => utils.fixture.whenStable(); // Angular
++  return { rerender: (next: Partial<DataGridProps<Item>>) => utils.rerender({ ...base, ...next }) }; // Angular
+ };
+-const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} {...props} />);
++
++// Angular: React's function component editor is a component with signal inputs (CellEditorProps' fields it uses).
++const seen: string[] = [];
++@Component({
++  selector: 'gw-test-spin',
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  template: `<div role="spinbutton" tabindex="0" [attr.aria-label]="ariaLabel()" (keydown)="seen.push($event.key)"></div>`,
++})
++class Spin {
++  readonly ariaLabel = input.required<string>();
++  protected readonly seen = seen;
++}
+ 
+ describe('grid behaviour (review I2–I6)', () => {
+-  test('a grid with no editable column leaves Escape, F2, Backspace and Delete alone', () => {
+-    renderGrid({ columns: columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) });
+-    focusCell(cellEl('a', 'name'));
++  test('a grid with no editable column leaves Escape, F2, Backspace and Delete alone', async () => {
++    await renderGrid({ columns: columns.map((c) => ({ ...c, meta: { ...c.meta, editable: false } })) });
++    await focusCell(cellEl('a', 'name'));
+     for (const key of ['Escape', 'F2', 'Backspace', 'Delete']) {
+       expect(fireEvent.keyDown(screen.getByRole('grid'), { key }), key).toBe(true);
+     }
+   });
+ 
+   test('typing into a focusable custom editor reaches it, not the grid', async () => {
+-    const seen: string[] = [];
+-    function Spin({ ariaLabel }: CellEditorProps) {
+-      return <div role="spinbutton" tabIndex={0} aria-label={ariaLabel} onKeyDown={(e) => seen.push(e.key)} />;
+-    }
+-    renderGrid({ columns: [columns[0] as GridColumnDef<Item>, { accessorKey: 'price', header: 'Price', meta: { editable: true, editor: Spin } }] });
+-    focusCell(cellEl('a', 'price'));
++    seen.length = 0; // Angular
++    await renderGrid({ columns: [columns[0] as GridColumnDef<Item>, { accessorKey: 'price', header: 'Price', meta: { editable: true, editor: Spin } }] });
++    await focusCell(cellEl('a', 'price'));
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
++    await settle(); // Angular
+     const spin = await screen.findByRole('spinbutton', { name: 'Edit Price' });
+     fireEvent.keyDown(spin, { key: '5' });
+     expect(seen).toContain('5');
+   });
+ 
+   test('cancelling an invalid edit leaves no error on the cell', async () => {
+-    renderGrid();
+-    focusCell(cellEl('a', 'name'));
++    await renderGrid();
++    await focusCell(cellEl('a', 'name'));
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
++    await settle(); // Angular
+     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(input, { target: { value: '' } });
++    fireEvent.input(input, { target: { value: '' } }); // Angular: React's change
++    await settle(); // Angular
+     fireEvent.keyDown(input, { key: 'Enter' });
++    await settle(); // Angular
+     await waitFor(() => expect(input).toHaveAttribute('aria-invalid', 'true'));
+     fireEvent.keyDown(input, { key: 'Escape' });
++    await settle(); // Angular
+     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Edit Name' })).not.toBeInTheDocument());
+     expect(cellEl('a', 'name')).not.toHaveAttribute('aria-invalid');
+     expect(cellEl('a', 'name').querySelector('[role="img"]')).toBeNull();
+   });
+ 
+   test('the toolbar Undo button undoes an edit', async () => {
+-    renderGrid({ showToolbar: true, toolbarControls: { undoRedo: true }, onCellEdit: () => {} });
+-    focusCell(cellEl('a', 'name'));
++    await renderGrid({ showToolbar: true, toolbarControls: { undoRedo: true }, onCellEdit: () => undefined });
++    await focusCell(cellEl('a', 'name'));
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
++    await settle(); // Angular
+     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+-    fireEvent.change(input, { target: { value: 'Ann' } });
++    fireEvent.input(input, { target: { value: 'Ann' } }); // Angular: React's change
++    await settle(); // Angular
+     fireEvent.keyDown(input, { key: 'Enter' });
++    await settle(); // Angular
+     await waitFor(() => expect(cellEl('a', 'name')).toHaveTextContent('Ann'));
+     const undo = screen.getByRole('button', { name: 'Undo' });
+     expect(undo).toBeEnabled();
+@@ -160,13 +189,14 @@ describe('grid behaviour (review I2–I6)', () => {
+   });
+ 
+   test('a row that disappears while editing ends the edit for good', async () => {
+-    const { rerender } = renderGrid();
+-    focusCell(cellEl('b', 'name'));
++    const { rerender } = await renderGrid();
++    await focusCell(cellEl('b', 'name'));
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
+-    fireEvent.change(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Zed' } });
+-    rerender(<DataGrid<Item> columns={columns} data={[items[0] as Item]} getRowId={(r) => r.id} height={400} />);
++    await settle(); // Angular
++    fireEvent.input(await screen.findByRole('textbox', { name: 'Edit Name' }), { target: { value: 'Zed' } }); // Angular: React's change
++    await rerender({ data: [items[0] as Item] });
+     await flush();
+-    rerender(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
++    await rerender({ data: items });
+     await flush();
+     expect(screen.queryByRole('textbox', { name: 'Edit Name' })).not.toBeInTheDocument();
+   });

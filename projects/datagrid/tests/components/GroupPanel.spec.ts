@@ -127,6 +127,6 @@ describe('group panel (keyboard)', () => {
       event: new MouseEvent('mouseup'),
     } as unknown as CdkDragDrop<string[]>);
     await view.fixture.whenStable();
-    expect(region()).toHaveTextContent('Dropped column Team at __group_panel__.');
+    expect(region()).toHaveTextContent('Dropped column Team on the group-by panel.');
   });
 });

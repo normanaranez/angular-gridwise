@@ -1,5 +1,6 @@
 // Test page for row drag in a real browser (e2e/row-drag-pointer.spec.ts): a flat grid with `rowDrag`, or a tree with
-// `?tree=1`. Each drop is written to the `drop` output as "row position target". Not linked from the docs navigation.
+// `?tree=1`. Each drop is written to the `drop` output as "row position target". With `?edit=1` the name column is
+// editable and the fill handle is on instead (e2e/fill-handle.spec.ts). Not linked from the docs navigation.
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { DataGrid, type GridColumnDef, type RowDropEvent, type TreeDataOptions } from '@gridwise/angular';
@@ -30,7 +31,8 @@ const tree: Item[] = [
         [data]="data"
         [getRowId]="getRowId"
         [treeData]="treeData"
-        [rowDrag]="true"
+        [rowDrag]="!isEdit"
+        [fillHandle]="isEdit"
         height="420px"
         (rowDrop)="onDrop($event)"
       />
@@ -39,8 +41,10 @@ const tree: Item[] = [
   `,
 })
 export class SpikeRows {
-  private readonly isTree = inject(ActivatedRoute).snapshot.queryParamMap.get('tree') === '1';
-  readonly columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name', size: 240 }];
+  private readonly params = inject(ActivatedRoute).snapshot.queryParamMap;
+  private readonly isTree = this.params.get('tree') === '1';
+  protected readonly isEdit = this.params.get('edit') === '1';
+  readonly columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name', size: 240, meta: { editable: this.isEdit } }];
   readonly data = this.isTree ? tree : flat;
   readonly treeData: TreeDataOptions<Item> | undefined = this.isTree
     ? { getParentId: (r) => r.parentId, getLabel: (r) => r.name, defaultExpanded: -1 }

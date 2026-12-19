@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, effect, input, signal, untracked, viewChild, ViewContainerRef, type EmbeddedViewRef, type TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal, untracked, viewChild, ViewContainerRef, type EmbeddedViewRef, type TemplateRef } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import type { GridRow } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
 import { isSystemColumn } from '../../core/columns';
+import { pageOffset } from '../../components/rows';
 
 interface DetailContext<TData extends RowData> {
   $implicit: GridRow<TData>;
@@ -27,7 +28,7 @@ interface DetailContext<TData extends RowData> {
   template: `
     <div
       role="region"
-      [attr.aria-label]="ui.grid.locale.detailPanel(ui.headerRowCount() + index() + 1)"
+      [attr.aria-label]="ui.grid.locale.detailPanel(rowNumber())"
       class="overflow-auto border-b border-dg-border bg-dg-bg p-3"
       [style.height.px]="height()"
       (click)="$event.stopPropagation()"
@@ -44,6 +45,13 @@ export class DetailRow<TData extends RowData> {
   protected readonly ui = injectGridUi<TData>();
   readonly row = input.required<GridRow<TData>>();
   readonly index = input.required<number>();
+  /**
+   * The row's `aria-rowindex`. Angular: React leaves out pinned top rows and earlier pages, so its panel named a
+   * different row than the one a screen reader announces (React finding, fixed with approval 2026-12-19).
+   */
+  protected readonly rowNumber = computed(
+    () => this.ui.headerRowCount() + (this.ui.props().pinnedTopRows?.length ?? 0) + pageOffset(this.ui.grid) + this.index() + 1,
+  );
   protected readonly failed = signal(false);
   private readonly outlet = viewChild.required('outlet', { read: ViewContainerRef });
 
