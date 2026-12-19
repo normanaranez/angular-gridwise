@@ -227,3 +227,17 @@ package.
 | A select bound to state (ExternalControls) | `<select value>` | `[selected]` on each `<option>` | `[value]` on a select is written before a new option renders, so a just-saved view showed as "No view" (found by its e2e twin) |
 | e2e twins and frames | React renders a click synchronously | three twins wait for the UI before their next step (the menu opens, the menu closes, the cell's roving tabindex); the assertions are React's | Zoneless Angular renders on the next frame |
 | Docs bundle warning | — | 514 → 527 kB (card, settings), → 573 kB (batch A, Angular Query client), → 576 kB (measured 574.96 kB) | The size rule: overage rounded up + 1 kB |
+
+## Advanced, API and guide docs (Phase 5b, 2026-12-19)
+
+| Topic | React | Angular | Why |
+| --- | --- | --- | --- |
+| API tables | `apps/docs/scripts/generate-api.ts` (TypeScript 5 compiler API) → `generated/api.json`, `<PropsTable of only exclude>` | `scripts/generate-api.mjs` (the workspace TypeScript, run by `pnpm api` before `dev` and `build`) → `projects/docs/src/generated/api.json` (committed; `test:scripts` fails when it is stale), `<gw-props-table of only exclude>` markers rendering `PropsTable`, whose data loads lazily | Same source of truth; the drift test replaces React's regenerate-on-build only |
+| Inputs and outputs tables | `DataGridProps` (props and `on…` callbacks together) | two extra entries read from `DataGrid.ts`: `DataGridInputs` (each `input()`, under its alias) and `DataGridOutputs` (each `output()` with its payload), described by their own JSDoc or else by the `DataGridProps` member they stand for | Angular users bind inputs and outputs, not props; the API pages say "Inputs", "Events" (outputs) and "Grid methods" |
+| Markers | exact `<Example name title>` | attributes in any order; a marker that can't be read renders an error and fails `pages.spec.ts` (5a review) | No silent empty spots |
+| Advanced badge | `<AdvancedBadge />` component | the same span inline in the page's h1 | Markdown renders HTML |
+| Detail panels in examples | render props with their own components | `gwDetail` templates; panel components load with a `resource` keyed on the row id, and form drafts are `linkedSignal`s of the row | Angular's equivalents of an effect and local state |
+| Changelog, versioning, contributing | React's package history and repo links | written for `@gridwise/angular` 0.1.0 (from the changesets), this repo's links, and a React → Angular vocabulary table | React's upgrade notes describe a package Angular users never had |
+| Performance page | mentions the repo's `bench/` CI job | sentence dropped | This repo has no bench job |
+| Fast typing into a new editor | the editor renders in the key's own event | keys that reach the cell before a type-opened text editor renders are appended to its draft (`DataGrid.typeToEdit`; select and checkbox editors excepted) | Found by the editing twin ("Zoe" became "Z"); a barcode scanner types that fast. `TypeToEdit.spec.ts`, patch changeset |
+| Docs bundle warning | — | 576 → 582 kB (props table and parser), → 586 kB (registry), → 588 kB (measured 586.30 kB) | Size rule. `@defer` around the table made the bundle larger (583.99 kB) |
