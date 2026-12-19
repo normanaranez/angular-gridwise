@@ -49,6 +49,8 @@ export class UrlState {
       queryParams: { sort: JSON.stringify(config.sorting), filters: JSON.stringify(config.columnFilters) },
       queryParamsHandling: 'merge',
       replaceUrl: true,
+      // React's preventScrollReset: the docs router restores scroll on every navigation, which would jump to the top.
+      scroll: 'manual',
       preserveFragment: true,
     });
   }

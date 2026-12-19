@@ -724,21 +724,20 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   }
 
   private typeToEdit(e: KeyboardEvent, el: HTMLElement): void {
-    if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const editing = this.grid.editing as EditingInternal<TData>;
     // Only keys aimed at the grid or a cell: an open editor, detail panels and header controls keep theirs.
     if (!isGridTarget(e.target, el)) return;
-    const active = editing.active;
-    if (active) {
-      // The editor renders a frame after the key that opened it (React renders in the same event). Keys that reach the
-      // cell in between (fast typing, a barcode scanner) belong at the end of its draft, not to the grid.
-      const editor = editing.editorOf(active.columnId);
-      if (editor === 'select' || editor === 'checkbox' || el.querySelector('.dg-editor-wrap')) return;
-      e.preventDefault();
-      e.stopPropagation();
-      editing.setDraft(active.rowId, active.columnId, `${String(editing.getDraft(active.rowId, active.columnId) ?? '')}${e.key}`);
+    if (editing.active) {
+      if (this.isTypeAhead(e, el, editing)) {
+        const { rowId, columnId } = editing.active;
+        e.preventDefault();
+        e.stopPropagation();
+        editing.setDraft(rowId, columnId, `${String(editing.getDraft(rowId, columnId) ?? '')}${e.key}`);
+      }
       return;
     }
+    if (e.key === ' ') return;
     const f = this.grid.table.getFocusedCell();
     if (!f || !editing.isEditable(f.row, f.column.id)) return;
     const editor = editing.editorOf(f.column.id);
@@ -746,6 +745,22 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     e.preventDefault();
     e.stopPropagation();
     editing.start(f.row.id, f.column.id, editor === 'select' ? undefined : e.key);
+  }
+
+  /**
+   * A key typed after the character that opened a text editor, before that editor rendered (React renders it within
+   * the same keydown): fast typing or a barcode scanner. It belongs at the end of the draft. Editors opened another way,
+   * custom and non-text editors, and keys on any other cell are left alone.
+   */
+  private isTypeAhead(e: KeyboardEvent, el: HTMLElement, editing: EditingInternal<TData>): boolean {
+    const active = editing.active;
+    if (!active || editing.initialText === undefined) return false;
+    const editor = editing.editorOf(active.columnId);
+    if (editor !== 'text' && editor !== 'number' && editor !== 'date') return false;
+    if (el.querySelector('.dg-editor-wrap')) return false;
+    const cell = (e.target as Element | null)?.closest?.('[role="gridcell"]');
+    const rowId = cell?.closest('[data-row-id]')?.getAttribute('data-row-id');
+    return cell?.getAttribute('data-col-id') === active.columnId && rowId === active.rowId;
   }
 
   private focusCell(rowId: string, columnId: string, fallbackIndex?: number): void {
