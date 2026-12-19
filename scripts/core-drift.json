@@ -103,6 +103,7 @@
     "tests/components/MasterDetail.test.tsx",
     "tests/components/NumberDateFilters.test.tsx",
     "tests/components/Pagination.test.tsx",
+    "tests/components/PasteClear.test.tsx",
     "tests/components/PinnedRows.test.tsx",
     "tests/components/RowDrag.test.tsx",
     "tests/components/RowEditing.test.tsx",
@@ -173,7 +174,6 @@
     "src/theme/ThemeProvider.tsx": "rewritten for Angular: DataGridThemeProvider directive + provideDataGridTheme (theme/ThemeProvider.ts)",
     "tests/components/CellMenu.test.tsx": "not ported yet (Phase 4)",
     "tests/components/FillHandle.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/PasteClear.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }

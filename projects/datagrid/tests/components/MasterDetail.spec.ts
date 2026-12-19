@@ -519,3 +519,25 @@ test('row editing in a grid nested in a panel keeps the row open when moving bet
   await settle();
   expect(within(nested).queryByRole('textbox', { name: 'Edit Name' })).not.toBeNull();
 });
+
+// Angular-only (plan Review Focus 3): a paste bubbles from the nested grid to the outer one, which must ignore it.
+test('paste into a nested grid edits only the nested grid', async () => {
+  const t = templates();
+  const onCellsEdit = vi.fn();
+  const { settle } = await renderGrid({ columns: t.editableColumns, renderDetail: t.nestedEdit(), onCellsEdit });
+  // The outer grid keeps a focused cell, so a paste it wrongly took would land there.
+  focusCell(cellEl('b', 'name'));
+  await settle();
+  fireEvent.click(arrow('a')!);
+  await settle();
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  const start = await waitFor(() => nested.querySelector<HTMLElement>('[data-row-id="n-a"] [data-col-id="name"]')!);
+  focusCell(start);
+  await settle();
+  fireEvent.paste(nested, { clipboardData: { getData: (type: string) => (type === 'text/plain' ? 'Ann' : '') } });
+  await new Promise((r) => setTimeout(r, 0));
+  await settle();
+  await waitFor(() => expect(nested.querySelector('[data-row-id="n-a"] [data-col-id="name"]')).toHaveTextContent('Ann'));
+  expect(onCellsEdit).not.toHaveBeenCalled();
+  expect(cellEl('b', 'name')).toHaveTextContent('Bob');
+});

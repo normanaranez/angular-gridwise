@@ -1,0 +1,213 @@
+diff --git a/react b/angular
+index fa420e8..3455ade 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,10 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
+ import { describe, expect, test, vi } from 'vitest';
+-import { DataGrid, type CellEditParams, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src/lib';
++import { act } from '../helpers/renderHook'; // Angular
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { CellEditParams, DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
++import { resetWarnings } from '../../src/lib/core/warnOnce'; // Angular
+ 
+ interface Item {
+   id: string;
+@@ -29,34 +32,35 @@ const columns: GridColumnDef<Item>[] = [
+   { accessorKey: 'sku', header: 'SKU' },
+ ];
+ 
+-function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
++// Angular: React's act() flushes after each event; these steps await the fixture instead.
++let settle: () => Promise<void> = async () => undefined;
++
++async function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
++  const ref = { current: null as DataGrid<Item> | null }; // Angular
+   const onCellsEdit = vi.fn<(edits: CellEditParams<Item>[]) => void>();
+-  render(
+-    <DataGrid<Item>
+-      ref={ref}
+-      columns={columns}
+-      data={items}
+-      getRowId={(r) => r.id}
+-      height={400}
+-      onCellsEdit={onCellsEdit}
+-      {...props}
+-    />,
+-  );
++  const utils = await render<Item>({ columns, data: items, getRowId: (r) => r.id, height: 400, onCellsEdit, ...props }, { ref });
++  settle = () => utils.fixture.whenStable(); // Angular
+   return { ref, onCellsEdit };
+ }
+ 
+ const gridEl = () => screen.queryByRole('grid') ?? screen.getByRole('treegrid');
+ const cellEl = (rowId: string, colId: string) =>
+   document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+-const focusCell = (el: HTMLElement) => {
++const focusCell = async (el: HTMLElement) => {
+   fireEvent.mouseDown(el);
+   fireEvent.mouseUp(el);
++  await settle(); // Angular
++};
++const extendDown = async (times = 1) => {
++  for (let i = 0; i < times; i++) {
++    fireEvent.keyDown(gridEl(), { key: 'ArrowDown', shiftKey: true });
++    await settle(); // Angular
++  }
+ };
+-const extendDown = (times = 1) => {
+-  for (let i = 0; i < times; i++) fireEvent.keyDown(gridEl(), { key: 'ArrowDown', shiftKey: true });
++const extendRight = async () => {
++  fireEvent.keyDown(gridEl(), { key: 'ArrowRight', shiftKey: true });
++  await settle(); // Angular
+ };
+-const extendRight = () => fireEvent.keyDown(gridEl(), { key: 'ArrowRight', shiftKey: true });
+ const paste = (target: Element, text: string) =>
+   fireEvent.paste(target, { clipboardData: { getData: (type: string) => (type === 'text/plain' ? text : '') } });
+ const announcer = () => document.querySelector('.dg-sr[role="status"]');
+@@ -64,16 +68,16 @@ const editsOf = (fn: { mock: { calls: CellEditParams<Item>[][][] } }) =>
+   (fn.mock.calls.at(-1)?.[0] ?? []).map((e) => `${e.rowId}.${e.columnId}=${String(e.newValue)}:${e.source}`);
+ 
+ async function flush() {
+-  await act(async () => {
+-    await Promise.resolve();
+-    await Promise.resolve();
+-  });
++  await Promise.resolve();
++  await Promise.resolve();
++  await new Promise((r) => setTimeout(r, 0)); // Angular: React's async act
++  await settle(); // Angular
+ }
+ 
+ describe('paste', () => {
+   test('paste writes parsed values as one batch with source "paste"', async () => {
+-    const { onCellsEdit } = renderGrid();
+-    focusCell(cellEl('a', 'name'));
++    const { onCellsEdit } = await renderGrid();
++    await focusCell(cellEl('a', 'name'));
+     paste(gridEl(), 'Ann\t11\nBea\t22');
+     await flush();
+     expect(onCellsEdit).toHaveBeenCalledTimes(1);
+@@ -83,8 +87,8 @@ describe('paste', () => {
+   });
+ 
+   test('invalid and non-editable targets are skipped and the count is announced', async () => {
+-    const { onCellsEdit } = renderGrid();
+-    focusCell(cellEl('a', 'price'));
++    const { onCellsEdit } = await renderGrid();
++    await focusCell(cellEl('a', 'price'));
+     // price: "abc" doesn't parse, -5 fails validate; dept is not editable.
+     paste(gridEl(), 'abc\tX\n-5\tY\n7\tZ');
+     await flush();
+@@ -93,12 +97,13 @@ describe('paste', () => {
+   });
+ 
+   test('paste skips group rows and never writes into collapsed groups', async () => {
+-    const { onCellsEdit } = renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
++    const { onCellsEdit } = await renderGrid({ initialConfig: { grouping: ['dept'] }, showGroupPanel: true });
+     const sales = screen.getAllByRole('row').find((r) => r.textContent?.includes('Sales')) as HTMLElement;
+-    focusCell(within(sales).getAllByRole('gridcell')[0] as HTMLElement);
++    await focusCell(within(sales).getAllByRole('gridcell')[0] as HTMLElement);
+     fireEvent.keyDown(gridEl(), { key: 'Enter' });
++    await settle(); // Angular
+     await waitFor(() => expect(cellEl('a', 'name')).toBeTruthy());
+-    focusCell(cellEl('a', 'name'));
++    await focusCell(cellEl('a', 'name'));
+     // Rows: Sales, Ada, Bob, Cy, Tech (collapsed). Line 4 lands on the Tech group row; line 5 is clipped.
+     paste(gridEl(), '1\n2\n3\n4\n5');
+     await flush();
+@@ -107,9 +112,10 @@ describe('paste', () => {
+   });
+ 
+   test('pasting into an open editor uses the input, not the grid', async () => {
+-    const { onCellsEdit } = renderGrid();
+-    focusCell(cellEl('a', 'name'));
++    const { onCellsEdit } = await renderGrid();
++    await focusCell(cellEl('a', 'name'));
+     fireEvent.keyDown(gridEl(), { key: 'F2' });
++    await settle(); // Angular
+     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+     paste(input, 'X\tY');
+     await flush();
+@@ -117,8 +123,8 @@ describe('paste', () => {
+   });
+ 
+   test('hotkeys.bindings.paste = null turns paste off', async () => {
+-    const { onCellsEdit } = renderGrid({ hotkeys: { bindings: { paste: null } } });
+-    focusCell(cellEl('a', 'name'));
++    const { onCellsEdit } = await renderGrid({ hotkeys: { bindings: { paste: null } } });
++    await focusCell(cellEl('a', 'name'));
+     paste(gridEl(), 'Ann');
+     await flush();
+     expect(onCellsEdit).not.toHaveBeenCalled();
+@@ -127,11 +133,11 @@ describe('paste', () => {
+ 
+ describe('clear', () => {
+   test('Delete clears the range as one batch and announces it', async () => {
+-    const { onCellsEdit } = renderGrid();
+-    focusCell(cellEl('a', 'name'));
+-    extendRight();
+-    extendRight();
+-    extendDown();
++    const { onCellsEdit } = await renderGrid();
++    await focusCell(cellEl('a', 'name'));
++    await extendRight();
++    await extendRight();
++    await extendDown();
+     fireEvent.keyDown(gridEl(), { key: 'Delete' });
+     await flush();
+     expect(onCellsEdit).toHaveBeenCalledTimes(1);
+@@ -140,26 +146,27 @@ describe('clear', () => {
+   });
+ 
+   test('Backspace clears a multi-cell range but opens the editor on a single cell', async () => {
+-    const { onCellsEdit } = renderGrid();
+-    focusCell(cellEl('a', 'name'));
+-    extendDown();
++    const { onCellsEdit } = await renderGrid();
++    await focusCell(cellEl('a', 'name'));
++    await extendDown();
+     fireEvent.keyDown(gridEl(), { key: 'Backspace' });
+     await flush();
+     expect(editsOf(onCellsEdit)).toEqual(['a.name=:clear', 'b.name=:clear']);
+     expect(screen.queryByRole('textbox', { name: 'Edit Name' })).not.toBeInTheDocument();
+ 
+-    focusCell(cellEl('c', 'name'));
++    await focusCell(cellEl('c', 'name'));
+     fireEvent.keyDown(gridEl(), { key: 'Backspace' });
++    await settle(); // Angular
+     const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+     expect(input).toHaveValue('');
+   });
+ 
+   test('paste and clear are one undo step each', async () => {
+-    const { ref } = renderGrid();
+-    focusCell(cellEl('a', 'name'));
++    const { ref } = await renderGrid();
++    await focusCell(cellEl('a', 'name'));
+     paste(gridEl(), 'Ann\nBea');
+     await flush();
+-    focusCell(cellEl('c', 'name'));
++    await focusCell(cellEl('c', 'name'));
+     fireEvent.keyDown(gridEl(), { key: 'Delete' });
+     await flush();
+     expect(cellEl('c', 'name')).toHaveTextContent('');
+@@ -173,3 +180,14 @@ describe('clear', () => {
+     expect(cellEl('b', 'name')).toHaveTextContent('Bob');
+   });
+ });
++
++// Angular-only: React's useWarnOnce for a paste binding other than Mod+V (no React test covers it).
++describe('paste binding warning', () => {
++  test('a paste binding other than Mod+V or null warns once in development', async () => {
++    resetWarnings();
++    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
++    await renderGrid({ hotkeys: { bindings: { paste: 'Mod+Shift+V' } } });
++    expect(warn).toHaveBeenCalledWith(expect.stringContaining('[angular-gridwise] hotkeys.bindings.paste can only be null'));
++    warn.mockRestore();
++  });
++});

@@ -17,6 +17,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { injectWarnOnce } from './core/warnOnce';
 import { isPlatformBrowser, NgTemplateOutlet } from '@angular/common';
 import { injectFormatForDisplay } from '@tanstack/angular-hotkeys';
 import type { RowData } from '@tanstack/angular-table';
@@ -1448,6 +1449,31 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       const onKeyDown = (e: KeyboardEvent) => untracked(() => this.typeToEdit(e, el));
       el.addEventListener('keydown', onKeyDown, true);
       onCleanup(() => el.removeEventListener('keydown', onKeyDown, true));
+    });
+    // Paste uses the browser's own paste event (Mod+V, Edit menu, context menu), so it needs no clipboard permission.
+    // Its binding can only be turned off.
+    const pasteBinding = () => this.hotkeys()?.bindings?.paste;
+    injectWarnOnce(
+      () => {
+        const b = pasteBinding();
+        return b !== undefined && b !== null && b !== 'Mod+V';
+      },
+      () => "[angular-gridwise] hotkeys.bindings.paste can only be null (paste off). Paste follows the browser's paste shortcut.",
+    );
+    effect((onCleanup) => {
+      const el = this.scrollEl();
+      const pasteEnabled = this.hotkeys()?.enabled !== false && pasteBinding() !== null;
+      if (!el || !this.browser || !this.hasEditableColumns() || !pasteEnabled) return;
+      const onPaste = (e: ClipboardEvent) =>
+        untracked(() => {
+          if (!isGridTarget(e.target, el) || this.grid.editing.active) return;
+          const text = e.clipboardData?.getData('text/plain');
+          if (!text) return;
+          e.preventDefault();
+          (this.grid.editing as EditingInternal<TData>).paste(text);
+        });
+      el.addEventListener('paste', onPaste);
+      onCleanup(() => el.removeEventListener('paste', onPaste));
     });
 
     // Scroll a cell reached from the keyboard into view and give it DOM focus.

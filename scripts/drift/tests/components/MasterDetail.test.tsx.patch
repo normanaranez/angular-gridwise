@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index a2772e9..6259eae 100644
+index a2772e9..07ae4af 100644
 --- a/react
 +++ b/angular
 @@ -1,8 +1,11 @@
@@ -34,7 +34,11 @@ index a2772e9..6259eae 100644
 +    this.el.remove();
 +  }
 +}
-+
+ 
+-function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
+-  const ref = createRef<DataGridRef<Customer>>();
+-  const utils = render(
+-    <DataGrid<Customer> ref={ref} columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} {...props} />,
 +// Angular: React's `renderDetail` functions are templates with the row as `$implicit`.
 +@Component({
 +  selector: 'gw-test-detail-templates',
@@ -93,11 +97,7 @@ index a2772e9..6259eae 100644
 +  ref.changeDetectorRef.detectChanges();
 +  return ref.instance;
 +}
- 
--function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
--  const ref = createRef<DataGridRef<Customer>>();
--  const utils = render(
--    <DataGrid<Customer> ref={ref} columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} {...props} />,
++
 +async function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
 +  const ref = { current: null as DataGrid<Customer> | null }; // Angular
 +  const utils = await render<Customer>(
@@ -499,7 +499,7 @@ index a2772e9..6259eae 100644
      fireEvent.doubleClick(screen.getByRole('textbox', { name: 'Note' }));
      expect(onRowDoubleClick).not.toHaveBeenCalled();
      fireEvent.doubleClick(cellEl('a', 'name'));
-@@ -355,36 +456,66 @@ describe('panels with server data, double-clicks and row editing', () => {
+@@ -355,36 +456,88 @@ describe('panels with server data, double-clicks and row editing', () => {
  
    test("moving focus from a row edit into that row's panel saves the row edit", async () => {
      const editable: GridColumnDef<Customer>[] = [{ accessorKey: 'name', header: 'Name', meta: { editable: true } }, columns[1]!];
@@ -549,7 +549,7 @@ index a2772e9..6259eae 100644
 +    // The outer row holds the nested grid's arrows too: take its own expand cell's.
 +    expect(rowEl('a').querySelector('[data-col-id="__expand__"] button')).toHaveAttribute('aria-expanded', 'true');
 +    expect(screen.getByRole('grid', { name: 'Nested' })).toBeInTheDocument();
-   });
++  });
 +
 +  test('a detail template that throws shows the render error in the panel', async () => {
 +    const { settle } = await renderGrid({ renderDetail: templates().broken() });
@@ -557,7 +557,7 @@ index a2772e9..6259eae 100644
 +    await settle();
 +    expect(screen.getByRole('region', { name: 'Details for row 2' })).toHaveTextContent('Error');
 +    expect(rowEl('b')).toBeInTheDocument();
-+  });
+   });
 +});
 +
 +test('row editing in a grid nested in a panel keeps the row open when moving between its editors', async () => {
@@ -583,3 +583,25 @@ index a2772e9..6259eae 100644
 +  await settle();
    expect(within(nested).queryByRole('textbox', { name: 'Edit Name' })).not.toBeNull();
  });
++
++// Angular-only (plan Review Focus 3): a paste bubbles from the nested grid to the outer one, which must ignore it.
++test('paste into a nested grid edits only the nested grid', async () => {
++  const t = templates();
++  const onCellsEdit = vi.fn();
++  const { settle } = await renderGrid({ columns: t.editableColumns, renderDetail: t.nestedEdit(), onCellsEdit });
++  // The outer grid keeps a focused cell, so a paste it wrongly took would land there.
++  focusCell(cellEl('b', 'name'));
++  await settle();
++  fireEvent.click(arrow('a')!);
++  await settle();
++  const nested = await screen.findByRole('grid', { name: 'Nested' });
++  const start = await waitFor(() => nested.querySelector<HTMLElement>('[data-row-id="n-a"] [data-col-id="name"]')!);
++  focusCell(start);
++  await settle();
++  fireEvent.paste(nested, { clipboardData: { getData: (type: string) => (type === 'text/plain' ? 'Ann' : '') } });
++  await new Promise((r) => setTimeout(r, 0));
++  await settle();
++  await waitFor(() => expect(nested.querySelector('[data-row-id="n-a"] [data-col-id="name"]')).toHaveTextContent('Ann'));
++  expect(onCellsEdit).not.toHaveBeenCalled();
++  expect(cellEl('b', 'name')).toHaveTextContent('Bob');
++});
