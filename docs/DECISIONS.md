@@ -212,3 +212,18 @@ package.
 | Schematic dependencies | — | the factory imports only types and edits `angular.json` through the `Tree`; `@angular-devkit/schematics` and `@schematics/angular` are root dev dependencies (types and tests) | The CLI redirects `@angular-devkit/*` requires only for first-party packages; a third-party schematic that requires them fails under pnpm `hoist=false` or Yarn PnP (final review) |
 | Server rendering | — (React Query fetches in effects, which don't run on the server) | the adapter fetches on the server too: Angular Query runs its observer there and holds the render until page 0 arrives; the grid's own `fetchPage` path stays browser-only | TanStack Angular Query's SSR model (pages travel to the client with `withHydration`); a `fetchPage` that needs the browser should check `isPlatformBrowser` or use an absolute URL. Documented on `injectGridInfiniteQuery` |
 | Schematic tests | — | `pnpm test:schematics` (in `pnpm test`): `SchematicTestRunner` against `dist/datagrid/schematics`; `check:pack` loads the installed package's factory | They test the files the package ships, like `test:ssr` |
+
+## Feature docs (Phase 5a, 2026-12-19)
+
+| Topic | React | Angular | Why |
+| --- | --- | --- | --- |
+| Example card | `<Example>` in MDX: a live preview and its source, read with Vite's `?raw` | `<gw-example name title>` markers in the Markdown, split out by `split-examples.ts`; the card (`example.ts`) loads the component and `ExamplePreview` lazily and shows the source from an extensionless `import('./x', { with: { loader: 'text' } })` | ngx-markdown renders plain HTML, not components; the Angular builder has no `?raw`. Lazy previews keep the library out of the initial bundle |
+| Preview theme | `<DataGridThemeProvider>` around the preview | `<div gwDataGridTheme [theme] [colorMode] [attr.dir]>` in the same template as the `ngComponentOutlet` | A provider in a wrapper's template never reaches projected content: DI follows where content is declared |
+| Example selectors | — (React components have no selectors) | `gw-ex-<kebab-name>` | `gw-cell-menu` and `gw-header-menu` already belong to the library |
+| Mock API and helpers | `mockApi.ts`, `columns.ts`, `toolbar.ts` | `mock-api.ts`, `columns.ts`, `toolbar.ts`, copied with Angular file names | Same data and latency, so pages show the same rows |
+| Query client | `QueryClientProvider` around the docs app | `provideTanStackQuery(() => new QueryClient())` in `app.config.ts` | The Angular counterpart; the InfiniteReactQuery example needs it |
+| Props tables | `<PropsTable of="X" />` from a generated JSON | `<gw-props-table of="X">` markers, rendered once the API generator is ported (5b) | The generator is its own task |
+| A grid per mode (EmptyLoading) | `key={mode}` | `@for (m of [mode()]; track m)` | Angular's way to recreate a subtree when a value changes |
+| A select bound to state (ExternalControls) | `<select value>` | `[selected]` on each `<option>` | `[value]` on a select is written before a new option renders, so a just-saved view showed as "No view" (found by its e2e twin) |
+| e2e twins and frames | React renders a click synchronously | three twins wait for the UI before their next step (the menu opens, the menu closes, the cell's roving tabindex); the assertions are React's | Zoneless Angular renders on the next frame |
+| Docs bundle warning | — | 514 → 527 kB (card, settings), → 573 kB (batch A, Angular Query client), → 576 kB (measured 574.96 kB) | The size rule: overage rounded up + 1 kB |

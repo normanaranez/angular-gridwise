@@ -573,94 +573,94 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | --- | --- | --- | --- | --- |
 | `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | 5 | ☐ todo |
 | `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | 5 | ☐ todo |
-| `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | 5 | ☐ todo |
-| `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | 5 | ☐ todo |
+| `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | 5 | ☑ done (5a; waits for the menu before Escape: Angular renders on the next frame) |
+| `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | 5 | ☐ todo |
-| `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☐ todo |
-| `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☐ todo |
-| `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☐ todo |
-| `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ☐ todo |
+| `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ◐ 15 of 17 pass; `dragging a group moves all its children` runs as `test.fail()` (the pointer limitation in DECISIONS, "Pointer drag past a column group"); `RTL puts start-pinned columns on the right` is `fixme` until the I18nRtl page (5b) |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | 5 | ☐ todo |
 | `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | 5 | ☐ todo |
 | `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | 5 | ☐ todo |
 | `e2e/landing.spec.ts` | 10 | `e2e/landing.spec.ts` | 5 | ☐ todo |
 | `e2e/master-detail.spec.ts` | 5 | `e2e/master-detail.spec.ts` | 5 | ☐ todo |
 | `e2e/overview.spec.ts` | 5 | `e2e/overview.spec.ts` | 5 | ☐ todo |
-| `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | 5 | ☐ todo |
-| `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | 5 | ☐ todo |
-| `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | 5 | ☐ todo |
-| `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | 5 | ☐ todo |
-| `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | 5 | ☐ todo |
-| `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | 5 | ☐ todo |
+| `e2e/pagination.spec.ts` | 3 | `e2e/pagination.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/pinned-rows.spec.ts` | 3 | `e2e/pinned-rows.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/row-drag.spec.ts` | 4 | `e2e/row-drag.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/sidebar-strip.spec.ts` | 2 | `e2e/sidebar-strip.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/tree.spec.ts` | 3 | `e2e/tree.spec.ts` | 5 | ☑ done (5a; waits for the roving tabindex before the first key) |
+| `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | 5 | ☐ todo |
 
-Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`. Phase 4b adds `e2e/header-drag.spec.ts` (CDK pointer drag in the header and the sidebar, on the unlisted test page `__spike/grid`; it replaces the spike's header tests, whose group-panel and virtualization tests stay until 4c/4e). Phase 4c adds `e2e/group-panel.spec.ts` (on `__spike/grid?groupPanel=…`; it replaces the spike's group-panel test and `spike-drag`) and `e2e/row-drag-pointer.spec.ts` (on `__spike/rows`).
+Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`. Phase 4b adds `e2e/header-drag.spec.ts` (CDK pointer drag in the header and the sidebar, on the unlisted test page `__spike/grid`; it replaces the spike's header tests, whose group-panel and virtualization tests stay until 4c/4e). Phase 4c adds `e2e/group-panel.spec.ts` (on `__spike/grid?groupPanel=…`; it replaces the spike's group-panel test and `spike-drag`) and `e2e/row-drag-pointer.spec.ts` (on `__spike/rows`). Phase 5a adds `e2e/example-card.spec.ts` (the example card's tabs, copy button and theme) and `e2e/examples-smoke.spec.ts` (every example on every page loads without console errors).
 
 ## Docs examples
 
 | React | Angular | Phase | Status |
 | --- | --- | --- | --- |
-| `apps/docs/src/examples/Alignment.tsx` | `projects/docs/src/app/examples/alignment.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Alignment.tsx` | `projects/docs/src/app/examples/alignment.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/ApiStorage.tsx` | `projects/docs/src/app/examples/api-storage.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/BasicGrid.tsx` | `projects/docs/src/app/examples/basic-grid.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/BasicGrid.tsx` | `projects/docs/src/app/examples/basic-grid.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/CellEditing.tsx` | `projects/docs/src/app/examples/cell-editing.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/CellMenu.tsx` | `projects/docs/src/app/examples/cell-menu.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/CellRange.tsx` | `projects/docs/src/app/examples/cell-range.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ColumnColors.tsx` | `projects/docs/src/app/examples/column-colors.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/CellMenu.tsx` | `projects/docs/src/app/examples/cell-menu.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/CellRange.tsx` | `projects/docs/src/app/examples/cell-range.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ColumnColors.tsx` | `projects/docs/src/app/examples/column-colors.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/ControlledConfig.tsx` | `projects/docs/src/app/examples/controlled-config.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/CustomEditor.tsx` | `projects/docs/src/app/examples/custom-editor.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/CustomTheme.tsx` | `projects/docs/src/app/examples/custom-theme.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/DragAndDrop.tsx` | `projects/docs/src/app/examples/drag-and-drop.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/EmptyLoading.tsx` | `projects/docs/src/app/examples/empty-loading.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ErrorHandling.tsx` | `projects/docs/src/app/examples/error-handling.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Export.tsx` | `projects/docs/src/app/examples/export.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ExportAll.tsx` | `projects/docs/src/app/examples/export-all.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ExternalControls.tsx` | `projects/docs/src/app/examples/external-controls.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/DragAndDrop.tsx` | `projects/docs/src/app/examples/drag-and-drop.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/EmptyLoading.tsx` | `projects/docs/src/app/examples/empty-loading.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ErrorHandling.tsx` | `projects/docs/src/app/examples/error-handling.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/Export.tsx` | `projects/docs/src/app/examples/export.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ExportAll.tsx` | `projects/docs/src/app/examples/export-all.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ExternalControls.tsx` | `projects/docs/src/app/examples/external-controls.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/FillHandle.tsx` | `projects/docs/src/app/examples/fill-handle.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Filtering.tsx` | `projects/docs/src/app/examples/filtering.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/FitColumns.tsx` | `projects/docs/src/app/examples/fit-columns.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Filtering.tsx` | `projects/docs/src/app/examples/filtering.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/FitColumns.tsx` | `projects/docs/src/app/examples/fit-columns.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/GroupPanelSizes.tsx` | `projects/docs/src/app/examples/group-panel-sizes.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/GroupedColumns.tsx` | `projects/docs/src/app/examples/grouped-columns.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/HeaderMenu.tsx` | `projects/docs/src/app/examples/header-menu.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/GroupedColumns.tsx` | `projects/docs/src/app/examples/grouped-columns.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/HeaderMenu.tsx` | `projects/docs/src/app/examples/header-menu.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/Headless.tsx` | `projects/docs/src/app/examples/headless.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/Hotkeys.tsx` | `projects/docs/src/app/examples/hotkeys.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/I18nRtl.tsx` | `projects/docs/src/app/examples/i18n-rtl.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/InfiniteReactQuery.tsx` | `projects/docs/src/app/examples/infinite-react-query.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/InfiniteScroll.tsx` | `projects/docs/src/app/examples/infinite-scroll.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/InfiniteReactQuery.tsx` | `projects/docs/src/app/examples/infinite-react-query.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/InfiniteScroll.tsx` | `projects/docs/src/app/examples/infinite-scroll.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/KitchenSink.tsx` | `projects/docs/src/app/examples/kitchen-sink.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/KitchenSinkServer.tsx` | `projects/docs/src/app/examples/kitchen-sink-server.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/MasterDetail.tsx` | `projects/docs/src/app/examples/master-detail.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/MasterDetailForm.tsx` | `projects/docs/src/app/examples/master-detail-form.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/MasterDetailSingle.tsx` | `projects/docs/src/app/examples/master-detail-single.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/MultiSort.tsx` | `projects/docs/src/app/examples/multi-sort.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Pagination.tsx` | `projects/docs/src/app/examples/pagination.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/MultiSort.tsx` | `projects/docs/src/app/examples/multi-sort.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/Pagination.tsx` | `projects/docs/src/app/examples/pagination.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/PerfBench.tsx` | `projects/docs/src/app/examples/perf-bench.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Persistence.tsx` | `projects/docs/src/app/examples/persistence.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/PinnedRows.tsx` | `projects/docs/src/app/examples/pinned-rows.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Pinning.tsx` | `projects/docs/src/app/examples/pinning.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Persistence.tsx` | `projects/docs/src/app/examples/persistence.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/PinnedRows.tsx` | `projects/docs/src/app/examples/pinned-rows.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/Pinning.tsx` | `projects/docs/src/app/examples/pinning.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/Playground.tsx` | `projects/docs/src/app/examples/playground.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/QuickStart.tsx` | `projects/docs/src/app/examples/quick-start.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Resizing.tsx` | `projects/docs/src/app/examples/resizing.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/RowDrag.tsx` | `projects/docs/src/app/examples/row-drag.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Resizing.tsx` | `projects/docs/src/app/examples/resizing.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/RowDrag.tsx` | `projects/docs/src/app/examples/row-drag.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/RowEditing.tsx` | `projects/docs/src/app/examples/row-editing.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/RowGroupingGrid.tsx` | `projects/docs/src/app/examples/row-grouping-grid.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/RowSelection.tsx` | `projects/docs/src/app/examples/row-selection.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/SavedViews.tsx` | `projects/docs/src/app/examples/saved-views.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/SelectAcrossPages.tsx` | `projects/docs/src/app/examples/select-across-pages.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ServerFilters.tsx` | `projects/docs/src/app/examples/server-filters.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/RowSelection.tsx` | `projects/docs/src/app/examples/row-selection.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/SavedViews.tsx` | `projects/docs/src/app/examples/saved-views.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/SelectAcrossPages.tsx` | `projects/docs/src/app/examples/select-across-pages.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ServerFilters.tsx` | `projects/docs/src/app/examples/server-filters.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/ServerGroupingGrid.tsx` | `projects/docs/src/app/examples/server-grouping-grid.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ServerPagination.tsx` | `projects/docs/src/app/examples/server-pagination.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Sidebar.tsx` | `projects/docs/src/app/examples/sidebar.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/ServerPagination.tsx` | `projects/docs/src/app/examples/server-pagination.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/Sidebar.tsx` | `projects/docs/src/app/examples/sidebar.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/SpreadsheetEditing.tsx` | `projects/docs/src/app/examples/spreadsheet-editing.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/Theming.tsx` | `projects/docs/src/app/examples/theming.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/ToolbarControls.tsx` | `projects/docs/src/app/examples/toolbar-controls.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/ToolbarControls.tsx` | `projects/docs/src/app/examples/toolbar-controls.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/TourCustom.tsx` | `projects/docs/src/app/examples/tour-custom.ts` | 5 | ☐ todo |
 | `apps/docs/src/examples/TourTree.tsx` | `projects/docs/src/app/examples/tour-tree.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/TreeData.tsx` | `projects/docs/src/app/examples/tree-data.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/TreeDataOrgChart.tsx` | `projects/docs/src/app/examples/tree-data-org-chart.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/TreeRowDrag.tsx` | `projects/docs/src/app/examples/tree-row-drag.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/TreeData.tsx` | `projects/docs/src/app/examples/tree-data.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/TreeDataOrgChart.tsx` | `projects/docs/src/app/examples/tree-data-org-chart.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/TreeRowDrag.tsx` | `projects/docs/src/app/examples/tree-row-drag.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/UrlState.tsx` | `projects/docs/src/app/examples/url-state.ts` | 5 | ☐ todo |
-| `apps/docs/src/examples/Virtualization.tsx` | `projects/docs/src/app/examples/virtualization.ts` | 5 | ☐ todo |
+| `apps/docs/src/examples/Virtualization.tsx` | `projects/docs/src/app/examples/virtualization.ts` | 5 | ☑ done (5a) |
 
 Shared example helpers (`columns.ts`, `mockApi.ts`, `toolbar.ts`) are ported with the first example that needs them.
 
@@ -680,32 +680,32 @@ Shared example helpers (`columns.ts`, `mockApi.ts`, `toolbar.ts`) are ported wit
 | `apps/docs/src/pages/api/storage.mdx` | `projects/docs/src/pages/api/storage.md` | 5 | ☐ todo |
 | `apps/docs/src/pages/changelog.mdx` | `projects/docs/src/pages/changelog.md` | 5 | ☐ todo |
 | `apps/docs/src/pages/contributing.mdx` | `projects/docs/src/pages/contributing.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/alignment.mdx` | `projects/docs/src/pages/features/alignment.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/cell-range.mdx` | `projects/docs/src/pages/features/cell-range.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/column-colors.mdx` | `projects/docs/src/pages/features/column-colors.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/drag-and-drop.mdx` | `projects/docs/src/pages/features/drag-and-drop.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/error-handling.mdx` | `projects/docs/src/pages/features/error-handling.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/export.mdx` | `projects/docs/src/pages/features/export.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/external-controls.mdx` | `projects/docs/src/pages/features/external-controls.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/filtering.mdx` | `projects/docs/src/pages/features/filtering.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/grouped-columns.mdx` | `projects/docs/src/pages/features/grouped-columns.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/header-menu.mdx` | `projects/docs/src/pages/features/header-menu.md` | 5 | ☐ todo |
+| `apps/docs/src/pages/features/alignment.mdx` | `projects/docs/src/pages/features/alignment.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/cell-range.mdx` | `projects/docs/src/pages/features/cell-range.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/column-colors.mdx` | `projects/docs/src/pages/features/column-colors.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/drag-and-drop.mdx` | `projects/docs/src/pages/features/drag-and-drop.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/error-handling.mdx` | `projects/docs/src/pages/features/error-handling.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/export.mdx` | `projects/docs/src/pages/features/export.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/external-controls.mdx` | `projects/docs/src/pages/features/external-controls.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/filtering.mdx` | `projects/docs/src/pages/features/filtering.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/grouped-columns.mdx` | `projects/docs/src/pages/features/grouped-columns.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/header-menu.mdx` | `projects/docs/src/pages/features/header-menu.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
 | `apps/docs/src/pages/features/i18n-rtl.mdx` | `projects/docs/src/pages/features/i18n-rtl.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/infinite-scroll.mdx` | `projects/docs/src/pages/features/infinite-scroll.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/pagination.mdx` | `projects/docs/src/pages/features/pagination.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/persistence.mdx` | `projects/docs/src/pages/features/persistence.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/pinned-rows.mdx` | `projects/docs/src/pages/features/pinned-rows.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/pinning.mdx` | `projects/docs/src/pages/features/pinning.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/resizing.mdx` | `projects/docs/src/pages/features/resizing.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/row-drag.mdx` | `projects/docs/src/pages/features/row-drag.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/row-selection.mdx` | `projects/docs/src/pages/features/row-selection.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/saved-views.mdx` | `projects/docs/src/pages/features/saved-views.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/sidebar.mdx` | `projects/docs/src/pages/features/sidebar.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/sorting.mdx` | `projects/docs/src/pages/features/sorting.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/toolbar.mdx` | `projects/docs/src/pages/features/toolbar.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/tree-data.mdx` | `projects/docs/src/pages/features/tree-data.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/features/virtualization.mdx` | `projects/docs/src/pages/features/virtualization.md` | 5 | ☐ todo |
-| `apps/docs/src/pages/getting-started.mdx` | `projects/docs/src/pages/getting-started.md` | 1 | ◐ in progress (examples pending) |
+| `apps/docs/src/pages/features/infinite-scroll.mdx` | `projects/docs/src/pages/features/infinite-scroll.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/pagination.mdx` | `projects/docs/src/pages/features/pagination.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/persistence.mdx` | `projects/docs/src/pages/features/persistence.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/pinned-rows.mdx` | `projects/docs/src/pages/features/pinned-rows.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/pinning.mdx` | `projects/docs/src/pages/features/pinning.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/resizing.mdx` | `projects/docs/src/pages/features/resizing.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/row-drag.mdx` | `projects/docs/src/pages/features/row-drag.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/row-selection.mdx` | `projects/docs/src/pages/features/row-selection.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/saved-views.mdx` | `projects/docs/src/pages/features/saved-views.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/sidebar.mdx` | `projects/docs/src/pages/features/sidebar.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/sorting.mdx` | `projects/docs/src/pages/features/sorting.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/toolbar.mdx` | `projects/docs/src/pages/features/toolbar.md` | 5 | ◐ done (5a); its inputs table renders once the API generator lands (5b) |
+| `apps/docs/src/pages/features/tree-data.mdx` | `projects/docs/src/pages/features/tree-data.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/virtualization.mdx` | `projects/docs/src/pages/features/virtualization.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/getting-started.mdx` | `projects/docs/src/pages/getting-started.md` | 1 | ☑ done (5a) |
 | `apps/docs/src/pages/headless.mdx` | `projects/docs/src/pages/headless.md` | 5 | ☐ todo |
 | `apps/docs/src/pages/hotkeys.mdx` | `projects/docs/src/pages/hotkeys.md` | 5 | ☐ todo |
 | `apps/docs/src/pages/index.mdx` | `projects/docs/src/pages/index.md` | 5 | ☐ todo |
