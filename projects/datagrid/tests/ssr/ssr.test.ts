@@ -184,6 +184,33 @@ describe('server rendering', () => {
     expect(html).toContain('Detail of First2');
   });
 
+  it('renders editable cells, row editing and the fill handle on the server', async () => {
+    @Component({
+      selector: 'gw-ssr-root',
+      imports: [DataGrid],
+      template: `
+        <gw-data-grid #cellGrid [columns]="columns" [data]="data" [getRowId]="getRowId" [fillHandle]="true" [cellContextMenu]="true" [height]="400" />
+        <gw-data-grid #rowGrid [columns]="columns" [data]="data" [getRowId]="getRowId" editMode="row" [height]="400" />
+      `,
+    })
+    class Root implements AfterViewInit {
+      columns = flatColumns.map((c) => ({ ...c, meta: { ...c.meta, editable: true } }));
+      data = makePeople(20);
+      getRowId = getRowId;
+      // Decorators: this spec is JIT-compiled, and JIT doesn't see signal queries.
+      @ViewChild('cellGrid') cellGrid!: DataGrid<Person>;
+      @ViewChild('rowGrid') rowGrid!: DataGrid<Person>;
+      ngAfterViewInit(): void {
+        this.cellGrid.startEditing('1', 'firstName');
+        this.rowGrid.startEditing('2', 'lastName');
+      }
+    }
+    const html = await renderToString(Root);
+    expect(html).toContain('aria-label="Edit First name"');
+    expect(html).toContain('aria-label="Edit Last name"');
+    expect(html).toContain('data-editing');
+  });
+
   it('does not emit scrollEnd while rendering on the server', async () => {
     const onEnd = vi.fn();
     @Component({

@@ -14,7 +14,7 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
 | Exports | 228 across the 3 JS entries | ◐ 223 (109 main, 114 headless): every export but the components and `./angular-query` (Phase 4) |
 | `DataGrid` props | 86 | ◐ every prop is an input or output (4a); a feature row turns ☑ when its UI renders |
-| `DataGridRef` members | 31 | ◐ all on the component (4a); 1 waits for 4d UI (`startEditing`'s editor) |
+| `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
 | Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 33 full twins (532 calls, same names and counts), plus `ApiRenames` 10 of 11 |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
@@ -72,7 +72,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
 | `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
 | `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
-| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ◐ shell, body, grouping, selection column, status bars (4a), keyboard, hotkeys, header menu, filters, toolbar, shortcuts dialog, sidebar and column drag (4b) render; group panel, pager, pinned rows, detail panels and row drag (4c) render; editing comes in 4d |
+| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ◐ shell, body, grouping, selection column, status bars (4a), keyboard, hotkeys, header menu, filters, toolbar, shortcuts dialog, sidebar and column drag (4b) render; group panel, pager, pinned rows, detail panels and row drag (4c) render; cell and row editing, undo, paste and clear, the fill handle and the cell menu (4d) work |
 | `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
 | `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
@@ -308,11 +308,11 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onPaginationChange` | output `paginationChange` | ☑ done (4c) |
 | `pinnedTopRows` | input `pinnedTopRows` | ☑ done (4c) |
 | `pinnedBottomRows` | input `pinnedBottomRows` | ☑ done (4c) |
-| `cellContextMenu` | input `cellContextMenu` | ☐ todo |
+| `cellContextMenu` | input `cellContextMenu` | ☑ done (4d) |
 | `rowDrag` | input `rowDrag` | ☑ done (4c) |
 | `onRowDrop` | output `rowDrop` | ☑ done (4c) |
 | `canDropRow` | function input `canDropRow` | ☑ done (4c) |
-| `fillHandle` | input `fillHandle` | ☐ todo |
+| `fillHandle` | input `fillHandle` | ☑ done (4d) |
 | `loadMoreThreshold` | input `loadMoreThreshold` | ☐ todo |
 | `getRowId` (required) | `input.required` `getRowId` | ☐ todo |
 | `manualSorting` | input `manualSorting` | ☐ todo |
@@ -350,7 +350,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onRowClick` | output `rowClick` | ☐ todo |
 | `onRowDoubleClick` | output `rowDoubleClick` | ☐ todo |
 | `onCellClick` | output `cellClick` | ☐ todo |
-| `onCellContextMenu` | function input `onCellContextMenu` (setting it suppresses the native menu) | ☐ todo |
+| `onCellContextMenu` | function input `onCellContextMenu` (setting it suppresses the native menu) | ☑ done (4d) |
 | `onSortChange` | output `sortChange` | ☐ todo |
 | `onFilterChange` | output `filterChange` emitting `{filters, globalFilter}` | ☐ todo |
 | `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☑ done (4b: header and sidebar drag, pointer and keyboard; the pointer drag can't cross pinned regions or a root column past a group row, see DECISIONS) |
@@ -361,14 +361,14 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onScrollEnd` | output `scrollEnd` | ☐ todo |
 | `onExport` | output `export` | ☐ todo |
 | `onRenderError` | output `renderError` | ☐ todo |
-| `getContextMenuItems` | function input `getContextMenuItems` | ☐ todo |
+| `getContextMenuItems` | function input `getContextMenuItems` | ☑ done (4d) |
 | `emptyState` | input `emptyState: TemplateRef` or `<ng-template gwEmptyState>` | ☐ todo |
 | `loadingState` | input `loadingState: TemplateRef` or `<ng-template gwLoadingState>` | ☐ todo |
 | `errorState` | `<ng-template gwErrorState let-error let-retry="retry">` or `TemplateRef` input | ☐ todo |
 | `toolbar` | `<ng-template gwToolbar let-defaultToolbar>` (place `defaultToolbar` with `ngTemplateOutlet`) | ☑ done (4b: `[toolbar]` input or `DataGridToolbar`; the input wins) |
-| `onCellEdit` | function input `onCellEdit` (returns a promise for async save) | ☐ todo |
-| `onCellsEdit` | function input `onCellsEdit` (returns a promise for async save) | ☐ todo |
-| `editMode` | input `editMode` | ☐ todo |
+| `onCellEdit` | function input `onCellEdit` (returns a promise for async save) | ☑ done (4d) |
+| `onCellsEdit` | function input `onCellsEdit` (returns a promise for async save) | ☑ done (4d) |
+| `editMode` | input `editMode` | ☑ done (4d) |
 | `renderDetail` | input `renderDetail` (`TemplateRef<{ $implicit: GridRow }>`) or `<ng-template gwDetail let-row>` (`DataGridDetail`, approved 2026-12-19; the input wins) | ☑ done (4c) |
 | `hasDetail` | function input `hasDetail` | ☑ done (4c) |
 | `detailHeight` | input `detailHeight` | ☑ done (4c) |
@@ -418,7 +418,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `expandAll` | ☑ done: tree and grouping (4a), detail panels (4c) |
 | `collapseAll` | ☑ done: tree and grouping (4a), detail panels (4c) |
 | `setDetailExpanded` | ☑ done (4c) |
-| `startEditing` | ◐ starts the edit (4a); the editor renders in 4d |
+| `startEditing` | ☑ done (4a; the editor renders since 4d) |
 | `stopEditing` | ☑ done (4a) |
 
 ## Locale keys
@@ -535,31 +535,31 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☑ done (`patch`, `renderHook` helper) |
 | `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ☑ done (`patch`, `renderHook` helper) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4b | ☑ done (`patch`; the detail-panel test in 4c) |
-| `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4 | ☐ todo |
-| `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4 | ☐ todo |
+| `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4d | ☑ 25 of 25 (`patch`). Angular-only: `EditingLifecycle.spec.ts` (an editor whose row leaves, a save after destroy, destroying mid fill drag) |
+| `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/ClassNames.test.tsx` | 2 | `projects/datagrid/tests/components/ClassNames.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `projects/datagrid/tests/components/ColumnColors.spec.ts` | 4a | ☑ done |
 | `tests/components/DataGrid.test.tsx` | 3 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4a | ☑ done |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4b | ☑ done (`patch`) |
-| `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4 | ☐ todo |
+| `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/EditingCore.test.tsx` | 19 | `projects/datagrid/tests/components/EditingCore.spec.ts` | 3 | ☑ done (`patch`: drives `injectDataGrid` through `renderHook`, as React drives `useDataGrid`) |
-| `tests/components/EditingDataModes.test.tsx` | 6 | `projects/datagrid/tests/components/EditingDataModes.spec.ts` | 4 | ☐ todo |
-| `tests/components/EditingReviewFixes.test.tsx` | 9 | `projects/datagrid/tests/components/EditingReviewFixes.spec.ts` | 4 | ☐ todo |
+| `tests/components/EditingDataModes.test.tsx` | 6 | `projects/datagrid/tests/components/EditingDataModes.spec.ts` | 4d | ☑ 6 of 6 (`patch`) |
+| `tests/components/EditingReviewFixes.test.tsx` | 9 | `projects/datagrid/tests/components/EditingReviewFixes.spec.ts` | 4d | ☑ 9 of 9 (`patch`) |
 | `tests/components/ExternalControls.test.tsx` | 8 | `projects/datagrid/tests/components/ExternalControls.spec.ts` | 4b | ☑ done (`patch`) |
-| `tests/components/FillHandle.test.tsx` | 18 | `projects/datagrid/tests/components/FillHandle.spec.ts` | 4 | ☐ todo |
+| `tests/components/FillHandle.test.tsx` | 18 | `projects/datagrid/tests/components/FillHandle.spec.ts` | 4d | ☑ 18 of 18 (`patch`). Angular-only: `e2e/fill-handle.spec.ts` (real pointer) |
 | `tests/components/FitColumns.test.tsx` | 7 | `projects/datagrid/tests/components/FitColumns.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `projects/datagrid/tests/components/HeadlessHistory.spec.ts` | 4a | ☑ done |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `projects/datagrid/tests/components/InfiniteCursor.spec.ts` | 4a | ☑ done |
-| `tests/components/MasterDetail.test.tsx` | 26 | `projects/datagrid/tests/components/MasterDetail.spec.ts` | 4c | ◐ 24 of 26 (`patch`); the 2 row-editing tests are `test.todo` until 4d. Angular-only: nested-panel Escape, a throwing detail template |
+| `tests/components/MasterDetail.test.tsx` | 26 | `projects/datagrid/tests/components/MasterDetail.spec.ts` | 4c | ☑ 26 of 26 (`patch`; the 2 row-editing tests landed in 4d). Angular-only: nested-panel Escape, a throwing detail template, paste into a nested grid |
 | `tests/components/NumberDateFilters.test.tsx` | 3 | `projects/datagrid/tests/components/NumberDateFilters.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/Pagination.test.tsx` | 25 | `projects/datagrid/tests/components/Pagination.spec.ts` | 4c | ☑ done (`patch`); Angular-only: an empty grid shows an empty range and disables the page buttons |
-| `tests/components/PasteClear.test.tsx` | 8 | `projects/datagrid/tests/components/PasteClear.spec.ts` | 4 | ☐ todo |
+| `tests/components/PasteClear.test.tsx` | 8 | `projects/datagrid/tests/components/PasteClear.spec.ts` | 4d | ☑ 8 of 8 (`patch`). Angular-only: the paste-binding warning; `MasterDetail.spec.ts` "paste into a nested grid edits only the nested grid" |
 | `tests/components/PinnedRows.test.tsx` | 7 | `projects/datagrid/tests/components/PinnedRows.spec.ts` | 4c | ☑ done (`patch`) |
 | `tests/components/ReactQueryAdapter.test.tsx` | 1 | `projects/datagrid/tests/components/ReactQueryAdapter.spec.ts` | 4 | ☐ todo |
 | `tests/components/RowDrag.test.tsx` | 22 | `projects/datagrid/tests/components/RowDrag.spec.ts` | 4c | ☑ done (`patch`); Angular-only lifecycle spec `RowDragLifecycle.spec.ts` |
-| `tests/components/RowEditing.test.tsx` | 11 | `projects/datagrid/tests/components/RowEditing.spec.ts` | 4 | ☐ todo |
+| `tests/components/RowEditing.test.tsx` | 11 | `projects/datagrid/tests/components/RowEditing.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/RowGrouping.test.tsx` | 26 | `projects/datagrid/tests/components/RowGrouping.spec.ts` | 4c | ☑ done (`patch`) |
-| `tests/components/ServerGrouping.test.tsx` | 36 | `projects/datagrid/tests/components/ServerGrouping.spec.ts` | 4c | ◐ 35 of 36 (`patch`); the edit-undo test is `it.skip` until 4d |
+| `tests/components/ServerGrouping.test.tsx` | 36 | `projects/datagrid/tests/components/ServerGrouping.spec.ts` | 4c | ☑ 36 of 36 (`patch`; the edit-undo test runs since 4d) |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `projects/datagrid/tests/components/SidebarTabs.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `projects/datagrid/tests/components/ToolbarControls.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/TreeData.test.tsx` | 9 | `projects/datagrid/tests/components/TreeData.spec.ts` | 4c | ☑ done (`patch`) |
