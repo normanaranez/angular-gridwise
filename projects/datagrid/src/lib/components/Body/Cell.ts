@@ -79,6 +79,15 @@ type Content =
       }
     </div>
     }
+    @if (fillCorner()) {
+      <!-- Mouse only: the keyboard fills with Mod+D. -->
+      <span
+        aria-hidden="true"
+        data-dg-fill-handle=""
+        (mousedown)="ui.fill.start($event)"
+        [class]="'dg-fill-handle absolute end-0 bottom-0 z-10 size-[7px] cursor-crosshair border border-dg-bg bg-dg-accent ' + (ui.classNames().fillHandle ?? '')"
+      ></span>
+    }
     @if (editError() && !editing()) {
       <span class="ms-1 shrink-0 text-dg-danger" role="img" [attr.aria-label]="editError()" [attr.title]="editError()">⚠</span>
     }
@@ -180,7 +189,8 @@ export class Cell<TData extends RowData> {
   }
 
   protected onMouseEnter(e: MouseEvent): void {
-    if (this.ui.grid.table._isSelectingCells) this.cell().getSelectionExtendHandler()(e);
+    if (this.ui.fill.dragging()) this.ui.fill.over(this.cell().row.id, this.cell().column.id);
+    else if (this.ui.grid.table._isSelectingCells) this.cell().getSelectionExtendHandler()(e);
   }
 
   protected onClick(e: MouseEvent): void {

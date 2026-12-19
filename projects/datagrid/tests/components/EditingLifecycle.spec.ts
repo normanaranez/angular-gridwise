@@ -56,4 +56,22 @@ describe('editing lifecycle', () => {
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
   });
+
+  test('destroying the grid mid fill drag removes its listeners', async () => {
+    const added = vi.spyOn(document, 'addEventListener');
+    const removed = vi.spyOn(document, 'removeEventListener');
+    const { settle, unmount } = await renderGrid({ fillHandle: true });
+    fireEvent.mouseDown(cellEl('a'));
+    fireEvent.mouseUp(cellEl('a'));
+    await settle();
+    added.mockClear();
+    fireEvent.mouseDown(document.querySelector<HTMLElement>('[data-dg-fill-handle]')!, { button: 0 });
+    await settle();
+    const listeners = added.mock.calls.filter(([type]) => type === 'mouseup' || type === 'keydown');
+    expect(listeners.map(([type]) => type).sort()).toEqual(['keydown', 'mouseup']);
+    unmount();
+    for (const [type, fn] of listeners) expect(removed.mock.calls.some(([t, f]) => t === type && f === fn), type).toBe(true);
+    added.mockRestore();
+    removed.mockRestore();
+  });
 });

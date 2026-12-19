@@ -1,5 +1,5 @@
 [
-  { "name": "DataGrid (all features)", "path": "dist/datagrid/fesm2022/gridwise-angular.mjs", "import": "{ DataGrid }", "ignore": ["@angular/core", "@angular/common", "@angular/cdk", "@tanstack/angular-query"], "limit": "135 kB" },
+  { "name": "DataGrid (all features)", "path": "dist/datagrid/fesm2022/gridwise-angular.mjs", "import": "{ DataGrid }", "ignore": ["@angular/core", "@angular/common", "@angular/cdk", "@tanstack/angular-query"], "limit": "139 kB" },
   { "name": "Headless (injectDataGrid)", "path": "dist/datagrid/fesm2022/gridwise-angular-headless.mjs", "import": "{ injectDataGrid }", "ignore": ["@angular/core", "@angular/common", "@angular/cdk", "@tanstack/angular-query"], "limit": "50 kB" },
   { "name": "Styles", "path": "dist/datagrid/styles.css", "rolldown": false, "limit": "4.5 kB" }
 ]

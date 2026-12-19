@@ -97,6 +97,7 @@
     "tests/components/EditingDataModes.test.tsx",
     "tests/components/EditingReviewFixes.test.tsx",
     "tests/components/ExternalControls.test.tsx",
+    "tests/components/FillHandle.test.tsx",
     "tests/components/FitColumns.test.tsx",
     "tests/components/HeadlessHistory.test.tsx",
     "tests/components/InfiniteCursor.test.tsx",
@@ -149,7 +150,7 @@
     "src/features/dnd/HeaderDndContext.tsx": "rewritten for Angular: Angular CDK drag-drop (one cdkDropList per run of siblings) plus a keyboard-drag bridge with React's dnd-kit announcements",
     "src/features/editing/CellEditor.tsx": "rewritten for Angular: component; custom editors via NgComponentOutlet with only their declared inputs (features/editing/CellEditor.ts)",
     "src/features/export/ExportMenu.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
-    "src/features/fill/useFillHandle.ts": "not ported yet (Phase 4: UI-only hook, used and tested by components)",
+    "src/features/fill/useFillHandle.ts": "Angular signals port: corner/dragging are signals; start attaches the document listeners and every end (mouse up, Escape, destroy) removes them",
     "src/features/filter/ColumnFilter.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/filter/GlobalSearch.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
     "src/features/filter/filters/DateFilter.tsx": "rewritten for Angular: a standalone component with React's markup and classes",
@@ -173,7 +174,6 @@
     "src/reactQuery.ts": "not ported yet (Phase 4)",
     "src/theme/ThemeProvider.tsx": "rewritten for Angular: DataGridThemeProvider directive + provideDataGridTheme (theme/ThemeProvider.ts)",
     "tests/components/CellMenu.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/FillHandle.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }

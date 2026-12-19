@@ -78,6 +78,7 @@ import { resolveTheme, themeToCssVars } from './theme/tokens';
 import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
 import { injectRowDrag } from './features/rowDrag/useRowDrag';
+import { injectFillHandle } from './features/fill/useFillHandle';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import { RowDragPreview } from './features/rowDrag/RowDragPreview';
 import { formatValue } from './core/format';
@@ -695,6 +696,19 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     });
   }
 
+  private fillDown(): void {
+    const editing = this.grid.editing as EditingInternal<TData>;
+    const filled = editing.fillDown();
+    const c = filled && editing.getRangeContext();
+    const first = c && filled && c.rows[filled.minRowIndex];
+    const last = c && filled && c.rows[filled.maxRowIndex];
+    const firstColumn = c && filled && c.columnIds[filled.minColumnIndex];
+    const lastColumn = c && filled && c.columnIds[filled.maxColumnIndex];
+    if (first && last && firstColumn && lastColumn) {
+      this.grid.table.selectCellRange({ anchorRowId: first.id, anchorColumnId: firstColumn, focusRowId: last.id, focusColumnId: lastColumn });
+    }
+  }
+
   private moveRowEditor(rowId: string, columnId: string, move: 'next' | 'previous'): void {
     untracked(() => {
       const next = this.nextEditable(rowId, columnId, move === 'next' ? 1 : -1, true);
@@ -1089,6 +1103,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       actions: {
         copy: cmd(() => void this.copyRange()),
         ...(editable ? { clearCells: cmd(() => (this.grid.editing as EditingInternal<TData>).clear()) } : {}),
+        ...(editable && this.fillHandle() ? { fillDown: cmd(() => this.fillDown()) } : {}),
         selectAll: cmd(() => this.grid.table.selectAllCells()),
         toggleRowSelection: cmd(() => {
           const editing = this.grid.editing as EditingInternal<TData>;
@@ -1357,6 +1372,11 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   );
 
   private readonly announcerCmp = viewChild(Announcer);
+  private readonly fill = injectFillHandle<TData>(() => ({
+    table: this.grid.table,
+    editing: this.grid.editing as EditingInternal<TData>,
+    enabled: !!this.fillHandle(),
+  }));
   private readonly rowDragUi = injectRowDrag<TData>(() => {
     const grid = this.grid;
     const labelColumn = this.navColumns()[0];
@@ -1426,6 +1446,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       },
       onRenderError: (error, info) => this.renderError.emit({ error, info }),
       rowDrag: this.rowDragUi,
+      fill: this.fill,
     };
   })();
 

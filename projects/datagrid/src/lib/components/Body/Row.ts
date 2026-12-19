@@ -62,6 +62,8 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
             [editorActive]="editsOn() ? edit.active?.rowId === row().id && edit.active?.columnId === column.id : undefined"
             [editStatus]="editsOn() ? edit.getStatus(row().id, column.id) : undefined"
             [editError]="editsOn() ? edit.getError(row().id, column.id) : undefined"
+            [fillCorner]="ui.fill.corner()?.rowId === row().id && ui.fill.corner()?.columnId === column.id"
+            [fillPreview]="ui.fill.dragging() && ui.fill.isPreview(row().id, column.id)"
           ></div>
         }
       }
