@@ -125,6 +125,26 @@ describe('ng add', () => {
     expect(required.filter((id) => !id!.startsWith('.'))).toEqual([]);
   });
 
+  // Yarn classic doesn't install peer dependencies, and the grid needs @angular/cdk (drag and drop, overlays).
+  it('adds @angular/cdk at the app\'s Angular range and installs it when the app lacks it', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    expect(pkg.dependencies['@angular/cdk']).toBeUndefined();
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    const after = JSON.parse(out.readContent('/package.json'));
+    expect(after.dependencies['@angular/cdk']).toBe(pkg.dependencies['@angular/core']);
+    expect(runner.tasks.map((t) => [t.name, (t.options as { command?: string }).command])).toEqual([['node-package', 'install']]);
+  });
+
+  it('leaves package.json alone and installs nothing when the app already has @angular/cdk', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    pkg.dependencies['@angular/cdk'] = '^22.0.0';
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const before = tree.readContent('/package.json');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(out.readContent('/package.json')).toBe(before);
+    expect(runner.tasks).toEqual([]);
+  });
+
   it('keeps the rest of angular.json and its two-space format', async () => {
     const before = JSON.parse(tree.readContent('/angular.json'));
     const out = await runner.runSchematic('ng-add', {}, tree);

@@ -6,7 +6,7 @@
 ng add @gridwise/angular
 ```
 
-`ng add` installs the package and adds its stylesheet to your app's `angular.json`. With a package manager, install it and add the stylesheet yourself:
+`ng add` installs the package, adds `@angular/cdk` (a peer dependency) when your app doesn't have it yet, and adds the stylesheet to your app's `angular.json`. With a package manager, install it and add the stylesheet yourself:
 
 <gw-install-tabs></gw-install-tabs>
 

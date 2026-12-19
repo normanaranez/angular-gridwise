@@ -116,8 +116,8 @@ feature, a new prop, a style change — add a changeset:
 pnpm changeset
 ```
 
-Choose the bump type (`patch` for fixes, `minor` for features; while we're on `0.x`, breaking
-changes are also `minor` and must be called out clearly) and write a one- or two-sentence summary
+Choose the bump type (`patch` for fixes, `minor` for features, `major` for breaking changes, which
+must be called out clearly) and write a one- or two-sentence summary
 for the changelog, written for users. Commit the generated file in `.changeset/`.
 
 Docs-only, test-only and tooling changes don't need a changeset.

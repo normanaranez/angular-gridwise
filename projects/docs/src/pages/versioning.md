@@ -1,6 +1,6 @@
 # Versioning & Upgrading
 
-GridWise follows [semantic versioning](https://semver.org). `@gridwise/angular` is at 0.x: until 1.0, a minor release can change the API, and its changelog entry says so. From 1.0, only a major release (1.x → 2.0) breaks anything: a minor release adds features and a patch release fixes bugs.
+GridWise follows [semantic versioning](https://semver.org). `@gridwise/angular` is stable from 1.0: only a major release (1.x → 2.0) breaks anything, a minor release adds features and a patch release fixes bugs. (The 0.x releases before it could change the API in a minor release.)
 
 ## What counts as the public API
 

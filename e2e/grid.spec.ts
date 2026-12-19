@@ -45,9 +45,6 @@ test('drag moves a child among its siblings only', async ({ page }) => {
 });
 
 test('dragging a group moves all its children', async ({ page }) => {
-  // Finding (docs/DECISIONS.md, "Pointer drag past a column group"): a root group and a root leaf sit in different
-  // CDK drop lists, so the pointer drag snaps back. The keyboard drag can. Remove when the cross-row bridge lands.
-  test.fail();
   const grid = await openExample(page, '/features/grouped-columns', 'GroupedColumns');
   await drag(page, header(grid, 'name'), header(grid, 'email'), 0.9);
   await expect.poll(async () => (await leafOrder(grid)).slice(0, 3)).toEqual(['email', 'firstName', 'lastName']);

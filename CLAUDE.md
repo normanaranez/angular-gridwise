@@ -79,7 +79,7 @@ The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test 
 - Development-only warnings use the prefix `[angular-gridwise]`.
 - Comments explain *why*, not *what*. Keep JSDoc on everything in `types.ts`; the docs inputs tables are generated from it.
 - Commits: Conventional Commits, `type(scope): imperative lower-case summary`.
-- Changesets: `minor` for features, `patch` for fixes (on `0.x`, breaking changes are `minor` and called out).
+- Changesets: `minor` for features, `patch` for fixes, `major` for breaking changes (stable since 1.0.0, 2026-12-19).
 
 ## How features get built
 

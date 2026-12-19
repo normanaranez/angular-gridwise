@@ -53,7 +53,12 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
             <ng-template cdkDragPreview>
               <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ info.label }}</div>
             </ng-template>
-            <div [class]="'flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover ' + (over ? 'ring-1 ring-dg-accent' : '')">
+            <!-- The item's own row marks it for the drag context (the li also holds its children). -->
+            <div
+              [attr.data-dg-dnd]="dnd.token"
+              [attr.data-dg-dnd-id]="node.id"
+              [class]="'flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover ' + (over ? 'ring-1 ring-dg-accent' : '')"
+            >
               <button
                 type="button"
                 cdkDragHandle

@@ -67,6 +67,8 @@ const PLACEHOLDER = '__placeholder__';
                 gw-header-cell
                 cdkDrag
                 [cdkDragData]="h.column.id"
+                [attr.data-dg-dnd]="dnd?.token"
+                [attr.data-dg-dnd-id]="h.column.id"
                 [cdkDragDisabled]="!dnd || !ui.grid.actions.canMoveColumn(h.column.id)"
                 (cdkDragStarted)="dnd?.started($event)"
                 (cdkDragMoved)="dnd?.moved($event)"
