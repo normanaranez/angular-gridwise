@@ -44,6 +44,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `src/features/rowDrag/useRowDrag.ts` | Turning `rowDrag` off while a row is lifted by keyboard keeps the window key handler: every key is swallowed until Tab, Escape or a click | ✅ fixed in Angular (approved 2026-12-19); `tests/components/ReactFindings.spec.ts` |
 | `src/features/dnd/HeaderDndContext.tsx` announcements | A header dropped on the group panel announces `Dropped column X at __group_panel__.`: `getLabel` falls back to the panel's id | ✅ fixed in Angular (approved 2026-12-19): `Dropped column X on the group-by panel.`; `tests/components/GroupPanel.spec.ts` |
 | `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way; pinned by `injectGridConfig.spec.ts` | ⚠ asked; copied as is |
+- Docs: an example card's heading id is its title's slug, so it equals the page's h1 id when they match (Pagination, Filtering, Export, Resizing, Pinning, Alignment); the table of contents entry then scrolls to the top. Kept as React (`LiveExample` + rehype-slug), found in the 5a review.
 
 ## Exports
 
