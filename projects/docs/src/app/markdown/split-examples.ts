@@ -2,12 +2,20 @@
  * A docs page is Markdown with live examples placed by `<gw-example name="File"></gw-example>` markers, optionally
  * with `title="…"` (React's `<Example title>`).
  */
-export type PageChunk = { kind: 'md'; text: string } | { kind: 'example'; name: string; title?: string };
+export type PageChunk =
+  | { kind: 'md'; text: string }
+  | { kind: 'example'; name: string; title?: string }
+  | { kind: 'props'; of: string; only?: string[]; exclude?: string[] }
+  /** A marker that couldn't be read: shown as an error, never silently dropped. */
+  | { kind: 'error'; text: string };
 
-const MARKER = /<gw-example name="([A-Za-z0-9]+)"(?: title="([^"]*)")?><\/gw-example>/g;
+// Any `<gw-example …>` or `<gw-props-table …>` tag. Attributes are parsed separately, so their order doesn't matter.
+const TAG = /<gw-(example|props-table)\b[^>]*?(?:\/>|><\/gw-\1>|>)/g;
+const WELL_FORMED = /^<gw-(example|props-table)((?:\s+[a-z]+="[^"]*")*)\s*><\/gw-\1>$/;
+const ATTR = /([a-z]+)="([^"]*)"/g;
 const FENCE = /^(```|~~~)/;
 
-/** Splits a page into Markdown and example chunks. Markers inside fenced code blocks are left as code. */
+/** Splits a page into Markdown, example and props-table chunks. Markers inside fenced code blocks are left as code. */
 export function splitExamples(md: string): PageChunk[] {
   // Mark the ranges covered by fenced code, so a marker shown as code stays text.
   const fenced: [number, number][] = [];
@@ -27,12 +35,27 @@ export function splitExamples(md: string): PageChunk[] {
 
   const chunks: PageChunk[] = [];
   let last = 0;
-  for (const m of md.matchAll(MARKER)) {
+  for (const m of md.matchAll(TAG)) {
     if (inFence(m.index)) continue;
     if (m.index > last) chunks.push({ kind: 'md', text: md.slice(last, m.index) });
-    chunks.push(m[2] === undefined ? { kind: 'example', name: m[1]! } : { kind: 'example', name: m[1]!, title: m[2] });
+    chunks.push(toChunk(m[0]));
     last = m.index + m[0].length;
   }
   if (last < md.length) chunks.push({ kind: 'md', text: md.slice(last) });
   return chunks;
+}
+
+function toChunk(tag: string): PageChunk {
+  const m = WELL_FORMED.exec(tag);
+  if (!m) return { kind: 'error', text: tag };
+  const attrs = Object.fromEntries([...m[2]!.matchAll(ATTR)].map((a) => [a[1]!, a[2]!]));
+  const list = (v: string | undefined) => v?.split(',').map((x) => x.trim()).filter(Boolean);
+  if (m[1] === 'example') {
+    if (!attrs['name']) return { kind: 'error', text: tag };
+    return attrs['title'] === undefined ? { kind: 'example', name: attrs['name'] } : { kind: 'example', name: attrs['name'], title: attrs['title'] };
+  }
+  if (!attrs['of']) return { kind: 'error', text: tag };
+  const only = list(attrs['only']);
+  const exclude = list(attrs['exclude']);
+  return { kind: 'props', of: attrs['of'], ...(only ? { only } : {}), ...(exclude ? { exclude } : {}) };
 }

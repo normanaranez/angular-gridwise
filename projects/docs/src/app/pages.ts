@@ -28,6 +28,12 @@ export const PAGES: Record<string, () => Promise<string>> = {
   'features/persistence': () => import('../pages/features/persistence.md').then((m) => m.default),
   'features/saved-views': () => import('../pages/features/saved-views.md').then((m) => m.default),
   'features/error-handling': () => import('../pages/features/error-handling.md').then((m) => m.default),
+  'api/column-def': () => import('../pages/api/column-def.md').then((m) => m.default),
+  'api/config': () => import('../pages/api/config.md').then((m) => m.default),
+  'api/events': () => import('../pages/api/events.md').then((m) => m.default),
+  'api/props': () => import('../pages/api/props.md').then((m) => m.default),
+  'api/ref': () => import('../pages/api/ref.md').then((m) => m.default),
+  'api/storage': () => import('../pages/api/storage.md').then((m) => m.default),
 };
 
 export const hasPage = (slug: string): boolean => slug in PAGES;

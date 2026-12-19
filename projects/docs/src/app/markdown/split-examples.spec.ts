@@ -30,4 +30,21 @@ describe('splitExamples', () => {
       { kind: 'example', name: 'Virtualization', title: '100,000 rows × 49 columns' },
     ]);
   });
+
+  it('splits around a props-table marker, with only and exclude lists', () => {
+    expect(splitExamples('a\n<gw-props-table of="SidebarOptions" only="columns, views" exclude="tabs"></gw-props-table>')).toEqual([
+      { kind: 'md', text: 'a\n' },
+      { kind: 'props', of: 'SidebarOptions', only: ['columns', 'views'], exclude: ['tabs'] },
+    ]);
+  });
+
+  it('reads attributes in any order', () => {
+    expect(splitExamples('<gw-example title="Two words" name="Basic"></gw-example>')).toEqual([
+      { kind: 'example', name: 'Basic', title: 'Two words' },
+    ]);
+  });
+
+  it('turns a marker it cannot read into an error chunk instead of dropping it', () => {
+    expect(splitExamples("<gw-example name='Basic' />")).toEqual([{ kind: 'error', text: "<gw-example name='Basic' />" }]);
+  });
 });

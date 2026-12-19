@@ -156,4 +156,12 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./empty-loading').then((m) => m.EmptyLoading),
     source: () => text(import('./empty-loading', { with: { loader: 'text' } })),
   },
+  ApiStorage: {
+    load: () => import('./api-storage').then((m) => m.ApiStorage),
+    source: () => text(import('./api-storage', { with: { loader: 'text' } })),
+  },
+  ControlledConfig: {
+    load: () => import('./controlled-config').then((m) => m.ControlledConfig),
+    source: () => text(import('./controlled-config', { with: { loader: 'text' } })),
+  },
 };

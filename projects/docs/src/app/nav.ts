@@ -67,10 +67,10 @@ export const nav: NavSection[] = [
   {
     title: 'API Reference',
     pages: [
-      { slug: 'api/props', title: 'Props' },
+      { slug: 'api/props', title: 'Inputs', keywords: 'props' },
       { slug: 'api/column-def', title: 'ColumnDef & meta', keywords: 'columns meta align filterType' },
-      { slug: 'api/events', title: 'Events', keywords: 'callbacks onRowClick onConfigChange' },
-      { slug: 'api/ref', title: 'Ref methods', keywords: 'imperative getConfig exportData' },
+      { slug: 'api/events', title: 'Events', keywords: 'outputs callbacks rowClick configChange' },
+      { slug: 'api/ref', title: 'Grid methods', keywords: 'ref viewChild imperative getConfig exportData' },
       { slug: 'api/config', title: 'GridConfig schema', keywords: 'version migrate persistence' },
       { slug: 'api/storage', title: 'Storage adapter', keywords: 'localStorage api backend' },
     ],
