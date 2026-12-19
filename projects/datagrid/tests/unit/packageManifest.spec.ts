@@ -9,10 +9,10 @@ it('is public on npm, with public access', () => {
   expect(pkg.publishConfig.access).toBe('public');
 });
 
-// Changesets bumps the version in the Version Packages PR, so only the 0.x line is pinned here.
-it('is @gridwise/angular 0.x, MIT, ESM', () => {
+// Changesets owns the version (stable from 1.0.0, 2026-12-19), so only its shape is pinned: a release, no pre-release tag.
+it('is @gridwise/angular, MIT, ESM, at a release version', () => {
   expect([pkg.name, pkg.license, pkg.type]).toEqual(['@gridwise/angular', 'MIT', 'module']);
-  expect(pkg.version).toMatch(/^0\.\d+\.\d+$/);
+  expect(pkg.version).toMatch(/^\d+\.\d+\.\d+$/);
 });
 
 it('peers on Angular 22+ and optionally angular-query', () => {
