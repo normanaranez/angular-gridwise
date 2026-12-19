@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, computed, inject, input, resource } from '@angular/core';
+import { LocationStrategy } from '@angular/common';
 import { Router } from '@angular/router';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Example } from '../examples/example';
@@ -17,7 +18,7 @@ import { splitExamples } from './split-examples';
         <!-- Pages are this repo's own bundled files, not user input; Angular's sanitizer would strip heading ids. -->
         <markdown class="prose-docs block" [disableSanitizer]="true" [data]="chunk.text" (ready)="chunkReady()" />
       } @else {
-        <gw-example [name]="chunk.name" />
+        <gw-example [name]="chunk.name" [title]="chunk.title" />
       }
     }
   `,
@@ -29,18 +30,26 @@ export class MarkdownPage implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly headings = inject(PageHeadings);
   private readonly router = inject(Router);
+  private readonly location = inject(LocationStrategy);
   private readonly page = resource({ params: () => this.source(), loader: ({ params }) => params() });
   protected readonly chunks = computed(() => (this.page.hasValue() ? splitExamples(this.page.value()) : []));
   private ready = 0;
 
   protected chunkReady(): void {
+    // Pages link with root paths ('/features/x'). Write them under the deploy base so a new tab or a copied link
+    // stays on the site; the original path stays in data-route for the router (React's <Link to> does the same).
+    for (const a of this.host.nativeElement.querySelectorAll<HTMLAnchorElement>('a[href^="/"]:not([href^="//"]):not([data-route])')) {
+      const route = a.getAttribute('href')!;
+      a.dataset['route'] = route;
+      a.setAttribute('href', this.location.prepareExternalUrl(route));
+    }
     // Scan once every chunk is in the DOM, so the table of contents sees the whole page.
     if (++this.ready >= this.chunks().filter((c) => c.kind === 'md').length) this.headings.scan(this.host.nativeElement);
   }
 
   protected onClick(event: MouseEvent): void {
     const a = (event.target as HTMLElement).closest('a');
-    const href = a?.getAttribute('href');
+    const href = a?.dataset['route'] ?? a?.getAttribute('href');
     if (!href || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Internal links go through the router, and so do in-page anchors: under <base href> a bare '#id' would leave
     // the page.

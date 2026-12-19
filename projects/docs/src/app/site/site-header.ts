@@ -6,6 +6,7 @@ import { BrandLogo } from './brand-logo';
 import { Icon } from './icon';
 import { RepoLinks } from './repo-links';
 import { CoffeeButton, SponsorButton } from './sponsor-buttons';
+import { ExampleSettings } from './example-settings';
 import { ThemeToggle } from './theme-toggle';
 
 const LINKS = [
@@ -18,7 +19,7 @@ const LINKS = [
 @Component({
   selector: 'gw-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, BrandLogo, Icon, RepoLinks, SponsorButton, CoffeeButton, ThemeToggle],
+  imports: [RouterLink, RouterLinkActive, BrandLogo, Icon, RepoLinks, SponsorButton, CoffeeButton, ThemeToggle, ExampleSettings],
   template: `
     <header class="gw-glass sticky top-0 z-40 border-b border-line">
       <div class="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
@@ -47,6 +48,7 @@ const LINKS = [
           }
         </nav>
         <div class="ms-auto flex items-center gap-2">
+          <div class="hidden 2xl:block"><gw-example-settings /></div>
           <gw-theme-toggle />
           <!-- On phones the header is full; the repo links move into the menu. -->
           <div class="hidden md:block"><gw-repo-links /></div>

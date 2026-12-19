@@ -1,0 +1,18 @@
+# Resizing
+
+Drag the right edge of a header to resize. Double-click the edge to fit the column to its content (the widest of the header and the loaded cells). `minSize` and `maxSize` on the column definition limit the width.
+
+<gw-example name="Resizing"></gw-example>
+
+Resizing a group header spreads the change over its children. Turn resizing off with `meta.resizable: false`.
+
+## Size columns to fit
+
+`fitColumns` makes the columns fill the grid's width: on first render, and again whenever the grid's width changes or a column is shown or hidden. The header menu's **Size columns to fit** and the grid's `sizeColumnsToFit()` method do it once, on demand.
+
+<gw-example name="FitColumns"></gw-example>
+
+- Columns keep their proportions: a column twice as wide as another stays twice as wide.
+- `minSize` and `maxSize` always hold. Space a column can't take goes to the others; if every column is at its limit, the grid leaves a gap or scrolls sideways.
+- Built-in columns (checkbox, expand), columns with `meta.resizable: false` and columns with `meta.fit: false` keep their widths.
+- A width the user drags stays until the next fit. Automatic fits add no undo steps; the menu item and `sizeColumnsToFit()` can be undone.
