@@ -10,16 +10,16 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 
 | What | React | Angular |
 | --- | --- | --- |
-| Library source | 107 files, 14,353 lines | ◐ 55 files: the core and the headless `injectDataGrid` with its `inject*` functions, drift-checked (`pnpm check:drift`) |
+| Library source | 107 files, 14,353 lines | ☑ 111 files, 16,089 lines (`src`, `headless`, `angular-query`): the core drift-checked against React (`pnpm check:drift`), the components and `inject*` functions ported (Phases 2–4) |
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ☑ 4 (`.`, `./headless`, `./angular-query`, `./styles.css`); plus the `ng add` schematic (4e) |
-| Exports | 228 across the 3 JS entries | ◐ the core and headless exports, the components (4a–4d) and the 3 `./angular-query` exports (4e) |
-| `DataGrid` props | 86 | ◐ every prop is an input or output (4a); a feature row turns ☑ when its UI renders |
+| Exports | 228 across the 3 JS entries | ☑ every runtime export, checked by `publicSurface.spec.ts` (React's names; `useDataGrid` → `injectDataGrid`; plus the Angular-only templates and `provideDataGridTheme`), and the 3 `./angular-query` exports (4e) |
+| `DataGrid` props | 86 | ☑ every prop is an input or output, each proven by a test (the table below; `InputsSignOff.spec.ts` covers the 22 no React test binds, Phase 6) |
 | `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
-| Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
-| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 33 full twins (532 calls, same names and counts), plus `ApiRenames` 10 of 11 |
-| Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
-| Docs examples | 61 | ◐ 1 placeholder (`Hello`) |
-| Docs pages | 46 | ◐ 1 (`getting-started`) |
+| Locale keys (`GridLocale`) | 164 | ☑ copied verbatim; all 164 used by the UI (Phase 6 check) |
+| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ☑ 56 of 56 twins (same names and counts, `patch` where Angular differs), plus Angular-only specs |
+| Playwright specs / tests | 22 / 89 (+ visual baselines) | ☑ 22 of 22 specs; 88 of 89 tests pass, `dragging a group moves all its children` runs as `test.fail()` (DECISIONS, "Pointer drag past a column group"); plus Angular-only specs |
+| Docs examples | 61 | ☑ 61 of 61 (5a–5c) |
+| Docs pages | 46 | ☑ 46 of 46 (5a–5c) |
 
 ## React after the pin
 
@@ -75,7 +75,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
 | `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
 | `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
-| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ◐ shell, body, grouping, selection column, status bars (4a), keyboard, hotkeys, header menu, filters, toolbar, shortcuts dialog, sidebar and column drag (4b) render; group panel, pager, pinned rows, detail panels and row drag (4c) render; cell and row editing, undo, paste and clear, the fill handle and the cell menu (4d) work |
+| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ☑ shell, body, grouping, selection column, status bars (4a), keyboard, hotkeys, header menu, filters, toolbar, shortcuts dialog, sidebar and column drag (4b) render; group panel, pager, pinned rows, detail panels and row drag (4c) render; cell and row editing, undo, paste and clear, the fill handle and the cell menu (4d) work |
 | `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
 | `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
@@ -156,7 +156,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `ThemeOverrides` | type | `src/theme/tokens.ts` | `ThemeOverrides` | 2 | ☑ done |
 | `themes` | value | `src/theme/presets/index.ts` | `themes` | 2 | ☑ done |
 | `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☑ exported; covered by the `publicSurface.spec.ts` twin, as in React |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
 | `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☑ done (re-exported by `publicTypes`) |
@@ -273,9 +273,9 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `toDayKey` | value | `src/features/filter/filterFns.ts` | `toDayKey` | 2 | ☑ done |
 | `toggleRow` | value | `src/features/selection/useRowSelection.ts` | `toggleRow` | 2 | ☑ done |
 | `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
-| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ◐ exported; no React test covers it |
+| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ☑ exported; no React test names it, exercised through `matchFilter` in `filterFns.spec.ts` |
 | `toTsv` | value | `src/features/range/clipboard.ts` | `toTsv` | 2 | ☑ done |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☑ exported; covered by the `publicSurface.spec.ts` twin, as in React |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
 | `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☑ done (re-exported by `publicTypes`) |
@@ -300,13 +300,13 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 
 | Prop | Angular | Status |
 | --- | --- | --- |
-| `columns` (required) | `input.required` `columns` | ☐ todo |
-| `data` | input `data` | ☐ todo |
-| `fetchPage` | function input `fetchPage` | ☐ todo |
-| `dataSource` | input `dataSource` | ☐ todo |
-| `fetchAllForExport` | function input `fetchAllForExport` | ☐ todo |
+| `columns` (required) | `input.required` `columns` | ☑ done (DataGridShell.spec.ts, every twin) |
+| `data` | input `data` | ☑ done (every twin) |
+| `fetchPage` | function input `fetchPage` | ☑ done (InfiniteCursor, ServerGrouping, MasterDetail specs) |
+| `dataSource` | input `dataSource` | ☑ done (ApiRenames, AngularQueryAdapter specs) |
+| `fetchAllForExport` | function input `fetchAllForExport` | ☑ done (InputsSignOff.spec.ts) |
 | `getFilterOptions` | function input `getFilterOptions` | ☑ done (4b) |
-| `pageSize` | input `pageSize` | ☐ todo |
+| `pageSize` | input `pageSize` | ☑ done (Pagination.spec.ts) |
 | `pagination` | input `pagination` | ☑ done (4c) |
 | `pageSizeOptions` | input `pageSizeOptions` | ☑ done (4c) |
 | `onPaginationChange` | output `paginationChange` | ☑ done (4c) |
@@ -317,58 +317,58 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onRowDrop` | output `rowDrop` | ☑ done (4c) |
 | `canDropRow` | function input `canDropRow` | ☑ done (4c) |
 | `fillHandle` | input `fillHandle` | ☑ done (4d) |
-| `loadMoreThreshold` | input `loadMoreThreshold` | ☐ todo |
-| `getRowId` (required) | `input.required` `getRowId` | ☐ todo |
-| `manualSorting` | input `manualSorting` | ☐ todo |
-| `manualFiltering` | input `manualFiltering` | ☐ todo |
-| `rowHeight` | input `rowHeight` | ☐ todo |
-| `dynamicRowHeight` | input `dynamicRowHeight` | ☐ todo |
-| `overscan` | input `overscan` | ☐ todo |
-| `columnOverscan` | input `columnOverscan` | ☐ todo |
-| `height` | input `height` | ☐ todo |
-| `fitColumns` | input `fitColumns` | ☐ todo |
-| `defaultColumn` | input `defaultColumn` | ☐ todo |
-| `selectionMode` | input `selectionMode` | ☐ todo |
-| `checkboxSelection` | input `checkboxSelection` | ☐ todo |
-| `isRowSelectable` | function input `isRowSelectable` | ☐ todo |
-| `cellSelection` | input `cellSelection` | ☐ todo |
-| `copyHeaders` | input `copyHeaders` | ☐ todo |
+| `loadMoreThreshold` | input `loadMoreThreshold` | ☑ done (ApiRenames, ServerGrouping specs) |
+| `getRowId` (required) | `input.required` `getRowId` | ☑ done (every twin) |
+| `manualSorting` | input `manualSorting` | ☑ done (InputsSignOff.spec.ts) |
+| `manualFiltering` | input `manualFiltering` | ☑ done (InputsSignOff.spec.ts) |
+| `rowHeight` | input `rowHeight` | ☑ done (InputsSignOff.spec.ts) |
+| `dynamicRowHeight` | input `dynamicRowHeight` | ☑ done (InputsSignOff.spec.ts) |
+| `overscan` | input `overscan` | ☑ done (InputsSignOff.spec.ts) |
+| `columnOverscan` | input `columnOverscan` | ☑ done (InputsSignOff.spec.ts) |
+| `height` | input `height` | ☑ done (FitColumns, RowGrouping specs) |
+| `fitColumns` | input `fitColumns` | ☑ done (FitColumns.spec.ts) |
+| `defaultColumn` | input `defaultColumn` | ☑ done (InputsSignOff.spec.ts) |
+| `selectionMode` | input `selectionMode` | ☑ done (SelectionColumn, RowGrouping specs) |
+| `checkboxSelection` | input `checkboxSelection` | ☑ done (SelectionColumn, TreeData specs) |
+| `isRowSelectable` | function input `isRowSelectable` | ☑ done (ServerGrouping.spec.ts) |
+| `cellSelection` | input `cellSelection` | ☑ done (ApiRenames.spec.ts) |
+| `copyHeaders` | input `copyHeaders` | ☑ done (InputsSignOff.spec.ts) |
 | `floatingFilters` | input `floatingFilters` | ☑ done (4b) |
 | `showToolbar` | input `showToolbar` | ☑ done (4b) |
 | `toolbarControls` | input `toolbarControls` | ☑ done (4b) |
-| `theme` | input `theme` | ☐ todo |
-| `colorMode` | input `colorMode` | ☐ todo |
-| `locale` | input `locale` | ☐ todo |
-| `dir` | input `dir` | ☐ todo |
-| `classNames` | input `classNames` | ☐ todo |
+| `theme` | input `theme` | ☑ done (themeProvider.spec.ts, ssr.test.ts) |
+| `colorMode` | input `colorMode` | ☑ done (InputsSignOff.spec.ts) |
+| `locale` | input `locale` | ☑ done (CellEditing, ServerGrouping specs) |
+| `dir` | input `dir` | ☑ done (DataGridBehaviour.spec.ts) |
+| `classNames` | input `classNames` | ☑ done (ClassNames.spec.ts) |
 | `sidebar` | input `sidebar` | ☑ done (4b) |
-| `initialConfig` | input `initialConfig` | ☐ todo |
-| `config` | input `config` (+ `configChange` output, so `[(config)]` works) | ☐ todo |
-| `onConfigChange` | output `configChange` (`GridConfig`) + output `configChangeDetail` (`{config, change}`) | ☐ todo |
-| `storage` | input `storage` | ☐ todo |
-| `storageKey` | input `storageKey` | ☐ todo |
-| `configVersion` | input `configVersion` | ☐ todo |
-| `migrate` | function input `migrate` | ☐ todo |
+| `initialConfig` | input `initialConfig` | ☑ done (FitColumns, RowGrouping specs) |
+| `config` | input `config` (+ `configChange` output, so `[(config)]` works) | ☑ done (ViewsPanel.spec.ts, InputsSignOff.spec.ts (`[(config)]`)) |
+| `onConfigChange` | output `configChange` (`GridConfig`) + output `configChangeDetail` (`{config, change}`) | ☑ done (DataGridBehaviour, GroupPanel specs; `configChange` in InputsSignOff.spec.ts) |
+| `storage` | input `storage` | ☑ done (InputsSignOff.spec.ts) |
+| `storageKey` | input `storageKey` | ☑ done (InputsSignOff.spec.ts) |
+| `configVersion` | input `configVersion` | ☑ done (InputsSignOff.spec.ts) |
+| `migrate` | function input `migrate` | ☑ done (InputsSignOff.spec.ts) |
 | `views` | input `builtInViews` aliased `'views'` (the class's `views` is the `ViewsApi`) | ☑ done (4b: Views tab and toolbar button) |
 | `hotkeys` | input `hotkeys` | ☑ done (4b) |
-| `onRowClick` | output `rowClick` | ☐ todo |
-| `onRowDoubleClick` | output `rowDoubleClick` | ☐ todo |
-| `onCellClick` | output `cellClick` | ☐ todo |
+| `onRowClick` | output `rowClick` | ☑ done (InputsSignOff.spec.ts) |
+| `onRowDoubleClick` | output `rowDoubleClick` | ☑ done (MasterDetail.spec.ts) |
+| `onCellClick` | output `cellClick` | ☑ done (InputsSignOff.spec.ts) |
 | `onCellContextMenu` | function input `onCellContextMenu` (setting it suppresses the native menu) | ☑ done (4d) |
-| `onSortChange` | output `sortChange` | ☐ todo |
-| `onFilterChange` | output `filterChange` emitting `{filters, globalFilter}` | ☐ todo |
+| `onSortChange` | output `sortChange` | ☑ done (DataGridBehaviour, AngularQueryAdapter specs) |
+| `onFilterChange` | output `filterChange` emitting `{filters, globalFilter}` | ☑ done (DataGridBehaviour, CellMenu specs) |
 | `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☑ done (4b: header and sidebar drag, pointer and keyboard; the pointer drag can't cross pinned regions or a root column past a group row, see DECISIONS) |
-| `onColumnSizingChange` | output `columnSizingChange` | ☐ todo |
-| `onColumnPinningChange` | output `columnPinningChange` | ☐ todo |
-| `onColumnVisibilityChange` | output `columnVisibilityChange` | ☐ todo |
-| `onSelectionChange` | output `selectionChange` emitting `{selection, selectedRows}` | ☐ todo |
-| `onScrollEnd` | output `scrollEnd` | ☐ todo |
-| `onExport` | output `export` | ☐ todo |
-| `onRenderError` | output `renderError` | ☐ todo |
+| `onColumnSizingChange` | output `columnSizingChange` | ☑ done (ApiRenames.spec.ts) |
+| `onColumnPinningChange` | output `columnPinningChange` | ☑ done (ApiRenames.spec.ts) |
+| `onColumnVisibilityChange` | output `columnVisibilityChange` | ☑ done (InputsSignOff.spec.ts) |
+| `onSelectionChange` | output `selectionChange` emitting `{selection, selectedRows}` | ☑ done (CellEditing, RowDrag specs) |
+| `onScrollEnd` | output `scrollEnd` | ☑ done (InputsSignOff.spec.ts) |
+| `onExport` | output `export` | ☑ done (InputsSignOff.spec.ts) |
+| `onRenderError` | output `renderError` | ☑ done (DataGridShell, DataGridBehaviour specs) |
 | `getContextMenuItems` | function input `getContextMenuItems` | ☑ done (4d) |
-| `emptyState` | input `emptyState: TemplateRef` or `<ng-template gwEmptyState>` | ☐ todo |
-| `loadingState` | input `loadingState: TemplateRef` or `<ng-template gwLoadingState>` | ☐ todo |
-| `errorState` | `<ng-template gwErrorState let-error let-retry="retry">` or `TemplateRef` input | ☐ todo |
+| `emptyState` | input `emptyState: TemplateRef` or `<ng-template gwEmptyState>` | ☑ done (DataGridShell, DataGridBehaviour specs) |
+| `loadingState` | input `loadingState: TemplateRef` or `<ng-template gwLoadingState>` | ☑ done (InputsSignOff.spec.ts) |
+| `errorState` | `<ng-template gwErrorState let-error let-retry="retry">` or `TemplateRef` input | ☑ done (DataGridShell.spec.ts (`gwErrorState`), InputsSignOff.spec.ts (input)) |
 | `toolbar` | `<ng-template gwToolbar let-defaultToolbar>` (place `defaultToolbar` with `ngTemplateOutlet`) | ☑ done (4b: `[toolbar]` input or `DataGridToolbar`; the input wins) |
 | `onCellEdit` | function input `onCellEdit` (returns a promise for async save) | ☑ done (4d) |
 | `onCellsEdit` | function input `onCellsEdit` (returns a promise for async save) | ☑ done (4d) |
@@ -381,11 +381,11 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `showGroupPanel` | input `showGroupPanel` | ☑ done (4c) |
 | `groupPanelSize` | input `groupPanelSize` | ☑ done (4c) |
 | `groupPanelHeight` | input `groupPanelHeight` | ☑ done (4c) |
-| `showFooterTotals` | input `showFooterTotals` | ☐ todo |
-| `fetchGroups` | function input `fetchGroups` | ☐ todo |
-| `groupDefaultExpanded` | input `groupDefaultExpanded` | ☐ todo |
-| `treeData` | input `treeData` | ☐ todo |
-| `'aria-label'` | input `ariaLabel` aliased `'aria-label'` | ☐ todo |
+| `showFooterTotals` | input `showFooterTotals` | ☑ done (ColumnColors, ServerGrouping specs) |
+| `fetchGroups` | function input `fetchGroups` | ☑ done (ServerGrouping.spec.ts) |
+| `groupDefaultExpanded` | input `groupDefaultExpanded` | ☑ done (RowGrouping, ServerGrouping specs) |
+| `treeData` | input `treeData` | ☑ done (TreeData.spec.ts) |
+| `'aria-label'` | input `ariaLabel` aliased `'aria-label'` | ☑ done (DataGridShell.spec.ts) |
 
 ## `DataGridRef` → `DataGrid` instance (`viewChild(DataGrid)`)
 
@@ -431,79 +431,79 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 
 | Group | Keys | Status |
 | --- | --- | --- |
-| `active…` (1) | `activeFilters` | ◐ copied, UI in Phase 4 |
-| `align…` (3) | `alignLeft`, `alignCenter`, `alignRight` | ◐ copied, UI in Phase 4 |
-| `alignment…` (1) | `alignment` | ◐ copied, UI in Phase 4 |
-| `all…` (1) | `allRowsSelected` | ◐ copied, UI in Phase 4 |
-| `apply…` (1) | `apply` | ◐ copied, UI in Phase 4 |
-| `autosize…` (2) | `autosizeColumn`, `autosizeAll` | ◐ copied, UI in Phase 4 |
-| `built…` (1) | `builtIn` | ◐ copied, UI in Phase 4 |
-| `cancel…` (1) | `cancel` | ◐ copied, UI in Phase 4 |
-| `cell…` (1) | `cellAlignment` | ◐ copied, UI in Phase 4 |
-| `cells…` (2) | `cellsCleared`, `cellsFilled` | ◐ copied, UI in Phase 4 |
-| `clear…` (5) | `clearSearch`, `clearSort`, `clearFilter`, `clearAllFilters`, `clearSelection` | ◐ copied, UI in Phase 4 |
-| `close…` (1) | `close` | ◐ copied, UI in Phase 4 |
-| `code…` (1) | `code` | ◐ copied, UI in Phase 4 |
-| `collapse…` (2) | `collapseRow`, `collapseAll` | ◐ copied, UI in Phase 4 |
-| `column…` (1) | `columnMenu` | ◐ copied, UI in Phase 4 |
-| `columns…` (1) | `columns` | ◐ copied, UI in Phase 4 |
-| `copy…` (3) | `copySuffix`, `copy`, `copyWithHeaders` | ◐ copied, UI in Phase 4 |
-| `default…` (1) | `defaultView` | ◐ copied, UI in Phase 4 |
-| `delete…` (1) | `deleteView` | ◐ copied, UI in Phase 4 |
-| `density…` (4) | `density`, `densityCompact`, `densityStandard`, `densityComfortable` | ◐ copied, UI in Phase 4 |
-| `detail…` (2) | `detailColumn`, `detailPanel` | ◐ copied, UI in Phase 4 |
-| `drag…` (1) | `dragColumn` | ◐ copied, UI in Phase 4 |
-| `duplicate…` (1) | `duplicateView` | ◐ copied, UI in Phase 4 |
-| `edit…` (5) | `edit`, `editCell`, `editSaving`, `editSaveFailed`, `editInvalid` | ◐ copied, UI in Phase 4 |
-| `end…` (1) | `endOfData` | ◐ copied, UI in Phase 4 |
-| `error…` (1) | `error` | ◐ copied, UI in Phase 4 |
-| `expand…` (2) | `expandRow`, `expandAll` | ◐ copied, UI in Phase 4 |
-| `export…` (8) | `export`, `exportCsv`, `exportExcel`, `exportScope`, `exportScopeSelected`, `exportScopeLoaded`, `exportScopeAll`, `exportProgress` | ◐ copied, UI in Phase 4 |
-| `filter…` (26) | `filter`, `filterContains`, `filterNotContains`, `filterEquals`, `filterStartsWith`, `filterEndsWith`, `filterBlank`, `filterNotBlank`, `filterNotEquals`, `filterLessThan`, `filterLessThanOrEqual`, `filterGreaterThan`, `filterGreaterThanOrEqual`, `filterBetween`, `filterOn`, `filterBefore`, `filterAfter`, `filterToday`, `filterLast7Days`, `filterThisMonth`, `filterValue`, `filterValueTo`, `filterOperator`, `filterSearchValues`, `filterSelectAll`, `filterByValue` | ◐ copied, UI in Phase 4 |
-| `filters…` (1) | `filters` | ◐ copied, UI in Phase 4 |
-| `first…` (1) | `firstPage` | ◐ copied, UI in Phase 4 |
-| `grid…` (1) | `grid` | ◐ copied, UI in Phase 4 |
-| `group…` (14) | `groupBy`, `groupPanelPlaceholder`, `groupRowCount`, `groupBlank`, `groupLoadError`, `groupByColumn`, `groupChipRoleDescription`, `groupChipInstructions`, `groupChipPickedUp`, `groupChipMoved`, `groupChipOutside`, `groupChipDropped`, `groupChipRemoved`, `groupChipCancelled` | ◐ copied, UI in Phase 4 |
-| `header…` (1) | `headerAlignment` | ◐ copied, UI in Phase 4 |
-| `hide…` (1) | `hideColumn` | ◐ copied, UI in Phase 4 |
-| `invalid…` (1) | `invalidValue` | ◐ copied, UI in Phase 4 |
-| `last…` (1) | `lastPage` | ◐ copied, UI in Phase 4 |
-| `loading…` (2) | `loading`, `loadingMore` | ◐ copied, UI in Phase 4 |
-| `move…` (2) | `moveGroupUp`, `moveGroupDown` | ◐ copied, UI in Phase 4 |
-| `new…` (1) | `newViewName` | ◐ copied, UI in Phase 4 |
-| `next…` (1) | `nextPage` | ◐ copied, UI in Phase 4 |
-| `no…` (4) | `noRows`, `noRowsFiltered`, `noFilterableColumns`, `noView` | ◐ copied, UI in Phase 4 |
-| `page…` (2) | `pageStatus`, `pageRange` | ◐ copied, UI in Phase 4 |
-| `pagination…` (1) | `pagination` | ◐ copied, UI in Phase 4 |
-| `paste…` (1) | `pasteSkipped` | ◐ copied, UI in Phase 4 |
-| `pin…` (3) | `pinLeft`, `pinRight`, `pin` | ◐ copied, UI in Phase 4 |
-| `previous…` (1) | `previousPage` | ◐ copied, UI in Phase 4 |
-| `redo…` (1) | `redo` | ◐ copied, UI in Phase 4 |
-| `rename…` (1) | `renameView` | ◐ copied, UI in Phase 4 |
-| `render…` (1) | `renderError` | ◐ copied, UI in Phase 4 |
-| `reset…` (3) | `resetColumn`, `resetColumns`, `reset` | ◐ copied, UI in Phase 4 |
-| `resize…` (1) | `resizeColumn` | ◐ copied, UI in Phase 4 |
-| `retry…` (1) | `retry` | ◐ copied, UI in Phase 4 |
-| `row…` (7) | `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel`, `rowGroups`, `rowGroupsEmpty` | ◐ copied, UI in Phase 4 |
-| `rows…` (3) | `rowsCount`, `rowsSelected`, `rowsPerPage` | ◐ copied, UI in Phase 4 |
-| `save…` (2) | `saveView`, `saveAsNewView` | ◐ copied, UI in Phase 4 |
-| `search…` (3) | `search`, `searchPlaceholder`, `searchColumns` | ◐ copied, UI in Phase 4 |
-| `select…` (3) | `selectRow`, `selectAllRows`, `selectAllAcrossPages` | ◐ copied, UI in Phase 4 |
-| `server…` (1) | `serverCursorStuck` | ◐ copied, UI in Phase 4 |
-| `set…` (1) | `setDefaultView` | ◐ copied, UI in Phase 4 |
-| `shortcut…` (1) | `shortcutLabels` | ◐ copied, UI in Phase 4 |
-| `shortcuts…` (2) | `shortcuts`, `shortcutsTitle` | ◐ copied, UI in Phase 4 |
-| `show…` (1) | `showColumn` | ◐ copied, UI in Phase 4 |
-| `size…` (1) | `sizeColumnsToFit` | ◐ copied, UI in Phase 4 |
-| `sort…` (2) | `sortAscending`, `sortDescending` | ◐ copied, UI in Phase 4 |
-| `toggle…` (1) | `toggleSidebar` | ◐ copied, UI in Phase 4 |
-| `total…` (1) | `total` | ◐ copied, UI in Phase 4 |
-| `tree…` (1) | `treeColumn` | ◐ copied, UI in Phase 4 |
-| `undo…` (1) | `undo` | ◐ copied, UI in Phase 4 |
-| `ungroup…` (1) | `ungroup` | ◐ copied, UI in Phase 4 |
-| `unpin…` (1) | `unpin` | ◐ copied, UI in Phase 4 |
-| `view…` (2) | `viewName`, `viewModified` | ◐ copied, UI in Phase 4 |
-| `views…` (1) | `views` | ◐ copied, UI in Phase 4 |
+| `active…` (1) | `activeFilters` | ☑ used by the UI |
+| `align…` (3) | `alignLeft`, `alignCenter`, `alignRight` | ☑ used by the UI |
+| `alignment…` (1) | `alignment` | ☑ used by the UI |
+| `all…` (1) | `allRowsSelected` | ☑ used by the UI |
+| `apply…` (1) | `apply` | ☑ used by the UI |
+| `autosize…` (2) | `autosizeColumn`, `autosizeAll` | ☑ used by the UI |
+| `built…` (1) | `builtIn` | ☑ used by the UI |
+| `cancel…` (1) | `cancel` | ☑ used by the UI |
+| `cell…` (1) | `cellAlignment` | ☑ used by the UI |
+| `cells…` (2) | `cellsCleared`, `cellsFilled` | ☑ used by the UI |
+| `clear…` (5) | `clearSearch`, `clearSort`, `clearFilter`, `clearAllFilters`, `clearSelection` | ☑ used by the UI |
+| `close…` (1) | `close` | ☑ used by the UI |
+| `code…` (1) | `code` | ☑ used by the UI |
+| `collapse…` (2) | `collapseRow`, `collapseAll` | ☑ used by the UI |
+| `column…` (1) | `columnMenu` | ☑ used by the UI |
+| `columns…` (1) | `columns` | ☑ used by the UI |
+| `copy…` (3) | `copySuffix`, `copy`, `copyWithHeaders` | ☑ used by the UI |
+| `default…` (1) | `defaultView` | ☑ used by the UI |
+| `delete…` (1) | `deleteView` | ☑ used by the UI |
+| `density…` (4) | `density`, `densityCompact`, `densityStandard`, `densityComfortable` | ☑ used by the UI |
+| `detail…` (2) | `detailColumn`, `detailPanel` | ☑ used by the UI |
+| `drag…` (1) | `dragColumn` | ☑ used by the UI |
+| `duplicate…` (1) | `duplicateView` | ☑ used by the UI |
+| `edit…` (5) | `edit`, `editCell`, `editSaving`, `editSaveFailed`, `editInvalid` | ☑ used by the UI |
+| `end…` (1) | `endOfData` | ☑ used by the UI |
+| `error…` (1) | `error` | ☑ used by the UI |
+| `expand…` (2) | `expandRow`, `expandAll` | ☑ used by the UI |
+| `export…` (8) | `export`, `exportCsv`, `exportExcel`, `exportScope`, `exportScopeSelected`, `exportScopeLoaded`, `exportScopeAll`, `exportProgress` | ☑ used by the UI |
+| `filter…` (26) | `filter`, `filterContains`, `filterNotContains`, `filterEquals`, `filterStartsWith`, `filterEndsWith`, `filterBlank`, `filterNotBlank`, `filterNotEquals`, `filterLessThan`, `filterLessThanOrEqual`, `filterGreaterThan`, `filterGreaterThanOrEqual`, `filterBetween`, `filterOn`, `filterBefore`, `filterAfter`, `filterToday`, `filterLast7Days`, `filterThisMonth`, `filterValue`, `filterValueTo`, `filterOperator`, `filterSearchValues`, `filterSelectAll`, `filterByValue` | ☑ used by the UI |
+| `filters…` (1) | `filters` | ☑ used by the UI |
+| `first…` (1) | `firstPage` | ☑ used by the UI |
+| `grid…` (1) | `grid` | ☑ used by the UI |
+| `group…` (14) | `groupBy`, `groupPanelPlaceholder`, `groupRowCount`, `groupBlank`, `groupLoadError`, `groupByColumn`, `groupChipRoleDescription`, `groupChipInstructions`, `groupChipPickedUp`, `groupChipMoved`, `groupChipOutside`, `groupChipDropped`, `groupChipRemoved`, `groupChipCancelled` | ☑ used by the UI |
+| `header…` (1) | `headerAlignment` | ☑ used by the UI |
+| `hide…` (1) | `hideColumn` | ☑ used by the UI |
+| `invalid…` (1) | `invalidValue` | ☑ used by the UI |
+| `last…` (1) | `lastPage` | ☑ used by the UI |
+| `loading…` (2) | `loading`, `loadingMore` | ☑ used by the UI |
+| `move…` (2) | `moveGroupUp`, `moveGroupDown` | ☑ used by the UI |
+| `new…` (1) | `newViewName` | ☑ used by the UI |
+| `next…` (1) | `nextPage` | ☑ used by the UI |
+| `no…` (4) | `noRows`, `noRowsFiltered`, `noFilterableColumns`, `noView` | ☑ used by the UI |
+| `page…` (2) | `pageStatus`, `pageRange` | ☑ used by the UI |
+| `pagination…` (1) | `pagination` | ☑ used by the UI |
+| `paste…` (1) | `pasteSkipped` | ☑ used by the UI |
+| `pin…` (3) | `pinLeft`, `pinRight`, `pin` | ☑ used by the UI |
+| `previous…` (1) | `previousPage` | ☑ used by the UI |
+| `redo…` (1) | `redo` | ☑ used by the UI |
+| `rename…` (1) | `renameView` | ☑ used by the UI |
+| `render…` (1) | `renderError` | ☑ used by the UI |
+| `reset…` (3) | `resetColumn`, `resetColumns`, `reset` | ☑ used by the UI |
+| `resize…` (1) | `resizeColumn` | ☑ used by the UI |
+| `retry…` (1) | `retry` | ☑ used by the UI |
+| `row…` (7) | `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel`, `rowGroups`, `rowGroupsEmpty` | ☑ used by the UI |
+| `rows…` (3) | `rowsCount`, `rowsSelected`, `rowsPerPage` | ☑ used by the UI |
+| `save…` (2) | `saveView`, `saveAsNewView` | ☑ used by the UI |
+| `search…` (3) | `search`, `searchPlaceholder`, `searchColumns` | ☑ used by the UI |
+| `select…` (3) | `selectRow`, `selectAllRows`, `selectAllAcrossPages` | ☑ used by the UI |
+| `server…` (1) | `serverCursorStuck` | ☑ used by the UI |
+| `set…` (1) | `setDefaultView` | ☑ used by the UI |
+| `shortcut…` (1) | `shortcutLabels` | ☑ used by the UI |
+| `shortcuts…` (2) | `shortcuts`, `shortcutsTitle` | ☑ used by the UI |
+| `show…` (1) | `showColumn` | ☑ used by the UI |
+| `size…` (1) | `sizeColumnsToFit` | ☑ used by the UI |
+| `sort…` (2) | `sortAscending`, `sortDescending` | ☑ used by the UI |
+| `toggle…` (1) | `toggleSidebar` | ☑ used by the UI |
+| `total…` (1) | `total` | ☑ used by the UI |
+| `tree…` (1) | `treeColumn` | ☑ used by the UI |
+| `undo…` (1) | `undo` | ☑ used by the UI |
+| `ungroup…` (1) | `ungroup` | ☑ used by the UI |
+| `unpin…` (1) | `unpin` | ☑ used by the UI |
+| `view…` (2) | `viewName`, `viewModified` | ☑ used by the UI |
+| `views…` (1) | `views` | ☑ used by the UI |
 
 ## Tests
 
