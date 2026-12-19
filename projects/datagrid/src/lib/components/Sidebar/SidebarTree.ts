@@ -46,6 +46,8 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
             [attr.aria-label]="info.label"
             cdkDrag
             [cdkDragData]="node.id"
+            [attr.data-dg-dnd]="dnd.token"
+            [attr.data-dg-dnd-id]="node.id"
             [cdkDragDisabled]="info.dragDisabled"
             (cdkDragStarted)="dnd.started($event)"
             [style.opacity]="dragging ? 0.5 : 1"

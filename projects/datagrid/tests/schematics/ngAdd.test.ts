@@ -125,6 +125,45 @@ describe('ng add', () => {
     expect(required.filter((id) => !id!.startsWith('.'))).toEqual([]);
   });
 
+  // Yarn classic doesn't install peer dependencies, and the grid needs @angular/cdk (drag and drop, overlays).
+  it('adds @angular/cdk at the app\'s Angular range and installs it when the app lacks it', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    expect(pkg.dependencies['@angular/cdk']).toBeUndefined();
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    const after = JSON.parse(out.readContent('/package.json'));
+    const major = /\d+/.exec(pkg.dependencies['@angular/core'])![0];
+    expect(after.dependencies['@angular/cdk']).toBe(`^${major}.0.0`);
+    expect(runner.tasks.map((t) => [t.name, (t.options as { command?: string }).command])).toEqual([['node-package', 'install']]);
+  });
+
+  // Core and CDK patch versions aren't in lockstep (core 22.0.8 has no CDK 22.0.8): take the major only.
+  it('adds @angular/cdk at the major of an exactly pinned @angular/core', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    pkg.dependencies['@angular/core'] = '22.0.8';
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(JSON.parse(out.readContent('/package.json')).dependencies['@angular/cdk']).toBe('^22.0.0');
+  });
+
+  it('keeps the order of an unsorted dependencies list, adding @angular/cdk at the end', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    const names = Object.keys(pkg.dependencies).reverse();
+    pkg.dependencies = Object.fromEntries(names.map((n) => [n, pkg.dependencies[n]]));
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(Object.keys(JSON.parse(out.readContent('/package.json')).dependencies)).toEqual([...names, '@angular/cdk']);
+  });
+
+  it('leaves package.json alone and installs nothing when the app already has @angular/cdk', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    pkg.dependencies['@angular/cdk'] = '^22.0.0';
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const before = tree.readContent('/package.json');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(out.readContent('/package.json')).toBe(before);
+    expect(runner.tasks).toEqual([]);
+  });
+
   it('keeps the rest of angular.json and its two-space format', async () => {
     const before = JSON.parse(tree.readContent('/angular.json'));
     const out = await runner.runSchematic('ng-add', {}, tree);

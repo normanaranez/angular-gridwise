@@ -64,13 +64,13 @@ test.describe('column drag', () => {
     expect(Math.abs((preview ? preview.y + preview.height / 2 : -100) - start.y)).toBeLessThan(12);
   });
 
-  test('a header dropped over another group snaps back', async ({ page }) => {
-    // Pass over Last name first, so CDK has sorted First name to the end of its group, then let go over Age.
+  // React's siblingCollision: dnd-kit's closestCenter among same-parent columns, wherever the pointer is let go.
+  test('a header let go over another group lands at its nearest sibling', async ({ page }) => {
     const last = await center(header(page, 'lastName'));
     const age = await center(header(page, 'age'));
     await drag(page, header(page, 'firstName'), { x: last.x + 40, y: last.y }, age);
-    await expect.poll(() => leafOrder(grid(page))).toEqual(ORDER);
-    await expect(page.getByTestId('order')).toHaveText('');
+    await expect.poll(() => leafOrder(grid(page))).toEqual(['lastName', 'firstName', 'age', 'city', 'joined']);
+    await expect(page.getByRole('status').filter({ hasText: 'Dropped column First name at Last name.' })).toHaveCount(1);
   });
 
   // dnd-kit's pointer sensor cancels on Escape; CDK has no such key, so the context listens while a pointer drag runs.
@@ -89,11 +89,18 @@ test.describe('column drag', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Drop cancelled.' })).toHaveCount(1);
   });
 
-  test('a header dropped outside the header row snaps back', async ({ page }) => {
+  // The header drag is locked to the row's axis (React: restrictToHorizontalAxis), so only the pointer's x counts.
+  test('a header let go below the header row lands at its nearest sibling', async ({ page }) => {
     const last = await center(header(page, 'lastName'));
     await drag(page, header(page, 'firstName'), { x: last.x + 40, y: last.y }, { x: last.x + 40, y: last.y + 160 });
-    await expect.poll(() => leafOrder(grid(page))).toEqual(ORDER);
-    await expect(page.getByTestId('order')).toHaveText('');
+    await expect.poll(() => leafOrder(grid(page))).toEqual(['lastName', 'firstName', 'age', 'city', 'joined']);
+  });
+
+  test('a top-level column dragged onto a group lands beside the group', async ({ page }) => {
+    const joined = await center(header(page, 'joined'));
+    const details = await center(header(page, 'details'));
+    await drag(page, header(page, 'joined'), { x: joined.x - 60, y: joined.y }, { x: details.x - 60, y: joined.y });
+    await expect.poll(() => leafOrder(grid(page))).toEqual(['firstName', 'lastName', 'joined', 'age', 'city']);
   });
 
   test('dragging a column in the sidebar reorders it', async ({ page }) => {

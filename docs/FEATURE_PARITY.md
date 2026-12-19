@@ -17,7 +17,7 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
 | Locale keys (`GridLocale`) | 164 | ☑ copied verbatim; 163 of 164 used by the UI, `apply` is unused in React too (Phase 6 check) |
 | Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ☑ 56 of 56 twins (same names and counts, `patch` where Angular differs), plus Angular-only specs |
-| Playwright specs / tests | 22 / 89 (+ visual baselines) | ◐ 22 of 22 specs ported; 88 of 89 tests pass, `dragging a group moves all its children` runs as `test.fail()` (DECISIONS, "Pointer drag past a column group"); plus Angular-only specs |
+| Playwright specs / tests | 22 / 89 (+ visual baselines) | ☑ 22 of 22 specs; 89 of 89 tests pass (the group drag since the cross-list bridge, 2026-12-19); plus Angular-only specs |
 | Docs examples | 61 | ☑ 61 of 61 (5a–5c) |
 | Docs pages | 46 | ☑ 46 of 46 (5a–5c) |
 
@@ -582,7 +582,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☑ done (5b; the 4d Angular-only test is now `e2e/fill-handle-pointer.spec.ts`) |
 | `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☑ done (5a) |
-| `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ◐ 16 of 17 pass; `dragging a group moves all its children` runs as `test.fail()` (the pointer limitation in DECISIONS, "Pointer drag past a column group") |
+| `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ☑ 17 of 17 (`dragging a group moves all its children` passes since the cross-list bridge, DECISIONS) |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | 5 | ☑ done (5b) |
 | `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | 5 | ☑ done (5c; one npm request: `@gridwise/angular` has no old package name whose downloads React adds) |
 | `e2e/install.spec.ts` | 2 | `e2e/install.spec.ts` | 5 | ☑ done (5c; commands name `@angular/cdk`, a peer Yarn doesn't install) |
