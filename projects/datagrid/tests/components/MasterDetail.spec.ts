@@ -61,6 +61,9 @@ class ToBody implements OnInit, OnDestroy {
       <gw-data-grid aria-label="Nested" [columns]="columns" [data]="customers" [getRowId]="nestedId" [height]="300" [renderDetail]="innerNote" />
     </ng-template>
     <ng-template #broken><p>{{ explode() }}</p></ng-template>
+    <ng-template #nestedEdit>
+      <gw-data-grid aria-label="Nested" [columns]="editableColumns" [data]="customers" [getRowId]="nestedId" [height]="200" editMode="row" />
+    </ng-template>
   `,
 })
 class DetailTemplates {
@@ -76,6 +79,11 @@ class DetailTemplates {
   readonly note = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('note');
   readonly nestedDetail = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nestedDetail');
   readonly broken = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('broken');
+  readonly nestedEdit = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nestedEdit');
+  readonly editableColumns: GridColumnDef<Customer>[] = [
+    { accessorKey: 'name', header: 'Name', meta: { editable: true } },
+    { accessorKey: 'orders', header: 'Orders', meta: { dataType: 'number', editable: true } },
+  ];
   explode(): string {
     throw new Error('boom');
   }
@@ -446,8 +454,21 @@ describe('panels with server data, double-clicks and row editing', () => {
     expect(onRowDoubleClick).toHaveBeenCalledTimes(1);
   });
 
-  // 4d: needs row editing (editMode="row" and its editors).
-  test.todo("moving focus from a row edit into that row's panel saves the row edit");
+  test("moving focus from a row edit into that row's panel saves the row edit", async () => {
+    const editable: GridColumnDef<Customer>[] = [{ accessorKey: 'name', header: 'Name', meta: { editable: true } }, columns[1]!];
+    const { settle } = await renderGrid({ columns: editable, editMode: 'row', renderDetail: templates().note() });
+    fireEvent.click(arrow('a')!);
+    await settle();
+    focusCell(cellEl('a', 'name'));
+    await settle();
+    fireEvent.keyDown(screen.getByRole('grid'), { key: 'F2' });
+    await settle();
+    const editor = await screen.findByRole('textbox', { name: 'Edit Name' });
+    const note = screen.getByRole('textbox', { name: 'Note' });
+    fireEvent.focusOut(editor, { relatedTarget: note }); // Angular: React's onBlur is the bubbling focusout
+    await settle();
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Edit Name' })).toBeNull());
+  });
 });
 
 describe('Angular: panels', () => {
@@ -481,5 +502,20 @@ describe('Angular: panels', () => {
   });
 });
 
-// 4d: needs row editing (editMode="row" and its editors).
-test.todo('row editing in a grid nested in a panel keeps the row open when moving between its editors');
+test('row editing in a grid nested in a panel keeps the row open when moving between its editors', async () => {
+  const { settle } = await renderGrid({ renderDetail: templates().nestedEdit() });
+  fireEvent.click(arrow('a')!);
+  await settle();
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  const start = await waitFor(() => nested.querySelector<HTMLElement>('[data-row-id="n-a"] [data-col-id="name"]')!);
+  focusCell(start);
+  await settle();
+  fireEvent.keyDown(nested, { key: 'F2' });
+  await settle();
+  const name = await within(nested).findByRole('textbox', { name: 'Edit Name' });
+  const orders = within(nested).getByRole('textbox', { name: 'Edit Orders' });
+  fireEvent.focusOut(name, { relatedTarget: orders }); // Angular
+  await new Promise((r) => setTimeout(r, 20));
+  await settle();
+  expect(within(nested).queryByRole('textbox', { name: 'Edit Name' })).not.toBeNull();
+});

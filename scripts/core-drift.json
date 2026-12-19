@@ -102,6 +102,7 @@
     "tests/components/Pagination.test.tsx",
     "tests/components/PinnedRows.test.tsx",
     "tests/components/RowDrag.test.tsx",
+    "tests/components/RowEditing.test.tsx",
     "tests/components/RowGrouping.test.tsx",
     "tests/components/ServerGrouping.test.tsx",
     "tests/components/SidebarTabs.test.tsx",
@@ -174,7 +175,6 @@
     "tests/components/FillHandle.test.tsx": "not ported yet (Phase 4)",
     "tests/components/PasteClear.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
-    "tests/components/RowEditing.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }
 }
