@@ -6,6 +6,8 @@ import angular from 'angular-eslint';
 import { copiedFiles } from './scripts/drift-paths.mjs';
 
 export default defineConfig([
+  // The publish copy of dist/datagrid (scripts/stage-publish.mjs); `projects/datagrid/**/*.ts` would lint its .d.ts.
+  { ignores: ['projects/datagrid/dist/**'] },
   {
     files: ['**/*.ts'],
     extends: [

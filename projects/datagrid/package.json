@@ -53,7 +53,7 @@
     "**/*.css"
   ],
   "publishConfig": {
-    "directory": "../../dist/datagrid",
+    "directory": "dist",
     "access": "public"
   },
   "peerDependencies": {
