@@ -35,4 +35,25 @@ describe('editing lifecycle', () => {
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
   });
+
+  test('a save that settles after the grid is destroyed is ignored', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let reject: (e: Error) => void = () => undefined;
+    const onCellEdit = vi.fn(() => new Promise<void>((_, rej) => (reject = rej)));
+    const { settle, unmount } = await renderGrid({ onCellEdit });
+    fireEvent.doubleClick(cellEl('a'));
+    await settle();
+    const input = await screen.findByRole('textbox', { name: 'Edit Name' });
+    fireEvent.input(input, { target: { value: 'Ann' } });
+    await settle();
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await settle();
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    unmount();
+    reject(new Error('late'));
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
 });

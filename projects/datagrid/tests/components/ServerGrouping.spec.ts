@@ -443,8 +443,7 @@ describe('server grouping: 0.6 fixes', () => {
     expect(rowWith('Tech').getAttribute('aria-expanded')).toBe('true');
   });
 
-  // 4d: needs the cell editor (startEditing renders it in Phase 4d).
-  it.skip('undo of an edit inside a group that has since been collapsed undoes that edit, not an older one', async () => {
+  it('undo of an edit inside a group that has since been collapsed undoes that edit, not an older one', async () => {
     const onCellEdit = vi.fn();
     const ref = { current: null as DataGrid<Person> | null }; // Angular
     const editable = columns.map((c) => ('accessorKey' in c && c.accessorKey === 'name' ? { ...c, meta: { editable: true } } : c));
