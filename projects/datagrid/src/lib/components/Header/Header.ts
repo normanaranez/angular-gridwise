@@ -2,14 +2,15 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../GridContext';
 import { HeaderGroupRow } from './HeaderGroupRow';
+import { FilterRow } from './FilterRow';
 
 /**
- * Sticky header: grouped header rows. Angular: the floating filter row and the column drag and drop context come
- * with Phase 4b.
+ * Sticky header: grouped header rows and the floating filter row. Angular: the column drag and drop context comes
+ * later in Phase 4b.
  */
 @Component({
   selector: '[gw-header]',
-  imports: [HeaderGroupRow],
+  imports: [HeaderGroupRow, FilterRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'rowgroup',
@@ -20,6 +21,9 @@ import { HeaderGroupRow } from './HeaderGroupRow';
   template: `
     @for (level of levels(); track level) {
       <div gw-header-group-row [level]="level" [start]="start()[level]" [center]="center()[level]" [end]="end()[level]"></div>
+    }
+    @if (ui.floatingFilters()) {
+      <div gw-filter-row></div>
     }
   `,
 })

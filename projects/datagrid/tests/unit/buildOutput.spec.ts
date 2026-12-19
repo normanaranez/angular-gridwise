@@ -21,6 +21,15 @@ describe.runIf(built)('build output', () => {
     expect(read('styles.css')).toContain('--dg-');
   });
 
+  // Tailwind v4 also scans the directory it runs in: built from the repo root, the styles picked up the docs app's
+  // classes (React builds inside its package). Classes only the docs use must not ship.
+  it('the styles carry only the library\'s classes', () => {
+    const css = read('styles.css');
+    // Joined at run time: written whole here, Tailwind would find them in this (scanned) file.
+    const docsOnly = [['--gw', 'gradient-primary'], ['.row', '500'], ['.text-red', '600'], ['.lg\\:', 'block']].map((p) => p.join(p[0]!.endsWith(':') ? '' : '-'));
+    for (const cls of docsOnly) expect(css).not.toContain(cls);
+  });
+
   it('headless bundle does not import the angular-query adapter', () => {
     expect(read('fesm2022/gridwise-angular-headless.mjs')).not.toContain('@tanstack/angular-query');
   });

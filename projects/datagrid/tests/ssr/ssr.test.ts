@@ -66,6 +66,41 @@ describe('server rendering', () => {
     expect(html).toContain('data-dg-mode="dark"');
   });
 
+  // Angular: the chrome's effects (filter option loading, popover and focus effects) must stay in the browser.
+  it('renders the toolbar, floating filters and an open sidebar on the server', async () => {
+    const getFilterOptions = vi.fn(() => ['Berlin']);
+    @Component({
+      selector: 'gw-ssr-root',
+      imports: [DataGrid],
+      template: `
+        <gw-data-grid
+          [columns]="columns"
+          [dataSource]="dataSource"
+          [getRowId]="getRowId"
+          [floatingFilters]="true"
+          [toolbarControls]="{ undoRedo: true, density: true, export: true, shortcuts: true }"
+          [sidebar]="{ filters: true, views: true, defaultTab: 'filters' }"
+          [initialConfig]="{ sidebarOpen: true, globalFilter: 'a' }"
+          [getFilterOptions]="getFilterOptions"
+        />
+      `,
+    })
+    class Root {
+      columns = flatColumns;
+      // Server data: getFilterOptions only serves server grids (client grids list the loaded values).
+      dataSource = { rows: makePeople(10), hasNextPage: false, isFetching: false, isLoading: false, error: null, fetchNextPage: () => undefined, retry: () => undefined };
+      getRowId = getRowId;
+      getFilterOptions = getFilterOptions;
+    }
+    const html = await renderToString(Root);
+    expect(html).toContain('role="toolbar"');
+    expect(html).toContain('role="searchbox"');
+    expect(html).toContain('role="complementary"');
+    expect(html).toContain('data-dg-sidebar-title');
+    expect(html).toContain('aria-label="Filter City"');
+    expect(getFilterOptions).not.toHaveBeenCalled();
+  });
+
   it('renders a server-data grid without fetching', async () => {
     const fetchPage = vi.fn(async (): Promise<FetchPageResult<Person>> => ({ rows: [], nextCursor: null }));
     @Component({ selector: 'gw-ssr-root', imports: [DataGrid], template: `<gw-data-grid [columns]="columns" [fetchPage]="fetchPage" [getRowId]="getRowId" />` })

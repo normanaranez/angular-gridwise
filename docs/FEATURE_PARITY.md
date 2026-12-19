@@ -14,9 +14,9 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
 | Exports | 228 across the 3 JS entries | ◐ 223 (109 main, 114 headless): every export but the components and `./angular-query` (Phase 4) |
 | `DataGrid` props | 86 | ◐ every prop is an input or output (4a); a feature row turns ☑ when its UI renders |
-| `DataGridRef` members | 31 | ◐ all on the component (4a); 7 wait for 4b–4d UI |
+| `DataGridRef` members | 31 | ◐ all on the component (4a); 5 wait for 4c–4d UI |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
-| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 25 full twins (456 calls, same names and counts) |
+| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 33 full twins (532 calls, same names and counts), plus `ApiRenames` 10 of 11 |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
 | Docs examples | 61 | ◐ 1 placeholder (`Hello`) |
 | Docs pages | 46 | ◐ 1 (`getting-started`) |
@@ -68,7 +68,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
 | `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
 | `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
-| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ◐ shell, body, grouping, selection column and status bars render; toolbar, menus, sidebar, editing, drag and detail panels come in 4b–4d |
+| `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` (`gw-data-grid`) | 4a | ◐ shell, body, grouping, selection column, status bars (4a), keyboard, hotkeys, header menu, filters, toolbar, shortcuts dialog, sidebar and column drag (4b) render; group panel, pager, detail panels, editing and row drag come in 4c–4d |
 | `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
 | `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
@@ -297,7 +297,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `fetchPage` | function input `fetchPage` | ☐ todo |
 | `dataSource` | input `dataSource` | ☐ todo |
 | `fetchAllForExport` | function input `fetchAllForExport` | ☐ todo |
-| `getFilterOptions` | function input `getFilterOptions` | ☐ todo |
+| `getFilterOptions` | function input `getFilterOptions` | ☑ done (4b) |
 | `pageSize` | input `pageSize` | ☐ todo |
 | `pagination` | input `pagination` | ☐ todo |
 | `pageSizeOptions` | input `pageSizeOptions` | ☐ todo |
@@ -325,15 +325,15 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `isRowSelectable` | function input `isRowSelectable` | ☐ todo |
 | `cellSelection` | input `cellSelection` | ☐ todo |
 | `copyHeaders` | input `copyHeaders` | ☐ todo |
-| `floatingFilters` | input `floatingFilters` | ☐ todo |
-| `showToolbar` | input `showToolbar` | ☐ todo |
-| `toolbarControls` | input `toolbarControls` | ☐ todo |
+| `floatingFilters` | input `floatingFilters` | ☑ done (4b) |
+| `showToolbar` | input `showToolbar` | ☑ done (4b) |
+| `toolbarControls` | input `toolbarControls` | ☑ done (4b) |
 | `theme` | input `theme` | ☐ todo |
 | `colorMode` | input `colorMode` | ☐ todo |
 | `locale` | input `locale` | ☐ todo |
 | `dir` | input `dir` | ☐ todo |
 | `classNames` | input `classNames` | ☐ todo |
-| `sidebar` | input `sidebar` | ☐ todo |
+| `sidebar` | input `sidebar` | ☑ done (4b) |
 | `initialConfig` | input `initialConfig` | ☐ todo |
 | `config` | input `config` (+ `configChange` output, so `[(config)]` works) | ☐ todo |
 | `onConfigChange` | output `configChange` (`GridConfig`) + output `configChangeDetail` (`{config, change}`) | ☐ todo |
@@ -341,15 +341,15 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `storageKey` | input `storageKey` | ☐ todo |
 | `configVersion` | input `configVersion` | ☐ todo |
 | `migrate` | function input `migrate` | ☐ todo |
-| `views` | input `builtInViews` aliased `'views'` (the class's `views` is the `ViewsApi`) | ☐ todo |
-| `hotkeys` | input `hotkeys` | ☐ todo |
+| `views` | input `builtInViews` aliased `'views'` (the class's `views` is the `ViewsApi`) | ☑ done (4b: Views tab and toolbar button) |
+| `hotkeys` | input `hotkeys` | ☑ done (4b) |
 | `onRowClick` | output `rowClick` | ☐ todo |
 | `onRowDoubleClick` | output `rowDoubleClick` | ☐ todo |
 | `onCellClick` | output `cellClick` | ☐ todo |
 | `onCellContextMenu` | function input `onCellContextMenu` (setting it suppresses the native menu) | ☐ todo |
 | `onSortChange` | output `sortChange` | ☐ todo |
 | `onFilterChange` | output `filterChange` emitting `{filters, globalFilter}` | ☐ todo |
-| `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☐ todo |
+| `onColumnOrderChange` | output `columnOrderChange` emitting `{columnOrder, columnId}` | ☑ done (4b: header and sidebar drag, pointer and keyboard; the pointer drag can't cross pinned regions or a root column past a group row, see DECISIONS) |
 | `onColumnSizingChange` | output `columnSizingChange` | ☐ todo |
 | `onColumnPinningChange` | output `columnPinningChange` | ☐ todo |
 | `onColumnVisibilityChange` | output `columnVisibilityChange` | ☐ todo |
@@ -361,7 +361,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `emptyState` | input `emptyState: TemplateRef` or `<ng-template gwEmptyState>` | ☐ todo |
 | `loadingState` | input `loadingState: TemplateRef` or `<ng-template gwLoadingState>` | ☐ todo |
 | `errorState` | `<ng-template gwErrorState let-error let-retry="retry">` or `TemplateRef` input | ☐ todo |
-| `toolbar` | `<ng-template gwToolbar let-defaultToolbar>` (place `defaultToolbar` with `ngTemplateOutlet`) | ☐ todo |
+| `toolbar` | `<ng-template gwToolbar let-defaultToolbar>` (place `defaultToolbar` with `ngTemplateOutlet`) | ☑ done (4b: `[toolbar]` input or `DataGridToolbar`; the input wins) |
 | `onCellEdit` | function input `onCellEdit` (returns a promise for async save) | ☐ todo |
 | `onCellsEdit` | function input `onCellsEdit` (returns a promise for async save) | ☐ todo |
 | `editMode` | input `editMode` | ☐ todo |
@@ -403,9 +403,9 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `autosizeColumns` | ☑ done (4a) |
 | `sizeColumnsToFit` | ☑ done (4a) |
 | `setSearch` | ☑ done (4a) |
-| `openSidebar` | ◐ sets the open tab (4a); the sidebar renders in 4b |
+| `openSidebar` | ☑ done (4b) |
 | `closeSidebar` | ☑ done (4a) |
-| `openShortcuts` | ◐ sets the state (4a); the dialog renders in 4b |
+| `openShortcuts` | ☑ done (4b) |
 | `views` | ☑ done (4a) |
 | `setPagination` | ◐ changes the page (4a); scrolling to the new page's top and focusing its first row come with the pager (4c) |
 | `scrollToRow` | ☑ done (4a) |
@@ -501,7 +501,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 
 Every React test has an Angular twin with the same name and assertions.
 
-Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `SelectionColumn.spec.ts`, `DataGridRef.spec.ts` (the shell, the selection column and the instance methods, beyond what the twins cover), `DataGridTypes.spec.ts` (template type inference for outputs), `zone.spec.ts` (the grid under Zone.js), `tests/helpers/renderGrid.spec.ts` (the `render(<DataGrid>)` helper), `tests/helpers/renderHook.spec.ts` (the RTL-shaped `renderHook`/`act` helper), `tests/unit/warnOnce.spec.ts`, `tests/unit/injectGridConfig.spec.ts` (teardown), `tests/unit/injectServerGroups.spec.ts` (React covers it through `<DataGrid>`), `tests/unit/treeColumns.spec.ts` and `tests/unit/injectDataGrid.spec.ts` (React covers it through `<DataGrid>`; plus the signal contract and NG0203).
+Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `SelectionColumn.spec.ts`, `DataGridRef.spec.ts` (the shell, the selection column and the instance methods, beyond what the twins cover), `DataGridTypes.spec.ts` (template type inference for outputs), `zone.spec.ts` (the grid under Zone.js), `tests/helpers/renderGrid.spec.ts` (the `render(<DataGrid>)` helper), `tests/helpers/renderHook.spec.ts` (the RTL-shaped `renderHook`/`act` helper), `tests/unit/warnOnce.spec.ts`, `tests/unit/injectGridConfig.spec.ts` (teardown), `tests/unit/injectServerGroups.spec.ts` (React covers it through `<DataGrid>`), `tests/unit/treeColumns.spec.ts` and `tests/unit/injectDataGrid.spec.ts` (React covers it through `<DataGrid>`; plus the signal contract and NG0203). Phase 4b: `Keyboard.spec.ts` (navigation keys, copy, align keys, two grids), `Popover.spec.ts` (Escape, outside press, own portal, destroy), `ColumnFilter.spec.ts`, `Toolbar.spec.ts` (`gwToolbar`, typing in the search box, the shortcuts dialog), `Sidebar.spec.ts` and `ColumnDrag.spec.ts` (the keyboard drag bridge and drop-list membership).
 
 | React | `it`/`test` | Angular twin | Phase | Status |
 | --- | --- | --- | --- | --- |
@@ -530,24 +530,24 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/unit/useGridConfig.test.ts` | 31 | `projects/datagrid/tests/unit/useGridConfig.spec.ts` | 3 | ☑ done (`patch`, `renderHook` helper) |
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☑ done (`patch`, `renderHook` helper) |
 | `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ☑ done (`patch`, `renderHook` helper) |
-| `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4 | ☐ todo |
+| `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4b | ◐ 10 of 11 (`patch`); the detail-panel test is `test.todo` until 4c |
 | `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4 | ☐ todo |
-| `tests/components/ClassNames.test.tsx` | 2 | `projects/datagrid/tests/components/ClassNames.spec.ts` | 4 | ☐ todo |
+| `tests/components/ClassNames.test.tsx` | 2 | `projects/datagrid/tests/components/ClassNames.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `projects/datagrid/tests/components/ColumnColors.spec.ts` | 4a | ☑ done |
 | `tests/components/DataGrid.test.tsx` | 3 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4a | ☑ done |
-| `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4 | ☐ todo |
+| `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4 | ☐ todo |
 | `tests/components/EditingCore.test.tsx` | 19 | `projects/datagrid/tests/components/EditingCore.spec.ts` | 3 | ☑ done (`patch`: drives `injectDataGrid` through `renderHook`, as React drives `useDataGrid`) |
 | `tests/components/EditingDataModes.test.tsx` | 6 | `projects/datagrid/tests/components/EditingDataModes.spec.ts` | 4 | ☐ todo |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | `projects/datagrid/tests/components/EditingReviewFixes.spec.ts` | 4 | ☐ todo |
-| `tests/components/ExternalControls.test.tsx` | 8 | `projects/datagrid/tests/components/ExternalControls.spec.ts` | 4 | ☐ todo |
+| `tests/components/ExternalControls.test.tsx` | 8 | `projects/datagrid/tests/components/ExternalControls.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/FillHandle.test.tsx` | 18 | `projects/datagrid/tests/components/FillHandle.spec.ts` | 4 | ☐ todo |
-| `tests/components/FitColumns.test.tsx` | 7 | `projects/datagrid/tests/components/FitColumns.spec.ts` | 4 | ☐ todo |
+| `tests/components/FitColumns.test.tsx` | 7 | `projects/datagrid/tests/components/FitColumns.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `projects/datagrid/tests/components/HeadlessHistory.spec.ts` | 4a | ☑ done |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `projects/datagrid/tests/components/InfiniteCursor.spec.ts` | 4a | ☑ done |
 | `tests/components/MasterDetail.test.tsx` | 26 | `projects/datagrid/tests/components/MasterDetail.spec.ts` | 4 | ☐ todo |
-| `tests/components/NumberDateFilters.test.tsx` | 3 | `projects/datagrid/tests/components/NumberDateFilters.spec.ts` | 4 | ☐ todo |
+| `tests/components/NumberDateFilters.test.tsx` | 3 | `projects/datagrid/tests/components/NumberDateFilters.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/Pagination.test.tsx` | 25 | `projects/datagrid/tests/components/Pagination.spec.ts` | 4 | ☐ todo |
 | `tests/components/PasteClear.test.tsx` | 8 | `projects/datagrid/tests/components/PasteClear.spec.ts` | 4 | ☐ todo |
 | `tests/components/PinnedRows.test.tsx` | 7 | `projects/datagrid/tests/components/PinnedRows.spec.ts` | 4 | ☐ todo |
@@ -556,11 +556,11 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/RowEditing.test.tsx` | 11 | `projects/datagrid/tests/components/RowEditing.spec.ts` | 4 | ☐ todo |
 | `tests/components/RowGrouping.test.tsx` | 26 | `projects/datagrid/tests/components/RowGrouping.spec.ts` | 4 | ☐ todo |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `projects/datagrid/tests/components/ServerGrouping.spec.ts` | 4 | ☐ todo |
-| `tests/components/SidebarTabs.test.tsx` | 18 | `projects/datagrid/tests/components/SidebarTabs.spec.ts` | 4 | ☐ todo |
-| `tests/components/ToolbarControls.test.tsx` | 5 | `projects/datagrid/tests/components/ToolbarControls.spec.ts` | 4 | ☐ todo |
+| `tests/components/SidebarTabs.test.tsx` | 18 | `projects/datagrid/tests/components/SidebarTabs.spec.ts` | 4b | ☑ done (`patch`) |
+| `tests/components/ToolbarControls.test.tsx` | 5 | `projects/datagrid/tests/components/ToolbarControls.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/TreeData.test.tsx` | 9 | `projects/datagrid/tests/components/TreeData.spec.ts` | 4 | ☐ todo |
-| `tests/components/ViewsPanel.test.tsx` | 8 | `projects/datagrid/tests/components/ViewsPanel.spec.ts` | 4 | ☐ todo |
-| `tests/ssr/ssr.test.tsx` | 5 | `projects/datagrid/tests/ssr/ssr.test.ts` | 4a | ☑ done (`pnpm test:ssr`, against `dist`; plus a server-grouped case) |
+| `tests/components/ViewsPanel.test.tsx` | 8 | `projects/datagrid/tests/components/ViewsPanel.spec.ts` | 4b | ☑ done (`patch`) |
+| `tests/ssr/ssr.test.tsx` | 5 | `projects/datagrid/tests/ssr/ssr.test.ts` | 4a | ☑ done (`pnpm test:ssr`, against `dist`; plus a server-grouped case and the chrome case: toolbar, floating filters, open sidebar, no `getFilterOptions` call) |
 
 ## Playwright specs
 
@@ -589,7 +589,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `e2e/views.spec.ts` | 1 | `e2e/views.spec.ts` | 5 | ☐ todo |
 | `e2e/visual.spec.ts` | 1 | `e2e/visual.spec.ts` | 5 | ☐ todo |
 
-Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`.
+Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.spec.ts`, and the throwaway `e2e/spike-cdk-drag.spec.ts`. Phase 4b adds `e2e/header-drag.spec.ts` (CDK pointer drag in the header and the sidebar, on the unlisted test page `__spike/grid`; it replaces the spike's header tests, whose group-panel and virtualization tests stay until 4c/4e).
 
 ## Docs examples
 
