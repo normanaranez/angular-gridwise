@@ -209,8 +209,14 @@ export class CellEditor<TData extends RowData> {
       const panel = (next as Element | null)?.closest?.('[data-dg-detail]');
       if (next && rowEl?.contains(next) && !(panel && rowEl.contains(panel))) return;
     }
-    const active = editing.active;
-    if (!active) return;
-    if (editing.mode === 'row' || (active.rowId === this.row().id && active.columnId === this.columnId())) editing.commit('none');
+    // Angular: Chromium fires blur when it removes the focused editor (its row scrolled out of the virtual window),
+    // and Angular removes a view's DOM before its listeners; React ignores events during its commit. Wait a microtask:
+    // an editor whose host has left the DOM keeps the draft (final review 4d).
+    queueMicrotask(() => {
+      if (!this.host.isConnected) return;
+      const active = editing.active;
+      if (!active) return;
+      if (editing.mode === 'row' || (active.rowId === this.row().id && active.columnId === this.columnId())) editing.commit('none');
+    });
   }
 }

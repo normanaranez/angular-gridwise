@@ -182,7 +182,7 @@ describe('grid behaviour (review I2–I6)', () => {
     await settle(); // Angular
     await waitFor(() => expect(cellEl('a', 'name')).toHaveTextContent('Ann'));
     const undo = screen.getByRole('button', { name: 'Undo' });
-    await waitFor(() => expect(undo).toBeEnabled()); // Angular: the toolbar refreshes after the save settles
+    expect(undo).toBeEnabled();
     fireEvent.click(undo);
     await flush();
     expect(cellEl('a', 'name')).toHaveTextContent('Ada');
