@@ -38,6 +38,15 @@ export const PAGES: Record<string, () => Promise<string>> = {
   'advanced/fill-handle': () => import('../pages/advanced/fill-handle.md').then((m) => m.default),
   'advanced/master-detail': () => import('../pages/advanced/master-detail.md').then((m) => m.default),
   'advanced/row-grouping': () => import('../pages/advanced/row-grouping.md').then((m) => m.default),
+  'headless': () => import('../pages/headless.md').then((m) => m.default),
+  'hotkeys': () => import('../pages/hotkeys.md').then((m) => m.default),
+  'performance': () => import('../pages/performance.md').then((m) => m.default),
+  'recipes': () => import('../pages/recipes.md').then((m) => m.default),
+  'features/i18n-rtl': () => import('../pages/features/i18n-rtl.md').then((m) => m.default),
+  'theming': () => import('../pages/theming.md').then((m) => m.default),
+  'contributing': () => import('../pages/contributing.md').then((m) => m.default),
+  'changelog': () => import('../pages/changelog.md').then((m) => m.default),
+  'versioning': () => import('../pages/versioning.md').then((m) => m.default),
 };
 
 export const hasPage = (slug: string): boolean => slug in PAGES;

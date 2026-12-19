@@ -208,4 +208,32 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./server-grouping-grid').then((m) => m.ServerGroupingGrid),
     source: () => text(import('./server-grouping-grid', { with: { loader: 'text' } })),
   },
+  Headless: {
+    load: () => import('./headless').then((m) => m.Headless),
+    source: () => text(import('./headless', { with: { loader: 'text' } })),
+  },
+  Hotkeys: {
+    load: () => import('./hotkeys').then((m) => m.Hotkeys),
+    source: () => text(import('./hotkeys', { with: { loader: 'text' } })),
+  },
+  PerfBench: {
+    load: () => import('./perf-bench').then((m) => m.PerfBench),
+    source: () => text(import('./perf-bench', { with: { loader: 'text' } })),
+  },
+  UrlState: {
+    load: () => import('./url-state').then((m) => m.UrlState),
+    source: () => text(import('./url-state', { with: { loader: 'text' } })),
+  },
+  I18nRtl: {
+    load: () => import('./i18n-rtl').then((m) => m.I18nRtl),
+    source: () => text(import('./i18n-rtl', { with: { loader: 'text' } })),
+  },
+  Theming: {
+    load: () => import('./theming').then((m) => m.Theming),
+    source: () => text(import('./theming', { with: { loader: 'text' } })),
+  },
+  CustomTheme: {
+    load: () => import('./custom-theme').then((m) => m.CustomTheme),
+    source: () => text(import('./custom-theme', { with: { loader: 'text' } })),
+  },
 };
