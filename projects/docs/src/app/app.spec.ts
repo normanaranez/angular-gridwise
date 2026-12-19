@@ -22,7 +22,14 @@ describe('docs app', () => {
 
   it('shows the home page at the site root, full width with no docs sidebar', async () => {
     // The landing sections mount only near the viewport; keep them as placeholders here.
-    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('IntersectionObserver', class {
+      observe() {
+        // never reports: the sections stay placeholders
+      }
+      disconnect() {
+        // nothing to stop
+      }
+    });
     await renderAt('/');
     expect(await screen.findByRole('heading', { level: 1, name: 'The fast, flexible Angular data grid' }, { timeout: 10_000 })).toBeTruthy();
     expect(TestBed.inject(Location).path()).toBe('/');

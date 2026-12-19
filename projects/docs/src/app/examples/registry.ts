@@ -236,4 +236,8 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./custom-theme').then((m) => m.CustomTheme),
     source: () => text(import('./custom-theme', { with: { loader: 'text' } })),
   },
+  QuickStart: {
+    load: () => import('./quick-start').then((m) => m.QuickStart),
+    source: () => text(import('./quick-start', { with: { loader: 'text' } })),
+  },
 };

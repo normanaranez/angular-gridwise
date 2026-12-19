@@ -13,7 +13,9 @@ function stubObserver() {
       this.entry = { cb, disconnected: false };
       observers.push(this.entry);
     }
-    observe() {}
+    observe() {
+      // entries come from enter()
+    }
     disconnect() {
       this.entry.disconnected = true;
     }
