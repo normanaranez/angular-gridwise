@@ -77,6 +77,7 @@ import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
 import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { Announcer } from './components/Announcer';
 import { FilterChips } from './features/filter/FilterChips';
@@ -488,8 +489,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   private readonly systemColumns = computed(() => {
     const cols: GridColumnDef<TData>[] = [];
-    // Angular: the drag (rowDrag) and expand (renderDetail) columns come with 4c.
+    // Angular: the drag (rowDrag) column comes with row drag in 4c.
     if (this.checkboxSelectionValue() && this.selectionModeValue() !== 'none') cols.push(createSelectionColumn<TData>());
+    if (this.renderDetail() && !this.treeData()) cols.push(createExpandColumn<TData>());
     return cols;
   });
 
@@ -1028,7 +1030,10 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           if (!f) return;
           if (this.grid.isGroupRow(f.row)) toggleGroupRow(f.row);
           else if (this.treeData() && f.row.getCanExpand()) f.row.toggleExpanded();
-          // Angular: React's detail branch (renderDetail) lands with master-detail in 4c.
+          else if (this.renderDetail()) {
+            const props = this.props();
+            setDetail(this.detailTable(), f.row, !f.row.getIsExpanded(), detailModeOf(props), detailToggleOf(props));
+          }
         }),
       },
     };
@@ -1163,22 +1168,31 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   focus(): void {
     this.scrollEl()?.focus();
   }
-  // Angular: master-detail joins expandAll/collapseAll/setDetailExpanded with Phase 4c.
+  private detailTable(): DetailTable<TData> {
+    return this.grid.table as unknown as DetailTable<TData>;
+  }
   expandAll(): void {
     untracked(() => {
+      const props = this.props();
       if (this.grid.tree) this.grid.tree.expandAll();
       else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(true);
+      else if (props.renderDetail) setAllDetails(this.detailTable(), true, detailModeOf(props), detailToggleOf(props));
     });
   }
   collapseAll(): void {
     untracked(() => {
+      const props = this.props();
       if (this.grid.tree) this.grid.tree.collapseAll();
       else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(false);
+      else if (props.renderDetail) setAllDetails(this.detailTable(), false, detailModeOf(props), detailToggleOf(props));
     });
   }
   setDetailExpanded(rowId: string, expanded: boolean): void {
-    void rowId;
-    void expanded;
+    untracked(() => {
+      const props = this.props();
+      const row = this.grid.table.getCoreRowModel().rowsById[rowId];
+      if (row && props.renderDetail && !this.grid.tree) setDetail(this.detailTable(), row, expanded, detailModeOf(props), detailToggleOf(props));
+    });
   }
   startEditing(rowId: string, columnId: string): void {
     untracked(() => {

@@ -1,10 +1,12 @@
-import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
+import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
+import { ChangeDetectionStrategy, Component, createComponent, EnvironmentInjector, type TemplateRef, viewChild } from '@angular/core'; // Angular
+import { TestBed } from '@angular/core/testing'; // Angular
 import { describe, expect, test, vi } from 'vitest';
 import { act, renderHook } from '../helpers/renderHook'; // Angular
 import { renderGrid as render } from '../helpers/renderGrid'; // Angular
 import { injectDataGrid, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid'; // Angular
 import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
-import type { FetchPageParams, GridColumnDef } from '../../src/lib/types'; // Angular
+import type { FetchPageParams, GridColumnDef, GridRow } from '../../src/lib/types'; // Angular
 
 interface Item {
   id: string;
@@ -19,6 +21,21 @@ const columns: GridColumnDef<Item>[] = [
   { accessorKey: 'a', header: 'A' },
   { accessorKey: 'b', header: 'B' },
 ];
+
+// Angular: React's `renderDetail` function is a template with the row as `$implicit`.
+@Component({
+  selector: 'gw-test-api-detail',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-template #detail let-row><p>Detail {{ row.original.a }}</p></ng-template>`,
+})
+class DetailTemplate {
+  readonly detail = viewChild.required<TemplateRef<{ $implicit: GridRow<Item> }>>('detail');
+}
+function detailTemplate(): TemplateRef<{ $implicit: GridRow<Item> }> {
+  const ref = createComponent(DetailTemplate, { environmentInjector: TestBed.inject(EnvironmentInjector) });
+  ref.changeDetectorRef.detectChanges();
+  return ref.instance.detail();
+}
 
 function renderHeadless(options: Partial<InjectDataGridOptions<Item>> = {}) {
   // Angular: the probe component is an inject function run by renderHook.
@@ -55,8 +72,26 @@ describe('renamed props', () => {
     expect(grid().table.options.enableCellSelection).toBe(false);
   });
 
-  // 4c: detail panels.
-  test.todo('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle');
+  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', async () => {
+    const onDetailExpandedChange = vi.fn();
+    const { fixture } = await render<Item>({
+      columns,
+      data,
+      getRowId: (r) => r.id,
+      height: 300,
+      renderDetail: detailTemplate(),
+      detailExpandMode: 'single',
+      onDetailExpandedChange,
+    });
+    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+    fireEvent.click(arrowOf('1'));
+    await fixture.whenStable(); // Angular
+    fireEvent.click(arrowOf('2'));
+    await fixture.whenStable(); // Angular
+    expect(screen.queryByText('Detail A1')).toBeNull();
+    expect(screen.getByText('Detail A2')).toBeInTheDocument();
+    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
+  });
 
   test('loadMoreThreshold asks for the next page earlier', async () => {
     const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));

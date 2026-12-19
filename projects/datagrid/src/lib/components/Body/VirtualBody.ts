@@ -39,7 +39,9 @@ export const LOADING_MORE_ROWS = 3;
             }
           </div>
         } @else {
-          <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="ui.grid.selection.isSelected(row.id)"></div>
+          <div gw-row [row]="row" [index]="item.index" [start]="item.start" [selected]="ui.grid.selection.isSelected(row.id)"
+            [detail]="!!ui.props().renderDetail && row.getCanExpand() && row.getIsExpanded()"
+          ></div>
         }
       } @else {
         <div gw-skeleton-row [start]="item.start" [index]="item.index"></div>

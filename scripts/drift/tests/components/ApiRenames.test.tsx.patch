@@ -1,10 +1,12 @@
 diff --git a/react b/angular
-index 273988a..7618d26 100644
+index 273988a..9c0ff62 100644
 --- a/react
 +++ b/angular
-@@ -1,7 +1,10 @@
+@@ -1,7 +1,12 @@
 -import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-+import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
++import { ChangeDetectionStrategy, Component, createComponent, EnvironmentInjector, type TemplateRef, viewChild } from '@angular/core'; // Angular
++import { TestBed } from '@angular/core/testing'; // Angular
  import { describe, expect, test, vi } from 'vitest';
 -import { createRef } from 'react';
 -import { DataGrid, useDataGrid, type DataGridRef, type DataGridInstance, type FetchPageParams, type GridColumnDef, type UseDataGridOptions } from '../../src/lib';
@@ -12,11 +14,11 @@ index 273988a..7618d26 100644
 +import { renderGrid as render } from '../helpers/renderGrid'; // Angular
 +import { injectDataGrid, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid'; // Angular
 +import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
-+import type { FetchPageParams, GridColumnDef } from '../../src/lib/types'; // Angular
++import type { FetchPageParams, GridColumnDef, GridRow } from '../../src/lib/types'; // Angular
  
  interface Item {
    id: string;
-@@ -17,14 +20,10 @@ const columns: GridColumnDef<Item>[] = [
+@@ -17,14 +22,25 @@ const columns: GridColumnDef<Item>[] = [
    { accessorKey: 'b', header: 'B' },
  ];
  
@@ -28,6 +30,21 @@ index 273988a..7618d26 100644
 -  }
 -  render(<Probe />);
 -  return () => current.grid!;
++// Angular: React's `renderDetail` function is a template with the row as `$implicit`.
++@Component({
++  selector: 'gw-test-api-detail',
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  template: `<ng-template #detail let-row><p>Detail {{ row.original.a }}</p></ng-template>`,
++})
++class DetailTemplate {
++  readonly detail = viewChild.required<TemplateRef<{ $implicit: GridRow<Item> }>>('detail');
++}
++function detailTemplate(): TemplateRef<{ $implicit: GridRow<Item> }> {
++  const ref = createComponent(DetailTemplate, { environmentInjector: TestBed.inject(EnvironmentInjector) });
++  ref.changeDetectorRef.detectChanges();
++  return ref.instance.detail();
++}
++
 +function renderHeadless(options: Partial<InjectDataGridOptions<Item>> = {}) {
 +  // Angular: the probe component is an inject function run by renderHook.
 +  const { result } = renderHook(() => injectDataGrid<Item>(() => ({ columns, data, getRowId: (r) => r.id, ...options })));
@@ -35,12 +52,13 @@ index 273988a..7618d26 100644
  }
  
  describe('column events use the onXChange names', () => {
-@@ -56,61 +55,50 @@ describe('renamed props', () => {
+@@ -56,22 +72,22 @@ describe('renamed props', () => {
      expect(grid().table.options.enableCellSelection).toBe(false);
    });
  
 -  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', () => {
--    const onDetailExpandedChange = vi.fn();
++  test('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle', async () => {
+     const onDetailExpandedChange = vi.fn();
 -    render(
 -      <DataGrid<Item>
 -        columns={columns}
@@ -52,16 +70,24 @@ index 273988a..7618d26 100644
 -        onDetailExpandedChange={onDetailExpandedChange}
 -      />,
 -    );
--    const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
--    fireEvent.click(arrowOf('1'));
--    fireEvent.click(arrowOf('2'));
--    expect(screen.queryByText('Detail A1')).toBeNull();
--    expect(screen.getByText('Detail A2')).toBeInTheDocument();
--    expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
--  });
-+  // 4c: detail panels.
-+  test.todo('detailExpandMode and onDetailExpandedChange work like expandMode and onDetailToggle');
- 
++    const { fixture } = await render<Item>({
++      columns,
++      data,
++      getRowId: (r) => r.id,
++      height: 300,
++      renderDetail: detailTemplate(),
++      detailExpandMode: 'single',
++      onDetailExpandedChange,
++    });
+     const arrowOf = (id: string) => within(document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!).getByRole('button', { name: /Expand row|Collapse row/ });
+     fireEvent.click(arrowOf('1'));
++    await fixture.whenStable(); // Angular
+     fireEvent.click(arrowOf('2'));
++    await fixture.whenStable(); // Angular
+     expect(screen.queryByText('Detail A1')).toBeNull();
+     expect(screen.getByText('Detail A2')).toBeInTheDocument();
+     expect(onDetailExpandedChange.mock.calls.map(([row, open]) => `${row.id}:${open}`)).toEqual(['1:true', '1:false', '2:true']);
+@@ -80,37 +96,44 @@ describe('renamed props', () => {
    test('loadMoreThreshold asks for the next page earlier', async () => {
      const page = (start: number) => Array.from({ length: 60 }, (_, i) => ({ id: String(start + i), a: `A${start + i}`, b: '' }));
      const fetchPage = vi.fn(async (p: FetchPageParams<number>) => ({ rows: page(p.pageParam ?? 0), nextCursor: (p.pageParam ?? 0) + 60 }));
@@ -117,7 +143,7 @@ index 273988a..7618d26 100644
      const allowed = fireEvent.keyDown(screen.getByRole('grid'), { key: 'R', code: 'KeyR', ctrlKey: true, shiftKey: true });
      expect(allowed).toBe(false);
      await waitFor(() => expect(screen.getByRole('gridcell', { name: 'A1' }).className).toMatch(/text-right|justify-end/));
-@@ -130,22 +118,22 @@ describe('getFilterOptions context', () => {
+@@ -130,22 +153,22 @@ describe('getFilterOptions context', () => {
      ];
      const bFilter = { id: 'b', value: { kind: 'text' as const, op: 'contains' as const, value: 'B' } };
      const aFilter = { id: 'a', value: { kind: 'set' as const, values: ['A1'] } };
@@ -149,7 +175,7 @@ index 273988a..7618d26 100644
      await waitFor(() => expect(seen.signal?.aborted).toBe(true));
    });
  });
-@@ -153,25 +141,26 @@ describe('getFilterOptions context', () => {
+@@ -153,25 +176,26 @@ describe('getFilterOptions context', () => {
  describe('getFilterOptions context stays current', () => {
    test('an open set filter asks again when another filter or the search changes', async () => {
      const getFilterOptions = vi.fn((_id: string, _ctx: { columnFilters: unknown; globalFilter: string }) => ['A1', 'A2']);
