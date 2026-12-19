@@ -366,7 +366,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `onCellEdit` | function input `onCellEdit` (returns a promise for async save) | ☐ todo |
 | `onCellsEdit` | function input `onCellsEdit` (returns a promise for async save) | ☐ todo |
 | `editMode` | input `editMode` | ☐ todo |
-| `renderDetail` | input `renderDetail` (`TemplateRef<{ $implicit: GridRow }>`); the `<ng-template gwDetail let-row>` directive awaits approval | ◐ input done (4c); directive pending |
+| `renderDetail` | input `renderDetail` (`TemplateRef<{ $implicit: GridRow }>`) or `<ng-template gwDetail let-row>` (`DataGridDetail`, approved 2026-12-19; the input wins) | ☑ done (4c) |
 | `hasDetail` | function input `hasDetail` | ☑ done (4c) |
 | `detailHeight` | input `detailHeight` | ☑ done (4c) |
 | `detailExpandMode` | input `detailExpandMode` | ☑ done (4c) |
@@ -502,7 +502,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 
 Every React test has an Angular twin with the same name and assertions.
 
-Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `SelectionColumn.spec.ts`, `DataGridRef.spec.ts` (the shell, the selection column and the instance methods, beyond what the twins cover), `DataGridTypes.spec.ts` (template type inference for outputs), `zone.spec.ts` (the grid under Zone.js), `tests/helpers/renderGrid.spec.ts` (the `render(<DataGrid>)` helper), `tests/helpers/renderHook.spec.ts` (the RTL-shaped `renderHook`/`act` helper), `tests/unit/warnOnce.spec.ts`, `tests/unit/injectGridConfig.spec.ts` (teardown), `tests/unit/injectServerGroups.spec.ts` (React covers it through `<DataGrid>`), `tests/unit/treeColumns.spec.ts` and `tests/unit/injectDataGrid.spec.ts` (React covers it through `<DataGrid>`; plus the signal contract and NG0203). Phase 4b: `Keyboard.spec.ts` (navigation keys, copy, align keys, two grids), `Popover.spec.ts` (Escape, outside press, own portal, destroy), `ColumnFilter.spec.ts`, `Toolbar.spec.ts` (`gwToolbar`, typing in the search box, the shortcuts dialog), `Sidebar.spec.ts` and `ColumnDrag.spec.ts` (the keyboard drag bridge and drop-list membership).
+Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `SelectionColumn.spec.ts`, `DataGridRef.spec.ts` (the shell, the selection column and the instance methods, beyond what the twins cover), `DataGridTypes.spec.ts` (template type inference for outputs), `zone.spec.ts` (the grid under Zone.js), `tests/helpers/renderGrid.spec.ts` (the `render(<DataGrid>)` helper), `tests/helpers/renderHook.spec.ts` (the RTL-shaped `renderHook`/`act` helper), `tests/unit/warnOnce.spec.ts`, `tests/unit/injectGridConfig.spec.ts` (teardown), `tests/unit/injectServerGroups.spec.ts` (React covers it through `<DataGrid>`), `tests/unit/treeColumns.spec.ts` and `tests/unit/injectDataGrid.spec.ts` (React covers it through `<DataGrid>`; plus the signal contract and NG0203). Phase 4b: `Keyboard.spec.ts` (navigation keys, copy, align keys, two grids), `Popover.spec.ts` (Escape, outside press, own portal, destroy), `ColumnFilter.spec.ts`, `Toolbar.spec.ts` (`gwToolbar`, typing in the search box, the shortcuts dialog), `Sidebar.spec.ts` and `ColumnDrag.spec.ts` (the keyboard drag bridge and drop-list membership). Phase 4c: `GroupPanel.spec.ts` (chip keyboard bridge, drops across two grids), `RowDragLifecycle.spec.ts` (destroy mid-drag, rows leaving the data) and `DetailTemplate.spec.ts` (`gwDetail`).
 
 | React | `it`/`test` | Angular twin | Phase | Status |
 | --- | --- | --- | --- | --- |

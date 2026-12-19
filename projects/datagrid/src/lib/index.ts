@@ -11,8 +11,8 @@ export type * from './publicTypes';
 
 export { DataGridThemeProvider, provideDataGridTheme } from './theme/ThemeProvider';
 export type { ThemeContextValue } from './theme/ThemeProvider';
-export { DataGridEmptyState, DataGridLoadingState, DataGridErrorState, DataGridToolbar } from './components/templates';
-export type { DataGridErrorStateContext, DataGridToolbarContext } from './components/templates';
+export { DataGridEmptyState, DataGridLoadingState, DataGridErrorState, DataGridToolbar, DataGridDetail } from './components/templates';
+export type { DataGridErrorStateContext, DataGridToolbarContext, DataGridDetailContext } from './components/templates';
 export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
 export type { ThemeName } from './theme/presets';
 export { defaultDensity } from './theme/tokens';

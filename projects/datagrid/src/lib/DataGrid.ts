@@ -51,7 +51,7 @@ import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
-import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
+import { DataGridDetail, DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
 import { Toolbar } from './components/Toolbar/Toolbar';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
@@ -377,6 +377,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly errorTemplate = computed(() => this.errorState() ?? this.errorContent()?.template);
   private readonly toolbarContent = contentChild(DataGridToolbar);
   protected readonly toolbarTemplate = computed(() => this.toolbar() ?? this.toolbarContent()?.template);
+  private readonly detailContent = contentChild<DataGridDetail<TData>>(DataGridDetail);
+  /** The detail panel template: the `renderDetail` input wins over a `gwDetail` template. */
+  private readonly detailTemplate = computed(() => this.renderDetail() ?? this.detailContent()?.template);
   protected readonly viewsEnabled = computed(() => !!this.storage() || !!this.builtInViews()?.length || this.sidebarTabs().includes('views'));
 
   /* -------------------------------- props -------------------------------- */
@@ -464,7 +467,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     onCellEdit: this.onCellEdit(),
     onCellsEdit: this.onCellsEdit(),
     editMode: this.editMode(),
-    renderDetail: this.renderDetail(),
+    renderDetail: this.detailTemplate(),
     hasDetail: this.hasDetail(),
     detailHeight: this.detailHeight(),
     detailExpandMode: this.detailExpandMode(),
@@ -498,7 +501,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     const cols: GridColumnDef<TData>[] = [];
     if (this.rowDrag()) cols.push(createDragColumn<TData>());
     if (this.checkboxSelectionValue() && this.selectionModeValue() !== 'none') cols.push(createSelectionColumn<TData>());
-    if (this.renderDetail() && !this.treeData()) cols.push(createExpandColumn<TData>());
+    if (this.detailTemplate() && !this.treeData()) cols.push(createExpandColumn<TData>());
     return cols;
   });
 
@@ -564,7 +567,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     () => this.scrollEl(),
     () => [this.pinnedTopCount(), this.pinnedBottomCount(), !!this.showFooterTotals(), this.headerRowCount()],
   );
-  private readonly dynamicRowHeightValue = computed(() => !!this.dynamicRowHeight() || !!this.renderDetail());
+  private readonly dynamicRowHeightValue = computed(() => !!this.dynamicRowHeight() || !!this.detailTemplate());
 
   private readonly virtualizers = injectGridVirtualizer(() => {
     const rows = this.grid.rows;
@@ -1037,7 +1040,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           if (!f) return;
           if (this.grid.isGroupRow(f.row)) toggleGroupRow(f.row);
           else if (this.treeData() && f.row.getCanExpand()) f.row.toggleExpanded();
-          else if (this.renderDetail()) {
+          else if (this.detailTemplate()) {
             const props = this.props();
             setDetail(this.detailTable(), f.row, !f.row.getIsExpanded(), detailModeOf(props), detailToggleOf(props));
           }
