@@ -11,7 +11,8 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `projects/datagrid/` | The published library (`ng build datagrid` → `dist/datagrid`) |
 | `projects/datagrid/src/lib/types.ts` | Public inputs and types. **Any change here is a public API change** |
 | `projects/datagrid/headless/`, `angular-query/` | Secondary entry points (`@gridwise/angular/headless`, `/angular-query`) |
-| `projects/datagrid/tests/{unit,components,contracts,ssr}` | Vitest + Angular Testing Library (jsdom), run by `ng test` |
+| `projects/datagrid/schematics/` | The `ng add` schematic (CommonJS, built into `dist/datagrid/schematics` by `scripts/build-schematics.mjs`) |
+| `projects/datagrid/tests/{unit,components,contracts,ssr,schematics}` | Vitest + Angular Testing Library (jsdom), run by `ng test`; `ssr` and `schematics` run in plain Node against `dist` |
 | `projects/docs/` | Docs site (Angular + Router + Markdown), deployed to https://normanaranez.github.io/angular-gridwise/ |
 | `projects/repro-template/` | Minimal app for bug reports; builds against `dist/datagrid`, not source |
 | `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
@@ -47,8 +48,9 @@ Run from the repo root.
 | `pnpm ng test datagrid --watch=false [--include tests/unit/x.spec.ts]` | Library tests; pass a file while iterating |
 | `pnpm typecheck` | Library, its tests and the docs with `tsc` |
 | `pnpm lint` | angular-eslint on every project |
-| `pnpm test` | Library and docs tests, then `pnpm test:ssr` |
+| `pnpm test` | Library and docs tests, then `pnpm test:ssr` and `pnpm test:schematics` |
 | `pnpm test:ssr` | Server rendering against `dist/datagrid` (run `pnpm build:lib` first) |
+| `pnpm test:schematics` | `ng add` against `dist/datagrid/schematics` (run `pnpm build:lib` first) |
 | `pnpm build` | Library (`dist/datagrid`, incl. `styles.css`), then docs |
 | `pnpm size` | Bundle budgets in `.size-limit.json` |
 | `pnpm check:drift` | Copied files still match React at the pinned commit |
@@ -127,3 +129,4 @@ Angular port:
 - 2026-12-19: Chromium fires `blur`/`focusout` on a focused element that is removed from the DOM, and Angular removes a view's DOM *before* its listeners, so a handler runs for an element that is going away (`isConnected` is still true at that moment). React never sees these: it ignores events during its commit. The cell editor saved its draft when its row scrolled out of the virtual window; jsdom fires nothing on removal, so only an e2e caught it. Defer such commits a microtask and check `isConnected`.
 - 2026-12-19: `scripts/core-drift.json` checks verbatim (`same`) files byte for byte: an Angular-only helper added to one (`components/layout.ts`) fails `check:drift`. Put Angular-only helpers in their own file (`components/rows.ts`).
 - 2026-12-19: Tailwind v4 scans the directory it runs in as well as `@source`. `build:lib` ran it from the repo root, so `dist/datagrid/styles.css` shipped the docs app's classes (5.07 kB against React's 4.5 kB budget). It now runs inside `projects/datagrid`, as React's build runs inside its package; `buildOutput.spec.ts` checks for docs-only classes (it builds the names at run time, since the package's tests are scanned too).
+- 2026-12-19: The Angular CLI looks for `angular.json` from its own install path as well as the working directory, so this repo's `ng new` refuses to run anywhere ("not available … inside a workspace"), even in the scratchpad. To try `ng add` through the real CLI, link `dist/datagrid` as `node_modules/@gridwise/angular` and run `ng generate @gridwise/angular:ng-add --project docs --dry-run` here (remove the link after). The workspace package's own manifest has no `./package.json` export, which the CLI needs; the built one has it.

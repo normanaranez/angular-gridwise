@@ -11,8 +11,8 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | What | React | Angular |
 | --- | --- | --- |
 | Library source | 107 files, 14,353 lines | ◐ 55 files: the core and the headless `injectDataGrid` with its `inject*` functions, drift-checked (`pnpm check:drift`) |
-| Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
-| Exports | 228 across the 3 JS entries | ◐ 223 (109 main, 114 headless): every export but the components and `./angular-query` (Phase 4) |
+| Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ☑ 4 (`.`, `./headless`, `./angular-query`, `./styles.css`); plus the `ng add` schematic (4e) |
+| Exports | 228 across the 3 JS entries | ◐ the core and headless exports, the components (4a–4d) and the 3 `./angular-query` exports (4e) |
 | `DataGrid` props | 86 | ◐ every prop is an input or output (4a); a feature row turns ☑ when its UI renders |
 | `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
@@ -286,9 +286,10 @@ Anything in React that looks like a bug is listed here and asked about, never si
 
 | React | Kind | Defined in | Angular | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| `GridInfiniteQuery` | type | `src/reactQuery.ts` | `GridInfiniteQuery` | 4 | ☐ todo |
-| `useGridInfiniteQuery` | hook | `src/reactQuery.ts` | `injectGridInfiniteQuery` | 4 | ☐ todo |
-| `UseGridInfiniteQueryOptions` | type | `src/reactQuery.ts` | `InjectGridInfiniteQueryOptions` | 4 | ☐ todo |
+| `GridInfiniteQuery` | type | `src/reactQuery.ts` | `GridInfiniteQuery` | 4e | ☑ done: `dataSource` is a `Signal`; `gridProps` became `gridHandlers` (`sortChange`, `filterChange`) for the outputs |
+| `useGridInfiniteQuery` | hook | `src/reactQuery.ts` | `injectGridInfiniteQuery` | 4e | ☑ done: takes an options function (TanStack Angular's convention) and an optional `injector` |
+| `UseGridInfiniteQueryOptions` | type | `src/reactQuery.ts` | `InjectGridInfiniteQueryOptions` | 4e | ☑ done |
+| — (Angular only) | schematic | — | `ng add @gridwise/angular [--project]` (`schematics/ng-add`) | 4e | ☑ done: adds `@gridwise/angular/styles.css` to the app's build (and test, when it lists styles) styles; `tests/schematics/ngAdd.test.ts` |
 
 ## `DataGrid` props → inputs, outputs and templates
 
@@ -555,7 +556,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/Pagination.test.tsx` | 25 | `projects/datagrid/tests/components/Pagination.spec.ts` | 4c | ☑ done (`patch`); Angular-only: an empty grid shows an empty range and disables the page buttons |
 | `tests/components/PasteClear.test.tsx` | 8 | `projects/datagrid/tests/components/PasteClear.spec.ts` | 4d | ☑ 8 of 8 (`patch`). Angular-only: the paste-binding warning; `MasterDetail.spec.ts` "paste into a nested grid edits only the nested grid" |
 | `tests/components/PinnedRows.test.tsx` | 7 | `projects/datagrid/tests/components/PinnedRows.spec.ts` | 4c | ☑ done (`patch`) |
-| `tests/components/ReactQueryAdapter.test.tsx` | 1 | `projects/datagrid/tests/components/ReactQueryAdapter.spec.ts` | 4 | ☐ todo |
+| `tests/components/ReactQueryAdapter.test.tsx` | 1 | `projects/datagrid/tests/components/ReactQueryAdapter.spec.ts` | 4e | ☑ done (`patch`). Angular-only: `AngularQueryAdapter.spec.ts` (sort and filter refetch from page 1, one fetch per page, a re-keying signal, NG0203, a rendered grid) |
 | `tests/components/RowDrag.test.tsx` | 22 | `projects/datagrid/tests/components/RowDrag.spec.ts` | 4c | ☑ done (`patch`); Angular-only lifecycle spec `RowDragLifecycle.spec.ts` |
 | `tests/components/RowEditing.test.tsx` | 11 | `projects/datagrid/tests/components/RowEditing.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/RowGrouping.test.tsx` | 26 | `projects/datagrid/tests/components/RowGrouping.spec.ts` | 4c | ☑ done (`patch`) |
