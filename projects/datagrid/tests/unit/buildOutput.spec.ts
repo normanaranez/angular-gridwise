@@ -30,6 +30,17 @@ describe.runIf(built)('build output', () => {
     for (const cls of docsOnly) expect(css).not.toContain(cls);
   });
 
+  it('ships the ng add schematic as CommonJS next to its collection', () => {
+    expect(JSON.parse(read('package.json')).schematics).toBe('./schematics/collection.json');
+    expect(JSON.parse(read('schematics/package.json')).type).toBe('commonjs');
+    expect(read('schematics/ng-add/index.js')).toContain('exports.ngAdd');
+    expect(JSON.parse(read('schematics/ng-add/schema.json')).properties.project.type).toBe('string');
+  });
+
+  it('main bundle does not import the angular-query adapter', () => {
+    expect(read('fesm2022/gridwise-angular.mjs')).not.toContain('@tanstack/angular-query');
+  });
+
   it('headless bundle does not import the angular-query adapter', () => {
     expect(read('fesm2022/gridwise-angular-headless.mjs')).not.toContain('@tanstack/angular-query');
   });

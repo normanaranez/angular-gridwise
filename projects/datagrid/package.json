@@ -40,6 +40,10 @@
     }
   ],
   "type": "module",
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
+  },
   "exports": {
     ".": "./src/public-api.ts",
     "./headless": "./headless/public-api.ts",

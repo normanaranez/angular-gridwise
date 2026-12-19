@@ -82,4 +82,13 @@ try {
   console.error(`✘ esbuild could not bundle the installed package:\n${e.errors?.map((x) => x.text).join('\n') ?? e}`);
   process.exit(1);
 }
-console.log(`Packed ${name} resolves: ${[...entries, ...css].join(', ')}`);
+// `ng add` reads the installed package's `schematics` field and loads the factory the collection names.
+const installed = join(work, 'node_modules', ...name.split('/'));
+const { schematics } = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
+const collection = join(installed, schematics);
+const [file, exported] = JSON.parse(readFileSync(collection, 'utf8')).schematics['ng-add'].factory.split('#');
+if (typeof createRequire(collection)(join(dirname(collection), file))[exported] !== 'function') {
+  console.error(`✘ ng add: ${schematics} names ${file}#${exported}, which the installed package does not export`);
+  process.exit(1);
+}
+console.log(`Packed ${name} resolves: ${[...entries, ...css].join(', ')}, and its ng add schematic loads`);

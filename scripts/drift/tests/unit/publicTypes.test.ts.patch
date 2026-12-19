@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 49f4f51..b9b67be 100644
+index 49f4f51..cadbb3e 100644
 --- a/react
 +++ b/angular
 @@ -1,6 +1,6 @@
@@ -7,21 +7,19 @@ index 49f4f51..b9b67be 100644
 -import type { DataGridProps, FetchPage, FetchPageParams, FilterItem, GridActions, GridConfig, GridView, UseDataGridOptions } from '../../src/lib';
 -import type { UseGridInfiniteQueryOptions } from '../../src/lib/reactQuery';
 +import type { DataGridProps, FetchPage, FetchPageParams, FilterItem, GridActions, GridConfig, GridView, InjectDataGridOptions } from '../../src/lib';
-+// Angular: Phase 4 — UseGridInfiniteQueryOptions comes with the angular-query entry.
++import type { InjectGridInfiniteQueryOptions } from '../../angular-query/public-api'; // Angular: renamed
  
  interface Item {
    id: string;
-@@ -10,8 +10,8 @@ interface Item {
+@@ -10,7 +10,7 @@ interface Item {
  test('fetchPage accepts a function with a typed cursor', () => {
    const byOffset: FetchPage<Item, number> = async (p: FetchPageParams<number>) => ({ rows: [], nextCursor: (p.pageParam ?? 0) + 1 });
    const props: Pick<DataGridProps<Item>, 'fetchPage'> = { fetchPage: byOffset };
 -  const query: Pick<UseGridInfiniteQueryOptions<Item>, 'fetchPage'> = { fetchPage: byOffset };
--  expect(props.fetchPage).toBe(query.fetchPage);
-+  // Angular: Phase 4 — const query: Pick<UseGridInfiniteQueryOptions<Item>, 'fetchPage'> = { fetchPage: byOffset };
-+  expect(props.fetchPage).toBe(byOffset); // Angular: Phase 4 — React compares with query.fetchPage
++  const query: Pick<InjectGridInfiniteQueryOptions<Item>, 'fetchPage'> = { fetchPage: byOffset };
+   expect(props.fetchPage).toBe(query.fetchPage);
  });
  
- test('filter values are typed, so a bare string is a type error', () => {
 @@ -24,8 +24,8 @@ test('filter values are typed, so a bare string is a type error', () => {
    expect([ok, bad].length).toBe(2);
  });
