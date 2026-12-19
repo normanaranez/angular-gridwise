@@ -20,6 +20,8 @@ test('the cell editing page has no axe violations with an editor open and with a
   const grid = page.locator('section', { has: page.getByRole('heading', { name: 'CellEditing', exact: true }) }).getByRole('grid');
   const salary = grid.locator('[data-row-id="p1"] [role="gridcell"][data-col-id="salary"]');
   await salary.click();
+  // Angular takes the focused cell on the next frame (React: in the click); its roving tabindex shows it.
+  await expect(salary).toHaveAttribute('tabindex', '0');
   await page.keyboard.press('Enter');
   const editor = grid.getByRole('textbox', { name: 'Edit Salary' });
   await expect(editor).toBeFocused();

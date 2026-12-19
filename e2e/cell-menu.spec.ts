@@ -24,7 +24,10 @@ test('right-click opens the cell menu, Copy writes the clipboard, Escape closes 
 
 test('Shift+F10 opens the menu on the focused cell', async ({ page }) => {
   const grid = await openExample(page, PATH, 'CellMenu');
-  await grid.locator('[role="gridcell"][data-col-id="lastName"]').first().click();
+  const cell = grid.locator('[role="gridcell"][data-col-id="lastName"]').first();
+  await cell.click();
+  // Angular takes the focused cell on the next frame (React: in the click); its roving tabindex shows it.
+  await expect(cell).toHaveAttribute('tabindex', '0');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Shift+F10');
   await expect(page.getByRole('menu')).toBeVisible();
