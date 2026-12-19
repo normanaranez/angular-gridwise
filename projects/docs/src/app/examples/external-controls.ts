@@ -27,10 +27,11 @@ const panels: { tab: SidebarTab; label: string }[] = [
         <button type="button" [class]="btn" [disabled]="!state().canUndo" (click)="grid().undo()">Undo</button>
         <button type="button" [class]="btn" [disabled]="!state().canRedo" (click)="grid().redo()">Redo</button>
         <select aria-label="Saved view" class="rounded-md border border-zinc-300 bg-transparent px-2 py-1 text-sm dark:border-zinc-700"
-          [value]="state().activeViewId" (change)="applyView($any($event.target).value)">
-          <option value="">No view</option>
+          (change)="applyView($any($event.target).value)">
+          <!-- [selected] per option, not [value] on the select: a new view's option renders after the select's value is set. -->
+          <option value="" [selected]="!state().activeViewId">No view</option>
           @for (v of state().views; track v.id) {
-            <option [value]="v.id">{{ v.name }}</option>
+            <option [value]="v.id" [selected]="v.id === state().activeViewId">{{ v.name }}</option>
           }
         </select>
         <button type="button" [class]="btn" (click)="saveView()">Save view</button>
