@@ -6,11 +6,13 @@ Tailwind CSS. It is the Angular member of the GridWise family, next to
 [`@gridwise/react`](https://github.com/normanaranez/react-gridwise) and
 [`@gridwise/vue`](https://github.com/normanaranez/vue-gridwise).
 
-> **Status: port in progress.** The package is not on npm yet. It will be released once it matches
-> `@gridwise/react` feature for feature, test for test. Progress is tracked in
-> [`docs/FEATURE_PARITY.md`](docs/FEATURE_PARITY.md).
+> **Status: 0.x, early release.** Every feature of `@gridwise/react` 4.6.1 is ported and tested; the final
+> sign-off is still under way, so the API may change before 1.0 (on `0.x`, breaking changes are minor
+> versions). Progress is tracked in [`docs/FEATURE_PARITY.md`](docs/FEATURE_PARITY.md).
 
-## Install (once released)
+Docs and live examples: https://normanaranez.github.io/angular-gridwise/
+
+## Install
 
 ```sh
 ng add @gridwise/angular

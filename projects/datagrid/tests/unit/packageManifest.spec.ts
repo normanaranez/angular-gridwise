@@ -3,12 +3,16 @@ import { resolve } from 'node:path';
 
 const pkg = JSON.parse(readFileSync(resolve('projects/datagrid/package.json'), 'utf8'));
 
-it('stays private until 0.1.0 is released on request', () => {
-  expect(pkg.private).toBe(true);
+// Released on request (2026-12-19): the first npm version is a 0.x partial release, before the Phase 6 sign-off.
+it('is public on npm, with public access', () => {
+  expect(pkg.private).toBeUndefined();
+  expect(pkg.publishConfig.access).toBe('public');
 });
 
-it('is @gridwise/angular 0.1.0, MIT, ESM', () => {
-  expect([pkg.name, pkg.version, pkg.license, pkg.type]).toEqual(['@gridwise/angular', '0.1.0', 'MIT', 'module']);
+// Changesets bumps the version in the Version Packages PR, so only the 0.x line is pinned here.
+it('is @gridwise/angular 0.x, MIT, ESM', () => {
+  expect([pkg.name, pkg.license, pkg.type]).toEqual(['@gridwise/angular', 'MIT', 'module']);
+  expect(pkg.version).toMatch(/^0\.\d+\.\d+$/);
 });
 
 it('peers on Angular 22+ and optionally angular-query', () => {
