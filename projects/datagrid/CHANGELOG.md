@@ -1,5 +1,17 @@
 # @gridwise/angular
 
+## 1.0.0
+
+### Major Changes
+
+- [#17](https://github.com/normanaranez/angular-gridwise/pull/17) [`62c857b`](https://github.com/normanaranez/angular-gridwise/commit/62c857b1138795e5d8a6e3ced984cbd73dcd0db5) Thanks [@normanaranez](https://github.com/normanaranez)! - 1.0.0: the first stable version. Every feature, prop and test of `@gridwise/react` 4.6.1 is ported and proven (see `docs/FEATURE_PARITY.md`); from here on the public API follows semantic versioning, so breaking changes come only in a major version. The API has no breaking changes from 0.2.1. One behaviour change: a column header let go with the mouse outside its own run of siblings now moves to the nearest sibling, as in React, where it used to snap back.
+
+### Patch Changes
+
+- [#17](https://github.com/normanaranez/angular-gridwise/pull/17) [`62c857b`](https://github.com/normanaranez/angular-gridwise/commit/62c857b1138795e5d8a6e3ced984cbd73dcd0db5) Thanks [@normanaranez](https://github.com/normanaranez)! - Dragging a column header with the mouse now works across header rows and pinned regions, as in `@gridwise/react`: let go outside its own run of siblings, a column lands at the nearest column with the same parent (a top-level column can pass a column group, and dropping it on a pinned column pins it to that side, unless the column is `pinnable: false`). The checkbox, expand and drag columns and columns that can't move are never targets. Before, such a drop snapped back.
+
+- [#17](https://github.com/normanaranez/angular-gridwise/pull/17) [`62c857b`](https://github.com/normanaranez/angular-gridwise/commit/62c857b1138795e5d8a6e3ced984cbd73dcd0db5) Thanks [@normanaranez](https://github.com/normanaranez)! - `ng add @gridwise/angular` now adds the peer dependency `@angular/cdk` (at `^<major>.0.0` of your app's `@angular/core`) when your app doesn't have it, and installs it. Yarn classic doesn't install peer dependencies, so the grid failed to build there.
+
 ## 0.2.1
 
 ### Patch Changes
