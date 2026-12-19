@@ -7,11 +7,8 @@ import { Cell } from './Cell';
 import { DetailRow } from '../../features/detail/DetailRow';
 import { cellBgColor } from '../../core/format';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
+import { pageOffset } from '../rows';
 
-/** Rows before the current page, so `aria-rowindex` is a row's place in the whole list. */
-function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } | null }): number {
-  return grid.pagination ? grid.pagination.pageIndex * grid.pagination.pageSize : 0;
-}
 
 /**
  * A data row. Angular: React's `children` (group rows replace the cells) is `[cells]="false"` plus projected

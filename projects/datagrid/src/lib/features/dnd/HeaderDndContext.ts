@@ -151,7 +151,9 @@ export class ColumnDndContext {
     if (!cancelled && !e.isPointerOverContainer && pointInside(panel, e.dropPoint)) {
       const rect = { left: e.dropPoint.x, top: e.dropPoint.y, width: 0, height: 0 };
       // React's onDragEnd message, with the panel's id as its label (getLabel falls back to the id; flagged).
-      this.announce(`Dropped column ${this.label(activeId)} at ${this.label(GROUP_PANEL_ID)}.`);
+      // Angular: React says "at __group_panel__" (the panel has no label); the wording matches its drag-over message
+      // (React finding, fixed with approval 2026-12-19).
+      this.announce(`Dropped column ${this.label(activeId)} on the group-by panel.`);
       untracked(() => this.onMove()(activeId, GROUP_PANEL_ID, rect));
       return;
     }

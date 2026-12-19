@@ -181,3 +181,13 @@ package.
 | Server rendering | React effects don't run on the server | `injectRowDrag` and `Announcer` cancel an animation frame only when one is pending | Their destroy hooks run on the server too, where `cancelAnimationFrame` doesn't exist (the new SSR case caught it for every grid) |
 | e2e test page | the docs examples | `__spike/rows` (unlisted): a flat grid with `rowDrag`, or a tree with `?tree=1`, for `e2e/row-drag-pointer.spec.ts`; `__spike/grid?groupPanel=city,age` for `e2e/group-panel.spec.ts` | The examples land in Phase 5; jsdom can't lay out a drag |
 | Bundle budget | — | `DataGrid (all features)` rises from 128 kB to 135 kB (measured 133.62 kB: overage 5.62 kB rounded up + 1 kB) | The pager, pinned rows, group panel, master-detail and row drag |
+
+## Editing (Phase 4d, 2026-12-19)
+
+| Decision | React | Angular | Why |
+| --- | --- | --- | --- |
+| Nested grids with the same row ids (React finding) | `scrollRef.querySelector('[data-row-id="…"] …')` and `closest('[data-row-id]')` | `ownElement(scrollEl, selector)` (`components/rows.ts`) keeps only matches whose nearest `[role=grid],[role=treegrid]` is this grid, for focus, the focused-cell effect, row-drag refocus and the ContextMenu anchor; row drag's `targetAt` ignores rows of a nested grid | Fixed with approval (2026-12-19): in React, ArrowDown from outer row 1 focused a nested grid's row 2, and drops landed on nested rows |
+| `rowDrag` turned off mid-drag (React finding) | the drag keeps its window key handler | `injectRowDrag` ends the drag, with no drop, when `enabled` turns false | Fixed with approval (2026-12-19): React swallowed every key until Tab, Escape or a click |
+| Group panel drop announcement (React finding) | `Dropped column X at __group_panel__.` | `Dropped column X on the group-by panel.`, the wording of React's own drag-over message | Fixed with approval (2026-12-19): the panel has no label, so React spoke its id |
+| Detail panel row number (React finding) | `detailPanel(headerRowCount + index + 1)` | adds the pinned top rows and the page offset, as the row's `aria-rowindex` does | Fixed with approval (2026-12-19): with pinned rows or on page 2+, React's panel named a different row than the one a screen reader announces |
+

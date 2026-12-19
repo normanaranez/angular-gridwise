@@ -50,6 +50,7 @@ import { isSystemColumn } from './core/columns';
 import { fitWidths } from './core/columnTree';
 import { GRID_UI, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
+import { ownElement } from './components/rows';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
@@ -749,9 +750,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         id = (latest[Math.min(fallbackIndex, latest.length - 1)] as (typeof latest)[number]).id;
         table.setFocusedCell(id, columnId);
       }
-      const el = this.scrollEl()?.querySelector<HTMLElement>(
-        `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`,
-      );
+      const el = ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(id)}"] [role="gridcell"][data-col-id="${CSS.escape(columnId)}"]`);
       el?.focus({ preventScroll: true });
     });
   }
@@ -1402,7 +1401,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       locale: grid.locale,
       refocus: (rowId) =>
         requestAnimationFrame(() => {
-          this.scrollEl()?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+          ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
         }),
     };
   });
@@ -1487,7 +1486,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           if (!isGridTarget(e.target, el) || this.grid.editing.active) return;
           const f = this.grid.table.getFocusedCell();
           const anchor = f
-            ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+            ? ownElement(el, `[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
             : null;
           if (!f || !anchor) return;
           e.preventDefault();
@@ -1536,9 +1535,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         const id = requestAnimationFrame(() => {
           // An open editor keeps focus; the cell gets it back when the editor closes.
           if (this.grid.editing.active) return;
-          const el = this.scrollEl()?.querySelector<HTMLElement>(
-            `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`,
-          );
+          const el = ownElement(this.scrollEl(), `[data-row-id="${CSS.escape(focused.row.id)}"] [data-col-id="${CSS.escape(focused.column.id)}"]`);
           el?.focus({ preventScroll: true });
         });
         onCleanup(() => cancelAnimationFrame(id));
