@@ -234,6 +234,9 @@ importers:
         specifier: ^2.3.0
         version: 2.9.1
     devDependencies:
+      '@angular-devkit/schematics':
+        specifier: ^22.3.2
+        version: 22.3.2(chokidar@6.0.0)
       '@angular-eslint/builder':
         specifier: 22.8.0
         version: 22.8.0(chokidar@6.0.0)(eslint@10.17.0(jiti@2.7.0)(supports-color@8.1.1))(typescript@6.0.3)
@@ -267,6 +270,9 @@ importers:
       '@playwright/test':
         specifier: 1.65.2
         version: 1.65.2
+      '@schematics/angular':
+        specifier: ^22.3.2
+        version: 22.3.2(chokidar@6.0.0)
       '@size-limit/preset-small-lib':
         specifier: ^14.3.0
         version: 14.3.0(size-limit@14.3.0)

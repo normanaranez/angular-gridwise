@@ -1,0 +1,18 @@
+/* The `ng add` schematic: CommonJS for the Angular CLI, compiled into dist/datagrid/schematics by scripts/build-schematics.mjs. */
+{
+  "compilerOptions": {
+    "rootDir": "schematics",
+    "outDir": "../../dist/datagrid/schematics",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "target": "es2022",
+    "lib": ["es2022"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "declaration": false,
+    "sourceMap": false
+  },
+  "include": ["schematics/**/*.ts"]
+}

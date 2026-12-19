@@ -28,3 +28,8 @@ it('publishes from dist', () => {
 it('marks CSS as the only side effect', () => {
   expect(pkg.sideEffects).toEqual(['**/*.css']);
 });
+
+it('declares the ng add schematic, saved as a dependency', () => {
+  expect(pkg.schematics).toBe('./schematics/collection.json');
+  expect(pkg['ng-add']).toEqual({ save: 'dependencies' });
+});
