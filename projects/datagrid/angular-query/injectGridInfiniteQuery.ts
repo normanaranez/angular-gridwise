@@ -52,6 +52,9 @@ export interface GridInfiniteQuery<TData> {
  *
  * Call it in an injection context (a field initializer or constructor), or pass an `injector`. The options function
  * runs reactively like `injectInfiniteQuery`'s: signals read in it (in `queryKey`, say) re-key the query.
+ *
+ * Under server rendering, Angular Query fetches page 0 on the server (unlike the grid's own `fetchPage` input), so a
+ * `fetchPage` that needs the browser (relative URLs, `window`) should check `isPlatformBrowser` first.
  */
 export function injectGridInfiniteQuery<TData>(
   options: () => InjectGridInfiniteQueryOptions<TData>,
