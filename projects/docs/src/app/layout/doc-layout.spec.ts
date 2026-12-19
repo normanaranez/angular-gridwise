@@ -39,11 +39,12 @@ describe('DocLayout', () => {
     await setup();
     const sidebar = await screen.findByRole('navigation', { name: 'Documentation' });
     const links = within(sidebar).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
-    // Nav order, only the slugs with a page; the Overview and Playground are linked elsewhere until they exist.
+    // Nav order, only the slugs with a page (the Overview is the home route, not a Markdown page).
     // Advanced pages carry a badge after the title.
-    expect(links).toEqual(allPages.filter((p) => p.slug && hasPage(p.slug)).map((p) => (p.advanced ? `${p.title} Advanced` : p.title)));
+    expect(links).toEqual(allPages.filter((p) => hasPage(p.slug)).map((p) => (p.advanced ? `${p.title} Advanced` : p.title)));
+    expect(links[0]).toBe('Overview');
     expect(links).toContain('Getting Started');
-    expect(links).not.toContain('Playground');
+    expect(links).toContain('Playground');
   });
 
   it('builds the table of contents from the page headings', async () => {

@@ -256,4 +256,8 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./tour-tree').then((m) => m.TourTree),
     source: () => text(import('./tour-tree', { with: { loader: 'text' } })),
   },
+  Playground: {
+    load: () => import('./playground').then((m) => m.Playground),
+    source: () => text(import('./playground', { with: { loader: 'text' } })),
+  },
 };

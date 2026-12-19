@@ -14,7 +14,7 @@ export const routes: Routes = [
     component: DocLayout,
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./overview/overview').then((m) => m.Overview) },
-      ...Object.entries(PAGES).filter(([slug]) => slug !== '').map(([slug, source]) => ({ path: slug, component: MarkdownPage, data: { source } })),
+      ...Object.entries(PAGES).map(([slug, source]) => ({ path: slug, component: MarkdownPage, data: { source } })),
       { path: '**', component: NotFound },
     ],
   },
