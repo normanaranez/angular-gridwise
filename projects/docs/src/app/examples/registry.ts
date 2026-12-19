@@ -240,4 +240,20 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./quick-start').then((m) => m.QuickStart),
     source: () => text(import('./quick-start', { with: { loader: 'text' } })),
   },
+  KitchenSink: {
+    load: () => import('./kitchen-sink').then((m) => m.KitchenSink),
+    source: () => text(import('./kitchen-sink', { with: { loader: 'text' } })),
+  },
+  KitchenSinkServer: {
+    load: () => import('./kitchen-sink-server').then((m) => m.KitchenSinkServer),
+    source: () => text(import('./kitchen-sink-server', { with: { loader: 'text' } })),
+  },
+  TourCustom: {
+    load: () => import('./tour-custom').then((m) => m.TourCustom),
+    source: () => text(import('./tour-custom', { with: { loader: 'text' } })),
+  },
+  TourTree: {
+    load: () => import('./tour-tree').then((m) => m.TourTree),
+    source: () => text(import('./tour-tree', { with: { loader: 'text' } })),
+  },
 };
