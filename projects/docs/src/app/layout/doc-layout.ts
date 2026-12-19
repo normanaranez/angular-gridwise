@@ -3,7 +3,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { allPages } from '../nav';
-import { LIB_UNRELEASED } from '../version';
 import { DocsSettings } from '../settings/docs-settings';
 import { SiteFooter } from '../site/site-footer';
 import { SiteHeader } from '../site/site-header';
@@ -24,16 +23,6 @@ import { Toc } from './toc';
         >Skip to content</a
       >
       <gw-site-header [menuOpen]="menuOpen()" (openMenu)="menuOpen.set(true)" />
-      @if (unreleased) {
-        <!-- A labelled section is a landmark: axe requires all content to sit in one. -->
-        <section aria-label="Release status">
-        <p role="note" class="border-b border-line bg-surface px-4 py-2 text-center text-sm text-fg-muted">
-          <strong class="text-heading">Port in progress.</strong> GridWise for Angular is being ported from
-          <a href="https://github.com/normanaranez/react-gridwise" class="font-medium text-link underline underline-offset-2">@gridwise/react</a>
-          and is not on npm yet.
-        </p>
-        </section>
-      }
       <gw-drawer [open]="menuOpen()" (closed)="menuOpen.set(false)" />
       @if (full()) {
         <main id="content" tabindex="-1" class="gw-page-in flex-1 outline-none"><router-outlet /></main>
@@ -56,7 +45,6 @@ export class DocLayout {
   // Created here so the colour mode applies from the first render.
   protected readonly settings = inject(DocsSettings);
   protected readonly menuOpen = signal(false);
-  protected readonly unreleased = LIB_UNRELEASED;
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly path = toSignal(

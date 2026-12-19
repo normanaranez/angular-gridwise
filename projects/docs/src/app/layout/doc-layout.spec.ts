@@ -79,14 +79,11 @@ describe('DocLayout', () => {
     expect(document.activeElement).toBe(screen.getByRole('main'));
   });
 
-  // The site deploys from master before the first release; following the install steps would hit an npm 404.
-  it('says the package is not on npm yet while it is private', async () => {
+  // The package is on npm since 0.2.0; the "not on npm yet" note from before the first release is gone.
+  it('shows no "not on npm yet" note now that the package is released', async () => {
     await setup();
-    const note = screen.getByRole('note');
-    expect(note.textContent).toMatch(/not on npm yet/);
-    expect(within(note).getByRole('link', { name: '@gridwise/react' }).getAttribute('href')).toBe(
-      'https://github.com/normanaranez/react-gridwise',
-    );
+    expect(screen.queryByRole('note')).toBeNull();
+    expect(screen.queryByText(/not on npm yet/)).toBeNull();
   });
 
   it('shows the library version in the header', async () => {
