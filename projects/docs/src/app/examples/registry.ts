@@ -156,4 +156,84 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./empty-loading').then((m) => m.EmptyLoading),
     source: () => text(import('./empty-loading', { with: { loader: 'text' } })),
   },
+  ApiStorage: {
+    load: () => import('./api-storage').then((m) => m.ApiStorage),
+    source: () => text(import('./api-storage', { with: { loader: 'text' } })),
+  },
+  ControlledConfig: {
+    load: () => import('./controlled-config').then((m) => m.ControlledConfig),
+    source: () => text(import('./controlled-config', { with: { loader: 'text' } })),
+  },
+  CellEditing: {
+    load: () => import('./cell-editing').then((m) => m.CellEditing),
+    source: () => text(import('./cell-editing', { with: { loader: 'text' } })),
+  },
+  SpreadsheetEditing: {
+    load: () => import('./spreadsheet-editing').then((m) => m.SpreadsheetEditing),
+    source: () => text(import('./spreadsheet-editing', { with: { loader: 'text' } })),
+  },
+  RowEditing: {
+    load: () => import('./row-editing').then((m) => m.RowEditing),
+    source: () => text(import('./row-editing', { with: { loader: 'text' } })),
+  },
+  CustomEditor: {
+    load: () => import('./custom-editor').then((m) => m.CustomEditor),
+    source: () => text(import('./custom-editor', { with: { loader: 'text' } })),
+  },
+  FillHandle: {
+    load: () => import('./fill-handle').then((m) => m.FillHandle),
+    source: () => text(import('./fill-handle', { with: { loader: 'text' } })),
+  },
+  MasterDetail: {
+    load: () => import('./master-detail').then((m) => m.MasterDetail),
+    source: () => text(import('./master-detail', { with: { loader: 'text' } })),
+  },
+  MasterDetailSingle: {
+    load: () => import('./master-detail-single').then((m) => m.MasterDetailSingle),
+    source: () => text(import('./master-detail-single', { with: { loader: 'text' } })),
+  },
+  MasterDetailForm: {
+    load: () => import('./master-detail-form').then((m) => m.MasterDetailForm),
+    source: () => text(import('./master-detail-form', { with: { loader: 'text' } })),
+  },
+  RowGroupingGrid: {
+    load: () => import('./row-grouping-grid').then((m) => m.RowGroupingGrid),
+    source: () => text(import('./row-grouping-grid', { with: { loader: 'text' } })),
+  },
+  GroupPanelSizes: {
+    load: () => import('./group-panel-sizes').then((m) => m.GroupPanelSizes),
+    source: () => text(import('./group-panel-sizes', { with: { loader: 'text' } })),
+  },
+  ServerGroupingGrid: {
+    load: () => import('./server-grouping-grid').then((m) => m.ServerGroupingGrid),
+    source: () => text(import('./server-grouping-grid', { with: { loader: 'text' } })),
+  },
+  Headless: {
+    load: () => import('./headless').then((m) => m.Headless),
+    source: () => text(import('./headless', { with: { loader: 'text' } })),
+  },
+  Hotkeys: {
+    load: () => import('./hotkeys').then((m) => m.Hotkeys),
+    source: () => text(import('./hotkeys', { with: { loader: 'text' } })),
+  },
+  PerfBench: {
+    load: () => import('./perf-bench').then((m) => m.PerfBench),
+    source: () => text(import('./perf-bench', { with: { loader: 'text' } })),
+  },
+  UrlState: {
+    load: () => import('./url-state').then((m) => m.UrlState),
+    source: () => text(import('./url-state', { with: { loader: 'text' } })),
+  },
+  I18nRtl: {
+    load: () => import('./i18n-rtl').then((m) => m.I18nRtl),
+    source: () => text(import('./i18n-rtl', { with: { loader: 'text' } })),
+  },
+  Theming: {
+    load: () => import('./theming').then((m) => m.Theming),
+    source: () => text(import('./theming', { with: { loader: 'text' } })),
+  },
+  CustomTheme: {
+    load: () => import('./custom-theme').then((m) => m.CustomTheme),
+    source: () => text(import('./custom-theme', { with: { loader: 'text' } })),
+  },
 };

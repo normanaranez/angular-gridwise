@@ -33,6 +33,9 @@ async function setup(base = '/') {
     inputs: { source: () => Promise.resolve(PAGE) },
   });
   await screen.findByRole('heading', { level: 1, name: 'Title' });
+  // Let the example's lazy chunks finish loading: a test that ends first leaves an import running after Vitest tears
+  // the environment down, which fails the run on slower machines (CI).
+  await screen.findByRole('grid', {}, { timeout: 10_000 });
   return view;
 }
 

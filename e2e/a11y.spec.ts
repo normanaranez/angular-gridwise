@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const pages = ['/', '/features/grouped-columns', '/features/pagination', '/features/pinned-rows', '/features/column-colors', '/advanced/fill-handle', '/features/row-drag', '/features/header-menu', '/features/sidebar', '/features/toolbar', '/features/external-controls', '/features/filtering', '/features/row-selection', '/theming', '/advanced/row-grouping', '/advanced/cell-editing', '/advanced/master-detail'];
-// Pages that land in Phase 5b/5c (the landing page, theming and the Advanced pages).
-const later = new Set(['/', '/advanced/fill-handle', '/theming', '/advanced/row-grouping', '/advanced/cell-editing', '/advanced/master-detail']);
+// The landing page lands in Phase 5c.
+const later = new Set(['/']);
 
 for (const path of pages) {
   test(`no axe violations on ${path}`, async ({ page }) => {
@@ -19,7 +19,6 @@ for (const path of pages) {
 }
 
 test('the cell editing page has no axe violations with an editor open and with an error', async ({ page }) => {
-  test.fixme(true, 'the Cell Editing page lands in Phase 5b');
   await page.goto('advanced/cell-editing');
   const grid = page.locator('section', { has: page.getByRole('heading', { name: 'CellEditing', exact: true }) }).getByRole('grid');
   const salary = grid.locator('[data-row-id="p1"] [role="gridcell"][data-col-id="salary"]');

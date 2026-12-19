@@ -44,3 +44,10 @@ test('page links carry the deploy base', async ({ page }) => {
   const link = page.locator('article a[href*="features/external-controls"]').first();
   await expect(link).toHaveAttribute('href', '/angular-gridwise/features/external-controls');
 });
+
+test('the inputs page shows the generated table', async ({ page }) => {
+  await page.goto('api/props');
+  const table = page.getByRole('table', { name: 'DataGridInputs' });
+  await expect(table.getByRole('row', { name: /^columns \*/ })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'DataGridInputs' }).getByRole('row', { name: /^onSortChange/ })).toHaveCount(0);
+});

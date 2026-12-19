@@ -38,9 +38,10 @@ describe('DocLayout', () => {
   it('lists only pages that exist in the sidebar', async () => {
     await setup();
     const sidebar = await screen.findByRole('navigation', { name: 'Documentation' });
-    const links = within(sidebar).getAllByRole('link').map((a) => a.textContent?.trim());
+    const links = within(sidebar).getAllByRole('link').map((a) => a.textContent?.replace(/\s+/g, ' ').trim());
     // Nav order, only the slugs with a page; the Overview and Playground are linked elsewhere until they exist.
-    expect(links).toEqual(allPages.filter((p) => p.slug && hasPage(p.slug)).map((p) => p.title));
+    // Advanced pages carry a badge after the title.
+    expect(links).toEqual(allPages.filter((p) => p.slug && hasPage(p.slug)).map((p) => (p.advanced ? `${p.title} Advanced` : p.title)));
     expect(links).toContain('Getting Started');
     expect(links).not.toContain('Playground');
   });

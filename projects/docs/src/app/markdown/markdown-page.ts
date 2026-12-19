@@ -4,21 +4,26 @@ import { Router } from '@angular/router';
 import { MarkdownComponent } from 'ngx-markdown';
 import { Example } from '../examples/example';
 import { PageHeadings } from '../layout/page-headings';
+import { PropsTable } from './props-table';
 import { splitExamples } from './split-examples';
 
 /** Renders one Markdown page: its text through ngx-markdown, its `<gw-example>` markers as live examples. */
 @Component({
   selector: 'gw-markdown-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarkdownComponent, Example],
+  imports: [MarkdownComponent, Example, PropsTable],
   host: { class: 'block', '(click)': 'onClick($event)' },
   template: `
     @for (chunk of chunks(); track $index) {
       @if (chunk.kind === 'md') {
         <!-- Pages are this repo's own bundled files, not user input; Angular's sanitizer would strip heading ids. -->
         <markdown class="prose-docs block" [disableSanitizer]="true" [data]="chunk.text" (ready)="chunkReady()" />
-      } @else {
+      } @else if (chunk.kind === 'example') {
         <gw-example [name]="chunk.name" [title]="chunk.title" />
+      } @else if (chunk.kind === 'props') {
+        <gw-props-table [of]="chunk.of" [only]="chunk.only" [exclude]="chunk.exclude" />
+      } @else {
+        <p class="text-rose-600">Unreadable marker: <code>{{ chunk.text }}</code></p>
       }
     }
   `,
