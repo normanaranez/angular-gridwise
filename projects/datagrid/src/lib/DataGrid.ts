@@ -727,7 +727,18 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     if (e.key.length !== 1 || e.key === ' ' || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const editing = this.grid.editing as EditingInternal<TData>;
     // Only keys aimed at the grid or a cell: an open editor, detail panels and header controls keep theirs.
-    if (!isGridTarget(e.target, el) || editing.active) return;
+    if (!isGridTarget(e.target, el)) return;
+    const active = editing.active;
+    if (active) {
+      // The editor renders a frame after the key that opened it (React renders in the same event). Keys that reach the
+      // cell in between (fast typing, a barcode scanner) belong at the end of its draft, not to the grid.
+      const editor = editing.editorOf(active.columnId);
+      if (editor === 'select' || editor === 'checkbox' || el.querySelector('.dg-editor-wrap')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      editing.setDraft(active.rowId, active.columnId, `${String(editing.getDraft(active.rowId, active.columnId) ?? '')}${e.key}`);
+      return;
+    }
     const f = this.grid.table.getFocusedCell();
     if (!f || !editing.isEditable(f.row, f.column.id)) return;
     const editor = editing.editorOf(f.column.id);

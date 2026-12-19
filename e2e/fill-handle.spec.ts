@@ -1,26 +1,36 @@
-// The fill handle with a real pointer (jsdom fires mouseenter by hand in tests/components/FillHandle.spec.ts).
-// React: features/fill/useFillHandle.ts's mouse down on the handle, mouse enter on cells, and document mouse up.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { openExample } from './helpers';
 
-const grid = (page: Page) => page.locator('[aria-label="Rows"][role="grid"]');
-const cell = (page: Page, id: string) => grid(page).locator(`[role="row"][data-row-id="${id}"] [role="gridcell"][data-col-id="name"]`);
+const PATH = 'advanced/fill-handle';
+const cell = (grid: import('@playwright/test').Locator, row: string, col: string) =>
+  grid.locator(`[data-row-id="${row}"] [role="gridcell"][data-col-id="${col}"]`);
 
-test.describe('fill handle (pointer)', () => {
-  test('dragging the handle down three rows copies the value into them', async ({ page }) => {
-    await page.goto('__spike/rows?edit=1');
-    await cell(page, 'r1').click();
-    const handle = cell(page, 'r1').locator('[data-dg-fill-handle]');
-    await expect(handle).toBeVisible();
-    const from = (await handle.boundingBox())!;
-    const to = (await cell(page, 'r4').boundingBox())!;
-    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-    await page.mouse.down();
-    for (let i = 1; i <= 10; i++) await page.mouse.move(from.x + ((to.x + 40 - from.x) * i) / 10, from.y + ((to.y + to.height / 2 - from.y) * i) / 10);
-    await expect(cell(page, 'r4')).toHaveAttribute('data-fill', 'true');
-    await page.mouse.up();
-    for (const id of ['r2', 'r3', 'r4']) await expect(cell(page, id)).toHaveText('Item 1');
-    await expect(cell(page, 'r5')).toHaveText('Item 5');
-    await expect(cell(page, 'r4')).toHaveAttribute('aria-selected', 'true');
-    await expect(cell(page, 'r4').locator('[data-dg-fill-handle]')).toBeVisible();
-  });
+test('dragging the fill handle copies a value down, and one undo reverts it', async ({ page }) => {
+  const grid = await openExample(page, PATH, 'FillHandle');
+  await cell(grid, 't1', 'owner').click();
+  const handle = grid.locator('[data-dg-fill-handle]');
+  await expect(handle).toBeVisible();
+  const from = (await handle.boundingBox())!;
+  const to = (await cell(grid, 't5', 'owner').boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await expect(cell(grid, 't4', 'owner')).toHaveAttribute('data-fill', 'true');
+  await page.mouse.up();
+  for (const id of ['t3', 't4', 't5']) await expect(cell(grid, id, 'owner')).toHaveText('Ana');
+  await expect(cell(grid, 't6', 'owner')).toHaveText('');
+  await page.keyboard.press('ControlOrMeta+Z');
+  await expect(cell(grid, 't4', 'owner')).toHaveText('');
+});
+
+test('Ctrl+D fills the selection down and does not open the bookmark dialog', async ({ page }) => {
+  const grid = await openExample(page, PATH, 'FillHandle');
+  await cell(grid, 't2', 'hours').click();
+  // Angular takes the focused cell on the next frame (React: in the click); its roving tabindex shows it.
+  await expect(cell(grid, 't2', 'hours')).toHaveAttribute('tabindex', '0');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('ControlOrMeta+D');
+  await expect(cell(grid, 't4', 'hours')).toHaveText('3');
+  await expect(cell(grid, 't3', 'hours')).toHaveText('3');
 });

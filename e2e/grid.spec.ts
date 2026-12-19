@@ -165,8 +165,6 @@ test('undo restores the previous layout', async ({ page }) => {
 });
 
 test('RTL puts start-pinned columns on the right', async ({ page }) => {
-  // The I18nRtl example is on the Internationalization page, ported in Phase 5b.
-  test.fixme();
   const grid = await openExample(page, '/features/i18n-rtl', 'I18nRtl');
   const gridBox = (await grid.boundingBox())!;
   const first = (await header(grid, 'firstName').boundingBox())!;
