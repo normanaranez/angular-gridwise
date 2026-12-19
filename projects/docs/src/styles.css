@@ -192,3 +192,21 @@
 .gw-page-in {
   animation: gw-page-in 0.35s var(--ease-out-soft);
 }
+
+/* React's <Kbd> and <Callout> MDX components, written in Markdown as <kbd> and
+   <div role="note" class="gw-callout" data-type="note|warning|pitfall"> (blank lines around the content). */
+.prose-docs kbd {
+  @apply rounded-md border border-b-2 border-line bg-surface px-1.5 py-0.5 font-mono text-xs text-heading;
+}
+.gw-callout {
+  @apply my-4 rounded-lg border border-blue-300 bg-blue-50 px-4 py-3 text-sm text-blue-950 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100;
+}
+.gw-callout[data-type='warning'] {
+  @apply border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100;
+}
+.gw-callout[data-type='pitfall'] {
+  @apply border-rose-300 bg-rose-50 text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100;
+}
+.gw-callout > p {
+  @apply my-0;
+}

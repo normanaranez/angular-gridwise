@@ -11,12 +11,12 @@ const PAGE = `# Title
 
 Go to [the next page](/next), [GitHub](https://github.com) or [the detail](#detail).
 
-<gw-example name="Hello"></gw-example>
+<gw-example name="BasicGrid"></gw-example>
 
 ### Detail
 
 \`\`\`html
-<gw-example name="Hello"></gw-example>
+<gw-example name="BasicGrid"></gw-example>
 \`\`\`
 `;
 
@@ -49,17 +49,18 @@ describe('MarkdownPage', () => {
 
   it('puts a live example where its marker is, and leaves markers in code as code', async () => {
     await setup();
-    expect(await screen.findByText('Hello from the example registry')).toBeTruthy();
+    expect(await screen.findByRole('region', { name: 'BasicGrid' })).toBeTruthy();
     const code = document.querySelector('pre code');
-    expect(code?.textContent).toContain('<gw-example name="Hello"></gw-example>');
-    expect(screen.getAllByText('Hello from the example registry')).toHaveLength(1);
+    expect(code?.textContent).toContain('<gw-example name="BasicGrid"></gw-example>');
+    expect(screen.getAllByRole('region', { name: 'BasicGrid' })).toHaveLength(1);
   });
 
+  // React's table of contents lists every h2/h3 with an id in the article, example titles included.
   it('feeds the table of contents once every chunk has rendered', async () => {
     await setup();
     const headings = TestBedHeadings();
     await vi.waitFor(() =>
-      expect(headings.headings().map((h) => h.id)).toEqual(['first-part', 'detail']),
+      expect(headings.headings().map((h) => h.id)).toEqual(['first-part', 'basicgrid', 'detail']),
     );
   });
 

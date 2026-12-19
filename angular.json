@@ -105,7 +105,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "514kB",
+                  "maximumWarning": "527kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -149,7 +149,10 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": []
+            "polyfills": [],
+            "setupFiles": [
+              "projects/docs/src/test-setup.ts"
+            ]
           }
         },
         "lint": {

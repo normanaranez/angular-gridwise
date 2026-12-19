@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, effect, injec
 import { Icon } from '../site/icon';
 import { RepoLinks } from '../site/repo-links';
 import { SponsorButton } from '../site/sponsor-buttons';
+import { ExampleSettings } from '../site/example-settings';
 import { SideNav } from './side-nav';
 
 /** Slide-out navigation for small screens. */
 @Component({
   selector: 'gw-drawer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, RepoLinks, SponsorButton, SideNav],
+  imports: [Icon, RepoLinks, SponsorButton, SideNav, ExampleSettings],
   host: { '(document:keydown.escape)': 'open() && closed.emit()' },
   template: `
     @if (open()) {
@@ -32,6 +33,7 @@ import { SideNav } from './side-nav';
             <gw-repo-links />
             <gw-sponsor-button />
           </div>
+          <gw-example-settings [showLabel]="true" />
           <gw-side-nav (navigate)="closed.emit()" />
         </div>
       </div>

@@ -33,28 +33,7 @@ If your app uses Tailwind v4 and you want to restyle the grid with utility class
 
 Define the columns as a field of the component (or a constant outside it) so they keep the same identity between change detection runs.
 
-<gw-example name="Hello"></gw-example>
-
-```ts
-import { Component } from '@angular/core';
-import { DataGrid, type ColumnDef } from '@gridwise/angular';
-
-type Person = { id: number; name: string; age: number };
-
-@Component({
-  selector: 'app-people',
-  imports: [DataGrid],
-  template: `<gw-data-grid [columns]="columns" [data]="rows" [getRowId]="getRowId" />`,
-})
-export class People {
-  columns: ColumnDef<Person>[] = [
-    { accessorKey: 'name', header: 'Name' },
-    { accessorKey: 'age', header: 'Age' },
-  ];
-  rows: Person[] = [{ id: 1, name: 'Ada', age: 36 }];
-  getRowId = (row: Person) => String(row.id);
-}
-```
+<gw-example name="BasicGrid"></gw-example>
 
 Every row needs a stable id: pass `getRowId`. The grid uses it for selection, persistence and virtualization.
 
