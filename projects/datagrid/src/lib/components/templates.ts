@@ -1,4 +1,6 @@
 import { Directive, inject, TemplateRef } from '@angular/core';
+import type { RowData } from '@tanstack/angular-table';
+import type { GridRow } from '../types';
 
 /** Context of the `gwErrorState` template: the error, and `retry` to load again. */
 export interface DataGridErrorStateContext {
@@ -53,6 +55,29 @@ export class DataGridToolbar {
   // Types `let-toolbar` in the template.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static ngTemplateContextGuard(_dir: DataGridToolbar, ctx: unknown): ctx is DataGridToolbarContext {
+    return true;
+  }
+}
+
+/** Context of the `gwDetail` template: the expanded row. */
+export interface DataGridDetailContext<TData extends RowData = RowData> {
+  $implicit: GridRow<TData>;
+}
+
+/**
+ * The detail panel under an expanded row (React's `renderDetail` prop): `<ng-template gwDetail let-row>…</ng-template>`
+ * inside `<gw-data-grid>`. Adds the expand column. A `[renderDetail]` input wins over it.
+ */
+// `any` by default: nothing on the directive names the row type, so templates read `row.original` fields untyped
+// rather than not at all (a `RowData` default rejects `row.original.name` under strictTemplates).
+@Directive({ selector: 'ng-template[gwDetail]' })
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export class DataGridDetail<TData extends RowData = any> {
+  readonly template = inject<TemplateRef<DataGridDetailContext<TData>>>(TemplateRef);
+
+  // Types `let-row` in the template.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static ngTemplateContextGuard<TData extends RowData>(_dir: DataGridDetail<TData>, ctx: unknown): ctx is DataGridDetailContext<TData> {
     return true;
   }
 }

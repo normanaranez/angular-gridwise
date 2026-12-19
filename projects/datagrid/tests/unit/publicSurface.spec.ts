@@ -28,7 +28,7 @@ test('the main entry exports the documented runtime API', () => {
       'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'injectDataGrid', // Angular: React's useDataGrid
-      'provideDataGridTheme', 'DataGridEmptyState', 'DataGridLoadingState', 'DataGridErrorState', 'DataGridToolbar', // Angular-only
+      'provideDataGridTheme', 'DataGridEmptyState', 'DataGridLoadingState', 'DataGridErrorState', 'DataGridToolbar', 'DataGridDetail', // Angular-only
     ].sort(),
   );
 });

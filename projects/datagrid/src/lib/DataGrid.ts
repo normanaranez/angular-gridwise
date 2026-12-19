@@ -51,11 +51,15 @@ import type { ColumnLayout } from './components/layout';
 import { Header } from './components/Header/Header';
 import { VirtualBody, LOADING_MORE_ROWS } from './components/Body/VirtualBody';
 import { Empty, ErrorState, Loading } from './components/Overlay/Overlays';
-import { DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
+import { DataGridDetail, DataGridEmptyState, DataGridErrorState, DataGridLoadingState, DataGridToolbar } from './components/templates';
 import { Toolbar } from './components/Toolbar/Toolbar';
+import { Pager } from './features/pagination/Pager';
+import { PinnedRows } from './features/pinnedRows/PinnedRows';
+import { GroupPanel } from './features/grouping/GroupPanel';
+import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
-import { ColumnDndContext } from './features/dnd/HeaderDndContext';
+import { ColumnDndContext, GROUP_PANEL_ID, type DropRect } from './features/dnd/HeaderDndContext';
 import { CDK_DRAG_CONFIG, type DragDropConfig } from '@angular/cdk/drag-drop';
 import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
@@ -71,8 +75,13 @@ import { injectThemeContext } from './theme/ThemeProvider';
 import { resolveTheme, themeToCssVars } from './theme/tokens';
 import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
+import { injectRowDrag } from './features/rowDrag/useRowDrag';
+import { createDragColumn } from './features/rowDrag/DragColumn';
+import { RowDragPreview } from './features/rowDrag/RowDragPreview';
+import { formatValue } from './core/format';
 import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
+import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import { FooterTotals } from './features/grouping/FooterTotals';
 import { Announcer } from './components/Announcer';
 import { FilterChips } from './features/filter/FilterChips';
@@ -104,7 +113,7 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -132,6 +141,10 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
         <ng-container [ngTemplateOutlet]="t" [ngTemplateOutletContext]="{ $implicit: showToolbar() !== false ? defaultToolbar : noToolbar }" />
       } @else if (showToolbar() !== false) {
         <ng-container [ngTemplateOutlet]="defaultToolbar" />
+      }
+      <ng-container [gwColumnDnd]="onHeaderDrop" [gwColumnDndAxis]="groupPanelShown() ? 'free' : 'horizontal'">
+      @if (groupPanelShown()) {
+        <div gw-group-panel></div>
       }
       <gw-filter-chips />
       @if (showSelectAllAcrossPages()) {
@@ -172,7 +185,16 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           class="relative min-w-0 flex-1 overflow-auto outline-none"
           style="overflow-anchor: none"
         >
-          <ng-container [gwColumnDnd]="onHeaderDrop" gwColumnDndAxis="horizontal"><div gw-header></div></ng-container>
+          <ng-template #headerTpl><div gw-header></div></ng-template>
+          @if (pinnedTopCount()) {
+            <!-- One sticky block, so the pinned rows sit right under the header whatever its height. -->
+            <div data-dg-sticky="top" class="sticky top-0 z-30">
+              <ng-container *ngTemplateOutlet="headerTpl" />
+              <div gw-pinned-rows side="top" [rowIndexStart]="headerRowCount() + 1"></div>
+            </div>
+          } @else {
+            <ng-container *ngTemplateOutlet="headerTpl" />
+          }
           @if (isInitialLoading()) {
             @if (loadingTemplate(); as t) {
               <div gw-loading [content]="t"></div>
@@ -202,7 +224,14 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
           @if (grid.data.status === 'error' && grid.rows.length > 0) {
             <div gw-error-state [error]="grid.data.error" [retry]="grid.data.retry" [render]="errorTemplate()"></div>
           }
-          @if (showFooterTotals()) {
+          @if (pinnedBottomCount()) {
+            <div data-dg-sticky="bottom" class="sticky bottom-0 z-20">
+              <div gw-pinned-rows side="bottom" [rowIndexStart]="headerRowCount() + pinnedTopCount() + dataRowCount() + 1"></div>
+              @if (showFooterTotals()) {
+                <div gw-footer-totals></div>
+              }
+            </div>
+          } @else if (showFooterTotals()) {
             <div gw-footer-totals></div>
           }
         </div>
@@ -217,12 +246,19 @@ function footerCount<TData>(tree: TreeState<TData> | null, shown: number, total:
             />
         }
       </div>
+      </ng-container>
+      @if (grid.pagination) {
+        <nav gw-pager></nav>
+      }
       <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
         <span>{{ footerText() }}</span>
         <span>{{ grid.data.status === 'loadingMore' ? grid.locale.loadingMore : '' }}{{ grid.selection.count ? ' ' + grid.locale.rowsSelected(grid.selection.count) : '' }}</span>
       </div>
       @if (hasEditableColumns() || rowDrag()) {
         <div gw-announcer></div>
+      }
+      @if (rowDrag()) {
+        <div gw-row-drag-preview></div>
       }
       @if (shortcutsOpen()) {
         <gw-shortcuts-dialog (closed)="shortcutsOpen.set(false)" />
@@ -341,6 +377,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly errorTemplate = computed(() => this.errorState() ?? this.errorContent()?.template);
   private readonly toolbarContent = contentChild(DataGridToolbar);
   protected readonly toolbarTemplate = computed(() => this.toolbar() ?? this.toolbarContent()?.template);
+  private readonly detailContent = contentChild<DataGridDetail<TData>>(DataGridDetail);
+  /** The detail panel template: the `renderDetail` input wins over a `gwDetail` template. */
+  private readonly detailTemplate = computed(() => this.renderDetail() ?? this.detailContent()?.template);
   protected readonly viewsEnabled = computed(() => !!this.storage() || !!this.builtInViews()?.length || this.sidebarTabs().includes('views'));
 
   /* -------------------------------- props -------------------------------- */
@@ -428,7 +467,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     onCellEdit: this.onCellEdit(),
     onCellsEdit: this.onCellsEdit(),
     editMode: this.editMode(),
-    renderDetail: this.renderDetail(),
+    renderDetail: this.detailTemplate(),
     hasDetail: this.hasDetail(),
     detailHeight: this.detailHeight(),
     detailExpandMode: this.detailExpandMode(),
@@ -460,8 +499,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   private readonly systemColumns = computed(() => {
     const cols: GridColumnDef<TData>[] = [];
-    // Angular: the drag (rowDrag) and expand (renderDetail) columns come with 4c.
+    if (this.rowDrag()) cols.push(createDragColumn<TData>());
     if (this.checkboxSelectionValue() && this.selectionModeValue() !== 'none') cols.push(createSelectionColumn<TData>());
+    if (this.detailTemplate() && !this.treeData()) cols.push(createExpandColumn<TData>());
     return cols;
   });
 
@@ -527,7 +567,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     () => this.scrollEl(),
     () => [this.pinnedTopCount(), this.pinnedBottomCount(), !!this.showFooterTotals(), this.headerRowCount()],
   );
-  private readonly dynamicRowHeightValue = computed(() => !!this.dynamicRowHeight() || !!this.renderDetail());
+  private readonly dynamicRowHeightValue = computed(() => !!this.dynamicRowHeight() || !!this.detailTemplate());
 
   private readonly virtualizers = injectGridVirtualizer(() => {
     const rows = this.grid.rows;
@@ -1000,7 +1040,10 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           if (!f) return;
           if (this.grid.isGroupRow(f.row)) toggleGroupRow(f.row);
           else if (this.treeData() && f.row.getCanExpand()) f.row.toggleExpanded();
-          // Angular: React's detail branch (renderDetail) lands with master-detail in 4c.
+          else if (this.detailTemplate()) {
+            const props = this.props();
+            setDetail(this.detailTable(), f.row, !f.row.getIsExpanded(), detailModeOf(props), detailToggleOf(props));
+          }
         }),
       },
     };
@@ -1027,8 +1070,29 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   /* ------------------------------ column drag ----------------------------- */
 
-  // React's onHeaderDrop. The group-panel drop target comes with the group panel (Phase 4c).
-  protected readonly onHeaderDrop = (activeId: string, overId: string): boolean => this.grid.actions.moveColumn(activeId, overId);
+  protected readonly groupPanelShown = computed(() => !!this.showGroupPanel() && this.grid.groupingEnabled);
+
+  /** React's onHeaderDrop: onto the group panel groups by the column where it lands among the chips, otherwise reorders. */
+  protected readonly onHeaderDrop = (activeId: string, overId: string, dropRect?: DropRect | null): boolean =>
+    untracked(() => {
+      const { grid } = this;
+      if (overId === GROUP_PANEL_ID) {
+        const grouping = grid.config.grouping ?? [];
+        const isLeaf = (grid.columnIndex.get(activeId)?.children.length ?? 0) === 0;
+        if (!isLeaf || grouping.includes(activeId)) return false;
+        // This grid's panel comes before any nested grid's in the DOM; its chips are the ones whose panel it is.
+        const panel = this.rootEl()?.querySelector('[data-dg-group-panel]');
+        const chips = [...(panel?.querySelectorAll('[data-dg-group-chip]:not(.cdk-drag-preview):not(.cdk-drag-placeholder)') ?? [])]
+          .filter((c) => c.closest('[data-dg-group-panel]') === panel)
+          .map((c) => c.getBoundingClientRect());
+        const at = dropRect
+          ? groupInsertIndex(chips, { x: dropRect.left + dropRect.width / 2, y: dropRect.top + dropRect.height / 2 }, this.isRtl())
+          : grouping.length;
+        grid.actions.setGrouping([...grouping.slice(0, at), activeId, ...grouping.slice(at)]);
+        return true;
+      }
+      return grid.actions.moveColumn(activeId, overId);
+    });
 
   /* ------------------------------ ref API -------------------------------- */
   // Angular: the component is the ref. Commands run untracked, so calling them from an effect doesn't subscribe it.
@@ -1114,22 +1178,31 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   focus(): void {
     this.scrollEl()?.focus();
   }
-  // Angular: master-detail joins expandAll/collapseAll/setDetailExpanded with Phase 4c.
+  private detailTable(): DetailTable<TData> {
+    return this.grid.table as unknown as DetailTable<TData>;
+  }
   expandAll(): void {
     untracked(() => {
+      const props = this.props();
       if (this.grid.tree) this.grid.tree.expandAll();
       else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(true);
+      else if (props.renderDetail) setAllDetails(this.detailTable(), true, detailModeOf(props), detailToggleOf(props));
     });
   }
   collapseAll(): void {
     untracked(() => {
+      const props = this.props();
       if (this.grid.tree) this.grid.tree.collapseAll();
       else if (this.grid.grouped) this.grid.table.toggleAllRowsExpanded(false);
+      else if (props.renderDetail) setAllDetails(this.detailTable(), false, detailModeOf(props), detailToggleOf(props));
     });
   }
   setDetailExpanded(rowId: string, expanded: boolean): void {
-    void rowId;
-    void expanded;
+    untracked(() => {
+      const props = this.props();
+      const row = this.grid.table.getCoreRowModel().rowsById[rowId];
+      if (row && props.renderDetail && !this.grid.tree) setDetail(this.detailTable(), row, expanded, detailModeOf(props), detailToggleOf(props));
+    });
   }
   startEditing(rowId: string, columnId: string): void {
     untracked(() => {
@@ -1198,6 +1271,32 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       : footerCount(this.grid.tree, this.grid.rows.length, this.grid.data.totalCount, this.grid.locale),
   );
 
+  private readonly announcerCmp = viewChild(Announcer);
+  private readonly rowDragUi = injectRowDrag<TData>(() => {
+    const grid = this.grid;
+    const labelColumn = this.navColumns()[0];
+    return {
+      enabled: !!this.rowDrag(),
+      // Sorted or grouped, the screen order isn't the data order: a drop position would mean nothing.
+      disabled: grid.config.sorting.length > 0 || grid.grouped,
+      tree: !!grid.tree,
+      rows: grid.rows,
+      isDroppable: (row) => !grid.isGroupRow(row) && !isServerNode(row.original) && !grid.tree?.model.fillers.has(row.original),
+      scrollEl: this.scrollEl,
+      rowVirtualizer: this.rowVirtualizer,
+      onRowDrop: (event) => this.rowDrop.emit(event),
+      canDropRow: this.canDropRow(),
+      announce: (text) => (grid.editing as EditingInternal<TData>).announce(text),
+      labelOf: (row) =>
+        labelColumn ? formatValue(row.getValue(labelColumn.id), row.original, labelColumn.columnDef.meta, grid.locale.code) || row.id : row.id,
+      locale: grid.locale,
+      refocus: (rowId) =>
+        requestAnimationFrame(() => {
+          this.scrollEl()?.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(rowId)}"] [data-dg-drag-handle]`)?.focus();
+        }),
+    };
+  });
+
   /** What the grid's parts read (React's context value). @internal */
   readonly ui: GridUiContextValue<TData> = (() => {
     // The getters below read the latest grid and inputs.
@@ -1241,10 +1340,17 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         return untracked(self.getContextMenuItems);
       },
       onRenderError: (error, info) => this.renderError.emit({ error, info }),
+      rowDrag: this.rowDragUi,
     };
   })();
 
   constructor() {
+    // React's `<Announcer ref={announcerRef} />`: the live region editing and row drag speak through.
+    effect(() => {
+      const announcer = this.announcerCmp();
+      untracked(() => (this.grid.editing as EditingInternal<TData>).setAnnouncer(announcer ? (text) => announcer.announce(text) : null));
+    });
+
     // Scroll a cell reached from the keyboard into view and give it DOM focus.
     effect((onCleanup) => {
       this.focusedKey();
@@ -1265,6 +1371,26 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
           el?.focus({ preventScroll: true });
         });
         onCleanup(() => cancelAnimationFrame(id));
+      });
+    });
+
+    // A new page: start at its top, and keep keyboard focus on a row that is on screen. Angular: a component effect runs
+    // before its view refreshes, so the focused row is still in the DOM here (React reads it during render).
+    let lastPageKey = '';
+    effect(() => {
+      const p = this.grid.pagination;
+      const pageKey = p ? `${p.pageIndex}:${p.pageSize}` : '';
+      untracked(() => {
+        if (lastPageKey === pageKey) return;
+        const first = lastPageKey === '' && !!p;
+        lastPageKey = pageKey;
+        const scroll = this.scrollEl();
+        if (first || !scroll || !this.browser) return;
+        const gridHadFocus = scroll.contains(document.activeElement);
+        scroll.scrollTop = 0;
+        const cell = this.grid.table.getFocusedCell();
+        const row = this.grid.rows[0];
+        if (cell && row && gridHadFocus) this.focusCell(row.id, cell.column.id, 0);
       });
     });
 

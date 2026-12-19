@@ -1,0 +1,269 @@
+diff --git a/react b/angular
+index dccbfc1..388cc5c 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,10 @@
+-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef, type UseDataGridOptions } from '../../src/lib';
++import { act, renderHook } from '../helpers/renderHook'; // Angular
++import { renderGrid } from '../helpers/renderGrid'; // Angular
++import { injectDataGrid, type DataGridInstance, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { DataGridProps, FetchPageParams, FetchPageResult, GridColumnDef } from '../../src/lib/types'; // Angular
+ 
+ interface Item {
+   id: string;
+@@ -14,16 +17,15 @@ const columns: GridColumnDef<Item>[] = [
+   { accessorKey: 'name', header: 'Name' },
+ ];
+ 
+-function renderHeadless(extra: Partial<UseDataGridOptions<Item>> = {}, data: Item[] = items) {
+-  const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+-  function Probe() {
+-    current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, ...extra });
+-    return null;
+-  }
+-  const view = render(<Probe />);
+-  return { grid: () => current.grid!, view };
++function renderHeadless(extra: Partial<InjectDataGridOptions<Item>> = {}, data: Item[] = items) {
++  // Angular: the probe component is an inject function run by renderHook.
++  const view = renderHook(() => injectDataGrid<Item>(() => ({ columns, data, getRowId: (r) => r.id, ...extra })));
++  return { grid: () => view.result.current, view };
+ }
+ const ids = (g: DataGridInstance<Item>) => g.rows.map((r) => r.id);
++// Angular: React's render(<DataGrid …/>) and its ref.
++const render = (props: Partial<DataGridProps<Item>>, ref?: { current: DataGrid<Item> | null }) =>
++  renderGrid<Item>({ columns, getRowId: (r) => r.id, height: 400, ...props }, ref ? { ref } : {});
+ 
+ afterEach(() => vi.restoreAllMocks());
+ 
+@@ -62,16 +64,14 @@ describe('pagination: client data', () => {
+   });
+ 
+   it('data that shrinks below the current page clamps the page index', () => {
+-    const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+-    function Probe({ data }: { data: Item[] }) {
+-      current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id, pagination: true });
+-      return null;
+-    }
+-    const view = render(<Probe data={items} />);
+-    act(() => current.grid!.pagination!.setPagination({ pageIndex: 2 }));
+-    view.rerender(<Probe data={items.slice(0, 30)} />);
+-    expect(current.grid!.pagination!.pageIndex).toBe(1);
+-    expect(ids(current.grid!)[0]).toBe('r25');
++    // Angular: React's Probe component with a data prop is renderHook with props.
++    const view = renderHook((p: { data: Item[] }) => injectDataGrid<Item>(() => ({ columns, data: p.data, getRowId: (r) => r.id, pagination: true })), {
++      initialProps: { data: items },
++    });
++    act(() => view.result.current.pagination!.setPagination({ pageIndex: 2 }));
++    view.rerender({ data: items.slice(0, 30) });
++    expect(view.result.current.pagination!.pageIndex).toBe(1);
++    expect(ids(view.result.current)[0]).toBe('r25');
+   });
+ 
+   it('asking for a page past the end shows the last page', () => {
+@@ -111,8 +111,8 @@ describe('pagination: styled grid', () => {
+   const cellWith = (text: string) => screen.getAllByRole('gridcell').find((c) => c.textContent === text)!;
+ 
+   it('ref.setPagination shows that page', async () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++    const ref = { current: null as DataGrid<Item> | null }; // Angular
++    await render({ data: items, pagination: true }, ref);
+     expect(cellWith('0')).toBeDefined();
+     act(() => ref.current!.setPagination({ pageIndex: 1 }));
+     await waitFor(() => expect(cellWith('25')).toBeDefined());
+@@ -120,11 +120,12 @@ describe('pagination: styled grid', () => {
+   });
+ 
+   it('keyboard focus moves to the first row of the new page', async () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++    const ref = { current: null as DataGrid<Item> | null }; // Angular
++    const { fixture } = await render({ data: items, pagination: true }, ref);
+     const cell = cellWith('3');
+     fireEvent.mouseDown(cell);
+     fireEvent.mouseUp(cell);
++    await fixture.whenStable(); // Angular
+     fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowDown' });
+     await waitFor(() => expect(document.activeElement?.textContent).toBe('4'));
+     act(() => ref.current!.setPagination({ pageIndex: 1 }));
+@@ -133,13 +134,10 @@ describe('pagination: styled grid', () => {
+ });
+ 
+ describe('pagination: server data', () => {
+-  type Call = { params: import('../../src').FetchPageParams; resolve: (r: import('../../src').FetchPageResult<Item>) => void };
++  type Call = { params: FetchPageParams; resolve: (r: FetchPageResult<Item>) => void };
+   function serverApi(opts: { total?: number } = {}) {
+     const calls: Call[] = [];
+-    const fetchPage = vi.fn(
+-      (params: import('../../src').FetchPageParams) =>
+-        new Promise<import('../../src').FetchPageResult<Item>>((resolve) => calls.push({ params, resolve })),
+-    );
++    const fetchPage = vi.fn((params: FetchPageParams) => new Promise<FetchPageResult<Item>>((resolve) => calls.push({ params, resolve })));
+     const respond = (i: number, more = true) =>
+       act(async () => {
+         const from = calls[i]!.params.pageIndex * 25;
+@@ -198,80 +196,78 @@ describe('pagination: server data', () => {
+ });
+ 
+ describe('pagination: pager bar', () => {
+-  const renderGrid = (extra: Partial<import('../../src').DataGridProps<Item>> = {}) =>
+-    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination {...extra} />);
++  const renderPaged = (extra: Partial<DataGridProps<Item>> = {}) => render({ data: items, pagination: true, ...extra });
+   const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+   const firstN = () => screen.getAllByRole('gridcell').find((c) => c.getAttribute('data-col-id') === 'n')!.textContent;
+ 
+-  it('the pager shows the range, the page and the rows-per-page choice', () => {
+-    renderGrid();
++  it('the pager shows the range, the page and the rows-per-page choice', async () => {
++    await renderPaged();
+     expect(pager().textContent).toContain('1–25 of 60');
+     expect(pager().textContent).toContain('Page 1 of 3');
+     const select = screen.getByRole('combobox', { name: 'Rows per page' });
+     expect(Array.from((select as HTMLSelectElement).options).map((o) => o.value)).toEqual(['10', '25', '50', '100']);
+   });
+ 
+-  it('Next, Previous, First and Last move between pages and disable at the ends', () => {
+-    renderGrid();
++  it('Next, Previous, First and Last move between pages and disable at the ends', async () => {
++    const { fixture } = await renderPaged();
+     const btn = (name: string) => screen.getByRole('button', { name }) as HTMLButtonElement;
++    const click = async (name: string) => {
++      fireEvent.click(btn(name));
++      await fixture.whenStable(); // Angular
++    };
+     expect(btn('First page').disabled).toBe(true);
+     expect(btn('Previous page').disabled).toBe(true);
+-    fireEvent.click(btn('Next page'));
++    await click('Next page');
+     expect(firstN()).toBe('25');
+-    fireEvent.click(btn('Last page'));
++    await click('Last page');
+     expect(firstN()).toBe('50');
+     expect(btn('Next page').disabled).toBe(true);
+     expect(btn('Last page').disabled).toBe(true);
+-    fireEvent.click(btn('Previous page'));
++    await click('Previous page');
+     expect(firstN()).toBe('25');
+-    fireEvent.click(btn('First page'));
++    await click('First page');
+     expect(firstN()).toBe('0');
+   });
+ 
+   it('Last is hidden when the page count is unknown', async () => {
+-    render(
+-      <DataGrid<Item>
+-        columns={columns}
+-        fetchPage={async () => ({ rows: items.slice(0, 25), nextCursor: 'x' })}
+-        getRowId={(r) => r.id}
+-        height={400}
+-        pagination
+-      />,
+-    );
++    await render({ fetchPage: async () => ({ rows: items.slice(0, 25), nextCursor: 'x' }), pagination: true });
+     await waitFor(() => expect(pager().textContent).toContain('Page 1'));
+     expect(pager().textContent).not.toContain('Page 1 of');
+     expect(screen.queryByRole('button', { name: 'Last page' })).toBeNull();
+   });
+ 
+-  it('changing rows per page shows the new size from the first page', () => {
+-    renderGrid({ pageSizeOptions: [10, 30] });
++  it('changing rows per page shows the new size from the first page', async () => {
++    const { fixture } = await renderPaged({ pageSizeOptions: [10, 30] });
+     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
++    await fixture.whenStable(); // Angular
+     fireEvent.change(screen.getByRole('combobox', { name: 'Rows per page' }), { target: { value: '30' } });
++    await fixture.whenStable(); // Angular
+     expect(pager().textContent).toContain('1–30 of 60');
+     expect(firstN()).toBe('0');
+   });
+ 
+-  it('the status footer counts every row, not just the page', () => {
+-    renderGrid();
++  it('the status footer counts every row, not just the page', async () => {
++    await renderPaged();
+     expect(screen.getByText('60 rows')).toBeInTheDocument();
+   });
+ 
+-  it('classNames.pager styles the pager', () => {
+-    renderGrid({ classNames: { pager: 'my-pager' } });
++  it('classNames.pager styles the pager', async () => {
++    await renderPaged({ classNames: { pager: 'my-pager' } });
+     expect(pager().className).toContain('my-pager');
+   });
+ 
+-  it('without pagination there is no pager', () => {
+-    render(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
++  it('without pagination there is no pager', async () => {
++    await render({ data: items });
+     expect(screen.queryByRole('navigation', { name: 'Pagination' })).toBeNull();
+   });
+ });
+ 
+ describe('pagination: review fixes', () => {
+-  it('rows on a later page announce their position in the whole list', () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={items} getRowId={(r) => r.id} height={400} pagination />);
++  it('rows on a later page announce their position in the whole list', async () => {
++    const ref = { current: null as DataGrid<Item> | null }; // Angular
++    const { fixture } = await render({ data: items, pagination: true }, ref);
+     act(() => ref.current!.setPagination({ pageIndex: 1 }));
++    await fixture.whenStable(); // Angular
+     const grid = screen.getByRole('grid');
+     expect(grid.getAttribute('aria-rowcount')).toBe('61');
+     const row = document.querySelector('[data-row-id="r25"]')!;
+@@ -279,8 +275,8 @@ describe('pagination: review fixes', () => {
+   });
+ 
+   it('a new page size forgets the cursors learnt with the old one', async () => {
+-    const calls: import('../../src').FetchPageParams[] = [];
+-    const fetchPage = vi.fn(async (p: import('../../src').FetchPageParams) => {
++    const calls: FetchPageParams[] = [];
++    const fetchPage = vi.fn(async (p: FetchPageParams) => {
+       calls.push(p);
+       return { rows: items.slice(p.pageIndex * p.pageSize, (p.pageIndex + 1) * p.pageSize), nextCursor: `size${p.pageSize}-page${p.pageIndex + 1}`, totalCount: 60 };
+     });
+@@ -296,21 +292,36 @@ describe('pagination: review fixes', () => {
+   it('while a server page loads, the page count and row count stay', async () => {
+     let release: (() => void) | undefined;
+     const fetchPage = vi.fn(
+-      (p: import('../../src').FetchPageParams) =>
+-        new Promise<import('../../src').FetchPageResult<Item>>((resolve) => {
++      (p: FetchPageParams) =>
++        new Promise<FetchPageResult<Item>>((resolve) => {
+           const result = { rows: items.slice(p.pageIndex * 25, (p.pageIndex + 1) * 25), nextCursor: `c${p.pageIndex + 1}`, totalCount: 60 };
+           if (p.pageIndex === 0) resolve(result);
+           else release = () => resolve(result);
+         }),
+     );
+-    render(<DataGrid<Item> columns={columns} fetchPage={fetchPage} getRowId={(r) => r.id} height={400} pagination />);
++    const { fixture } = await render({ fetchPage, pagination: true });
+     const pager = () => screen.getByRole('navigation', { name: 'Pagination' });
+     await waitFor(() => expect(pager().textContent).toContain('Page 1 of 3'));
+     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
++    await fixture.whenStable(); // Angular
+     expect(pager().textContent).toContain('Page 2 of 3');
+     expect(pager().textContent).toContain('26–50 of 60');
+     expect(screen.getByRole('button', { name: 'Last page' })).toBeInTheDocument();
+     await act(async () => release!());
++    await fixture.whenStable(); // Angular
+     expect(pager().textContent).toContain('26–50 of 60');
+   });
+ });
++
++describe('pagination: Angular', () => {
++  // Review Focus 4: React's range math gives "0–0" with no rows; every page button is disabled.
++  it('an empty grid shows an empty range and disables the page buttons', async () => {
++    await render({ data: [], pagination: true });
++    const pager = screen.getByRole('navigation', { name: 'Pagination' });
++    expect(pager.textContent).toContain('0–0 of 0');
++    for (const name of ['First page', 'Previous page', 'Next page', 'Last page']) {
++      const b = screen.queryByRole('button', { name }) as HTMLButtonElement | null;
++      if (b) expect(b.disabled).toBe(true);
++    }
++  });
++});

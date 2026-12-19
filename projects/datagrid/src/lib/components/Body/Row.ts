@@ -4,6 +4,7 @@ import type { RowData } from '@tanstack/angular-table';
 import type { GridColumn, GridRow } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { Cell } from './Cell';
+import { DetailRow } from '../../features/detail/DetailRow';
 import { cellBgColor } from '../../core/format';
 
 /** Rows before the current page, so `aria-rowindex` is a row's place in the whole list. */
@@ -13,11 +14,11 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
 
 /**
  * A data row. Angular: React's `children` (group rows replace the cells) is `[cells]="false"` plus projected
- * content; master-detail, row drag and editing state come with 4c and 4d.
+ * content; React's `detail` node is `[detail]="true"`, which renders the panel. Editing state comes with 4d.
  */
 @Component({
   selector: '[gw-row]',
-  imports: [Cell, NgTemplateOutlet],
+  imports: [Cell, DetailRow, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'row',
@@ -28,12 +29,14 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
     '[attr.aria-expanded]': '(ui.grid.tree || ui.grid.grouped) && row().getCanExpand() ? row().getIsExpanded() : null',
     '[attr.data-index]': 'index()',
     '[attr.data-row-id]': 'row().id',
+    '[attr.data-dragging]': 'ui.rowDrag.state()?.rowId === row().id || null',
+    '[attr.data-drop]': 'ui.rowDrag.state()?.target?.rowId === row().id ? ui.rowDrag.state()?.target?.position : null',
     '(click)': 'onClick($event)',
     '(dblclick)': 'onDoubleClick($event)',
     '[class]': "'dg-row absolute start-0 top-0 flex flex-col ' + (ui.classNames().row ?? '')",
     '[style.transform]': "'translateY(' + start() + 'px)'",
     '[style.width.px]': 'ui.layout().totalWidth',
-    '[style.height.px]': 'ui.dynamicRowHeight() ? null : ui.rowHeight()',
+    '[style.height.px]': 'ui.dynamicRowHeight() || detail() ? null : ui.rowHeight()',
   },
   template: `
     <ng-template #region let-columns>
@@ -74,6 +77,9 @@ function pageOffset(grid: { pagination: { pageIndex: number; pageSize: number } 
         <ng-content />
       }
     </div>
+    @if (detail()) {
+      <div gw-detail-row [row]="row()" [index]="index()"></div>
+    }
   `,
 })
 export class Row<TData extends RowData> {
@@ -84,6 +90,8 @@ export class Row<TData extends RowData> {
   readonly selected = input.required<boolean>();
   /** `false` replaces the cells with the projected content (group rows). */
   readonly cells = input(true);
+  /** Renders the detail panel under the cells (master-detail). */
+  readonly detail = input(false);
 
   protected readonly selectable = computed(() => {
     const mode = this.ui.props().selectionMode;
@@ -97,7 +105,7 @@ export class Row<TData extends RowData> {
     const el = inject<ElementRef<HTMLDivElement>>(ElementRef).nativeElement;
     // React's `ref={rowVirtualizer.measureElement}` on dynamic-height rows.
     afterRenderEffect(() => {
-      if (this.ui.dynamicRowHeight()) {
+      if (this.ui.dynamicRowHeight() || this.detail()) {
         this.start();
         this.ui.rowVirtualizer.measureElement(el);
       }

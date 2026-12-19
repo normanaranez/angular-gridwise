@@ -4,12 +4,13 @@ import type { AngularVirtualizer } from '@tanstack/angular-virtual';
 import type { DataGridInstance } from '../core/useDataGrid';
 import type { ClassNameSlot, ContextMenuItem, ContextMenuParams, DataGridProps, ExportOptions } from '../types';
 import type { ColumnLayout } from './layout';
+import type { RowDragUi } from '../features/rowDrag/useRowDrag';
 
 /**
  * What the styled grid shares with its parts (React's `GridUiContext`). Internal: `DataGrid` provides it.
  *
  * Angular: React's per-render values are signals, its element refs are element signals, and `props` is a signal of
- * every input as React's props object. Members for features ported later (cell menu, fill handle, row drag) are added
+ * every input as React's props object. Members for features ported later (cell menu, fill handle) are added
  * with them.
  */
 export interface GridUiContextValue<TData extends RowData = RowData> {
@@ -50,6 +51,7 @@ export interface GridUiContextValue<TData extends RowData = RowData> {
   getFilterOptions?: DataGridProps<TData>['getFilterOptions'];
   getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
   onRenderError?: (error: unknown, info: { rowId: string; columnId: string }) => void;
+  rowDrag: RowDragUi<TData>;
 }
 
 export const GRID_UI = new InjectionToken<GridUiContextValue>('GRID_UI');

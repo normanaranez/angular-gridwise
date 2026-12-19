@@ -1,0 +1,109 @@
+diff --git a/react b/angular
+index 48ebd3e..501397f 100644
+--- a/react
++++ b/angular
+@@ -1,38 +1,53 @@
+-'use client';
+-import type { RowData } from '@tanstack/angular-table';
+-import type { GridColumnDef } from '../../types';
+-import { useGridUi } from '../../components/GridContext';
+-import { IconChevronDown, IconChevronRight } from '../../components/Icons';
++import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
++import { flexRenderComponent, injectFlexRenderContext, type CellContext, type RowData } from '@tanstack/angular-table';
++import type { GridFeatures } from '../../core/features';
++import type { GridColumnDef, GridRow } from '../../types';
++import { injectGridUi } from '../../components/GridContext';
++import { Icon } from '../../components/Icons';
+ import { EXPAND_COLUMN_ID } from '../../core/columns';
+-import type { GridRow } from '../../types';
+ 
+-function ExpandToggle<TData extends RowData>({ row }: { row: GridRow<TData> }) {
+-  const { props: uiProps, grid } = useGridUi<TData>();
+-  // `hasDetail` said no: an empty cell.
+-  if (!row.getCanExpand()) return null;
+-  const expanded = row.getIsExpanded();
+-  return (
+-    <button
+-      type="button"
+-      aria-label={expanded ? grid.locale.collapseRow : grid.locale.expandRow}
+-      aria-expanded={expanded}
+-      // The grid keeps one tab stop (the focused cell); keyboard users toggle with the toggleExpand hotkey (Alt+Enter).
+-      tabIndex={-1}
+-      onMouseDown={(e) => e.stopPropagation()}
+-      onClick={(e) => {
+-        e.stopPropagation();
+-        setDetail(grid.table, row, !expanded, detailModeOf(uiProps), detailToggleOf(uiProps));
+-      }}
+-      className="rounded p-0.5 hover:bg-dg-hover"
+-    >
+-      {expanded ? <IconChevronDown /> : <IconChevronRight />}
+-    </button>
+-  );
++@Component({
++  selector: 'gw-expand-toggle',
++  imports: [Icon],
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  host: { style: 'display: contents' },
++  template: `
++    <!-- \`hasDetail\` said no: an empty cell. -->
++    @if (row().getCanExpand()) {
++      <!-- The grid keeps one tab stop (the focused cell); keyboard users toggle with the toggleExpand hotkey (Alt+Enter). -->
++      <button
++        type="button"
++        [attr.aria-label]="expanded() ? ui.grid.locale.collapseRow : ui.grid.locale.expandRow"
++        [attr.aria-expanded]="expanded()"
++        tabindex="-1"
++        (mousedown)="$event.stopPropagation()"
++        (click)="onClick($event)"
++        class="rounded p-0.5 hover:bg-dg-hover"
++      ><svg [gwIcon]="expanded() ? 'chevronDown' : 'chevronRight'"></svg></button>
++    }
++  `,
++})
++export class ExpandToggle<TData extends RowData> {
++  protected readonly ui = injectGridUi<TData>();
++  private readonly ctx = injectFlexRenderContext<CellContext<GridFeatures, TData, unknown>>();
++  protected readonly row = computed(() => this.ctx.row as GridRow<TData>);
++  protected readonly expanded = computed(() => this.row().getIsExpanded());
++
++  protected onClick(e: MouseEvent): void {
++    e.stopPropagation();
++    const props = this.ui.props();
++    setDetail(this.ui.grid.table as unknown as DetailTable<TData>, this.row(), !this.expanded(), detailModeOf(props), detailToggleOf(props));
++  }
+ }
+ 
+-function DetailHeader() {
+-  const { grid } = useGridUi();
+-  return <span className="dg-sr">{grid.locale.detailColumn}</span>;
++@Component({
++  selector: 'gw-detail-header',
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  host: { style: 'display: contents' },
++  template: `<span class="dg-sr">{{ ui.grid.locale.detailColumn }}</span>`,
++})
++export class DetailHeader {
++  protected readonly ui = injectGridUi();
+ }
+ 
+ /** The table methods master-detail needs (kept small so the helpers are easy to test and type). */
+@@ -45,7 +60,7 @@ interface DetailOptions<TData> {
+   onDetailExpandedChange?: ((row: TData, expanded: boolean) => void) | undefined;
+ }
+ export const detailModeOf = (o: DetailOptions<never>): 'single' | 'multiple' => o.detailExpandMode ?? 'multiple';
+-export const detailToggleOf = <TData,>(o: DetailOptions<TData>): OnToggle<TData> => o.onDetailExpandedChange;
++export const detailToggleOf = <TData>(o: DetailOptions<TData>): OnToggle<TData> => o.onDetailExpandedChange;
+ type OnToggle<TData> = ((row: TData, expanded: boolean) => void) | undefined;
+ 
+ // From the rows, not the state: it can be `true` (all) and keep ids of rows that are gone. Runs per click, not per render.
+@@ -109,8 +124,8 @@ export function createExpandColumn<TData extends RowData>(): GridColumnDef<TData
+     enableResizing: false,
+     enableHiding: false,
+     enableCellSelection: false,
+-    header: () => <DetailHeader />,
+-    cell: (ctx) => <ExpandToggle row={ctx.row} />,
++    header: () => flexRenderComponent(DetailHeader),
++    cell: () => flexRenderComponent(ExpandToggle),
+     meta: { label: 'Expand', align: 'center', exportable: false, movable: false },
+   } as GridColumnDef<TData>;
+ }
