@@ -107,6 +107,7 @@
     "tests/components/Pagination.test.tsx",
     "tests/components/PasteClear.test.tsx",
     "tests/components/PinnedRows.test.tsx",
+    "tests/components/ReactQueryAdapter.test.tsx",
     "tests/components/RowDrag.test.tsx",
     "tests/components/RowEditing.test.tsx",
     "tests/components/RowGrouping.test.tsx",
@@ -172,9 +173,8 @@
     "src/features/rowDrag/useRowDrag.ts": "rewritten for Angular: injectRowDrag on signals; listeners, frame and cursor synced in setState and removed on destroy (features/rowDrag/useRowDrag.ts)",
     "src/features/selection/SelectionColumn.tsx": "rewritten for Angular: cell/header are flexRenderComponents (features/selection/SelectionColumn.ts)",
     "src/features/sort/SortIndicator.tsx": "rewritten for Angular (features/sort/SortIndicator.ts)",
-    "src/reactQuery.ts": "not ported yet (Phase 4)",
+    "src/reactQuery.ts": "rewritten for Angular: injectGridInfiniteQuery on injectInfiniteQuery, gridProps become gridHandlers for the outputs (angular-query/injectGridInfiniteQuery.ts)",
     "src/theme/ThemeProvider.tsx": "rewritten for Angular: DataGridThemeProvider directive + provideDataGridTheme (theme/ThemeProvider.ts)",
-    "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }
 }
