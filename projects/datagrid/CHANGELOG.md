@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 0.2.1
+
+### Patch Changes
+
+- [#15](https://github.com/normanaranez/angular-gridwise/pull/15) [`f2ff3cc`](https://github.com/normanaranez/angular-gridwise/commit/f2ff3cc0c92fa531dba407e20874811be86f805d) Thanks [@normanaranez](https://github.com/normanaranez)! - Server rendering no longer reads a custom `storage` adapter or emits `configChange`: the stored layout and saved views load in the browser, as in `@gridwise/react`. Before, an adapter that fetched over HTTP or IndexedDB ran during SSR.
+
 ## 0.2.0
 
 ### Minor Changes
