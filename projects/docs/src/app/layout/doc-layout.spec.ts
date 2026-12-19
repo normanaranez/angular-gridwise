@@ -1,3 +1,5 @@
+import { hasPage } from '../pages';
+import { allPages } from '../nav';
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { fireEvent, render, screen, within } from '@testing-library/angular';
@@ -37,7 +39,10 @@ describe('DocLayout', () => {
     await setup();
     const sidebar = await screen.findByRole('navigation', { name: 'Documentation' });
     const links = within(sidebar).getAllByRole('link').map((a) => a.textContent?.trim());
-    expect(links).toEqual(['Getting Started']);
+    // Nav order, only the slugs with a page; the Overview and Playground are linked elsewhere until they exist.
+    expect(links).toEqual(allPages.filter((p) => p.slug && hasPage(p.slug)).map((p) => p.title));
+    expect(links).toContain('Getting Started');
+    expect(links).not.toContain('Playground');
   });
 
   it('builds the table of contents from the page headings', async () => {

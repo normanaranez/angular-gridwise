@@ -1,0 +1,36 @@
+# Infinite Scroll
+
+Pass `fetchPage` and the grid loads the next page when the user scrolls within `loadMoreThreshold` rows of the end.
+
+<gw-example name="InfiniteScroll"></gw-example>
+
+```ts
+type FetchPage<TData> = (params: FetchPageParams) => Promise<FetchPageResult<TData>>;
+```
+
+<gw-props-table of="FetchPageParams"></gw-props-table>
+
+<gw-props-table of="FetchPageResult"></gw-props-table>
+
+The cursor can be anything: an offset, a page number or an opaque token. Return `nextCursor: null` on the last page. An empty page whose `nextCursor` equals the cursor it was asked for (compared by value, so a rebuilt `{ page: 1 }` counts) stops paging with an error (the locale's `serverCursorStuck` text) and **Retry**, instead of asking forever.
+
+Give rows a stable id with `getRowId` based on the row itself (`(r) => r.id`), never its index: a row's index can change between loads, and selection is kept by id.
+
+The grid:
+
+- never sends two requests for the same page,
+- cancels in-flight requests (through `signal`) when sorting or filters change, and ignores late responses,
+- starts again from the first page when sorting or filters change,
+- shows a retry button when a page fails.
+
+## Angular Query
+
+`injectGridInfiniteQuery` from `@gridwise/angular/angular-query` stores the pages in Angular Query's cache, so they are shared and cached like any other query. Bind its `dataSource()` to the grid's `dataSource` input and its `gridHandlers` to the `sortChange` and `filterChange` outputs; the app provides the client with `provideTanStackQuery`.
+
+<gw-example name="InfiniteReactQuery"></gw-example>
+
+## Bring your own
+
+For any other data layer, pass `dataSource` instead: an object with `rows`, `hasNextPage`, `isFetching`, `isLoading`, `error`, `fetchNextPage` and `retry`.
+
+<gw-props-table of="ExternalDataSource"></gw-props-table>

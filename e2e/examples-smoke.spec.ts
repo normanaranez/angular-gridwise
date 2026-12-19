@@ -9,7 +9,7 @@ const walk = (dir: string): string[] =>
   readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 const pages = walk(root)
   .filter((f) => f.endsWith('.md'))
-  .map((f) => ({ slug: relative(root, f).replace(/\.md$/, ''), examples: [...readFileSync(f, 'utf8').matchAll(/<gw-example name="([A-Za-z0-9]+)"><\/gw-example>/g)].map((m) => m[1]!) }))
+  .map((f) => ({ slug: relative(root, f).replace(/\.md$/, ''), examples: [...readFileSync(f, 'utf8').matchAll(/<gw-example name="([A-Za-z0-9]+)"(?: title="([^"]*)")?><\/gw-example>/g)].map((m) => m[2] ?? m[1]!) }))
   .filter((p) => p.examples.length > 0);
 
 for (const { slug, examples } of pages) {

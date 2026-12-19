@@ -2,7 +2,7 @@ import { EXAMPLES } from './examples/registry';
 import { allPages } from './nav';
 import { PAGES } from './pages';
 
-const markers = (md: string) => [...md.matchAll(/<gw-example name="([A-Za-z0-9]+)"><\/gw-example>/g)].map((m) => m[1]!);
+const markers = (md: string) => [...md.matchAll(/<gw-example name="([A-Za-z0-9]+)"(?: title="[^"]*")?><\/gw-example>/g)].map((m) => m[1]!);
 
 describe('docs pages and examples', () => {
   it('every registered example loads and has a source', async () => {

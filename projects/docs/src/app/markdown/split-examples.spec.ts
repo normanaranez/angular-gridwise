@@ -24,4 +24,10 @@ describe('splitExamples', () => {
       { kind: 'example', name: 'B' },
     ]);
   });
+
+  it('carries a marker title, as React\'s <Example title>', () => {
+    expect(splitExamples('<gw-example name="Virtualization" title="100,000 rows × 49 columns"></gw-example>')).toEqual([
+      { kind: 'example', name: 'Virtualization', title: '100,000 rows × 49 columns' },
+    ]);
+  });
 });

@@ -17,7 +17,7 @@ import { splitExamples } from './split-examples';
         <!-- Pages are this repo's own bundled files, not user input; Angular's sanitizer would strip heading ids. -->
         <markdown class="prose-docs block" [disableSanitizer]="true" [data]="chunk.text" (ready)="chunkReady()" />
       } @else {
-        <gw-example [name]="chunk.name" />
+        <gw-example [name]="chunk.name" [title]="chunk.title" />
       }
     }
   `,
