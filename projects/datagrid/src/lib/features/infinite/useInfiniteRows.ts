@@ -1,4 +1,5 @@
-import { computed, effect, signal, untracked } from '@angular/core';
+import { computed, effect, signal, untracked, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import type { FetchPage, FilterItem, SortItem } from '../../types';
 import { sameCursor, stableStringify } from '../persistence/config';
 
@@ -71,7 +72,11 @@ export function injectInfiniteRows<TData>(
   // Pagination: the cursor that leads to each page, learnt from the page before it.
   const cursors = new Map<number, unknown>();
 
+  // Angular: React requests from effects, which never run on the server; Angular's effects do, so requests start
+  // only in the browser.
+  const browser = isPlatformBrowser(inject(PLATFORM_ID));
   const load = (first: boolean) => {
+    if (!browser) return;
     const fetcher = untracked(fetchPage);
     if (!fetcher) return;
     if (inFlight && !first) return; // prevent duplicate requests

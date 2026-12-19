@@ -1,0 +1,47 @@
+diff --git a/react b/angular
+index 0991144..f041d94 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,9 @@
+-import { act, render } from '@testing-library/react';
+-import { createRef } from 'react';
++import { act, renderHook } from '../helpers/renderHook'; // Angular
++import { renderGrid } from '../helpers/renderGrid'; // Angular
+ import { describe, expect, test } from 'vitest';
+-import { DataGrid, useDataGrid, type DataGridInstance, type DataGridRef, type GridColumnDef } from '../../src/lib';
++import { injectDataGrid, type DataGridInstance } from '../../src/lib/core/useDataGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { GridColumnDef } from '../../src/lib/types'; // Angular
+ 
+ interface Item {
+   id: string;
+@@ -11,13 +13,9 @@ const data: Item[] = [{ id: 'a', name: 'Ada' }];
+ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name', meta: { editable: true } }];
+ 
+ function renderHeadless() {
+-  const current: { grid: DataGridInstance<Item> | null } = { grid: null };
+-  function Probe() {
+-    current.grid = useDataGrid<Item>({ columns, data, getRowId: (r) => r.id });
+-    return null;
+-  }
+-  render(<Probe />);
+-  return () => current.grid!;
++  // Angular: the probe component is an inject function run by renderHook.
++  const { result } = renderHook(() => injectDataGrid<Item>(() => ({ columns, data, getRowId: (r) => r.id })));
++  return () => result.current;
+ }
+ const nameOf = (grid: DataGridInstance<Item>) => grid.rows[0]!.getValue('name');
+ 
+@@ -52,9 +50,9 @@ describe('headless history', () => {
+ });
+ 
+ describe('ref undo state', () => {
+-  test('canUndo and canRedo report the timeline', () => {
+-    const ref = createRef<DataGridRef<Item>>();
+-    render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={300} />);
++  test('canUndo and canRedo report the timeline', async () => {
++    const ref = { current: null as DataGrid<Item> | null }; // Angular
++    await renderGrid<Item>({ columns, data, getRowId: (r) => r.id, height: 300 }, { ref }); // Angular
+     expect(ref.current!.canUndo()).toBe(false);
+     act(() => ref.current!.setConfig({ density: 'compact' }));
+     expect(ref.current!.canUndo()).toBe(true);

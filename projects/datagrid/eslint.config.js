@@ -18,7 +18,8 @@ export default defineConfig([
       '@angular-eslint/component-selector': [
         'error',
         {
-          type: 'element',
+          // Attribute components (`<div gw-cell>`) keep React's DOM: the host is the element itself, no wrapper.
+          type: ['element', 'attribute'],
           prefix: 'gw',
           style: 'kebab-case',
         },

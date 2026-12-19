@@ -1,0 +1,37 @@
+import { Directive, inject, TemplateRef } from '@angular/core';
+
+/** Context of the `gwErrorState` template: the error, and `retry` to load again. */
+export interface DataGridErrorStateContext {
+  $implicit: unknown;
+  retry: () => void;
+}
+
+/**
+ * Replaces the "no rows" overlay: `<ng-template gwEmptyState>Nothing yet</ng-template>` inside `<gw-data-grid>`
+ * (React's `emptyState` prop). An `[emptyState]` input wins over it.
+ */
+@Directive({ selector: 'ng-template[gwEmptyState]' })
+export class DataGridEmptyState {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/** Replaces the first-load skeleton: `<ng-template gwLoadingState>Loading…</ng-template>` (React's `loadingState`). */
+@Directive({ selector: 'ng-template[gwLoadingState]' })
+export class DataGridLoadingState {
+  readonly template = inject<TemplateRef<unknown>>(TemplateRef);
+}
+
+/**
+ * Replaces the error overlay (React's `errorState`):
+ * `<ng-template gwErrorState let-error let-retry="retry">…</ng-template>`.
+ */
+@Directive({ selector: 'ng-template[gwErrorState]' })
+export class DataGridErrorState {
+  readonly template = inject<TemplateRef<DataGridErrorStateContext>>(TemplateRef);
+
+  // Types `let-error` and `let-retry` in the template.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static ngTemplateContextGuard(_dir: DataGridErrorState, ctx: unknown): ctx is DataGridErrorStateContext {
+    return true;
+  }
+}

@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 6677943..e4fb4be 100644
+index 6677943..e69e216 100644
 --- a/react
 +++ b/angular
-@@ -1,15 +1,13 @@
+@@ -1,15 +1,18 @@
  /**
 - * @gridwise/angular — an AG Grid-style data grid for React.
 + * @gridwise/angular — an AG Grid-style data grid for Angular.
@@ -10,7 +10,7 @@ index 6677943..e4fb4be 100644
   * Main entry: the `DataGrid` component, theming, locales, storage adapters and
   * every public type. Import `@gridwise/angular/styles.css` once in your app.
   */
--export { DataGrid } from './DataGrid';
+ export { DataGrid } from './DataGrid';
 -export { useDataGrid } from './core/useDataGrid';
 -export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
 +export { injectDataGrid } from './core/useDataGrid';
@@ -18,10 +18,14 @@ index 6677943..e4fb4be 100644
  export type * from './publicTypes';
  
 -export { DataGridThemeProvider } from './theme/ThemeProvider';
++export { DataGridThemeProvider, provideDataGridTheme } from './theme/ThemeProvider';
++export type { ThemeContextValue } from './theme/ThemeProvider';
++export { DataGridEmptyState, DataGridLoadingState, DataGridErrorState } from './components/templates';
++export type { DataGridErrorStateContext } from './components/templates';
  export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
  export type { ThemeName } from './theme/presets';
  export { defaultDensity } from './theme/tokens';
-@@ -39,4 +37,3 @@ export { matchFilter } from './features/filter/filterFns';
+@@ -39,4 +42,3 @@ export { matchFilter } from './features/filter/filterFns';
  export { TREE_COLUMN_ID } from './features/tree/treeData';
  
  export type * from './types';

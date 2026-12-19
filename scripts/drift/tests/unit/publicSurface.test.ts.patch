@@ -1,0 +1,42 @@
+diff --git a/react b/angular
+index 969880d..8d7c483 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,6 @@
+ import { expect, test } from 'vitest';
+-import * as main from '../../src/lib';
+-import * as headless from '../../src/lib/headless';
++import * as main from '../../src/lib'; // Angular
++import * as headless from '../../src/lib/headless'; // Angular
+ // Every type that appears on the instance or the ref must be importable, or users can't name it.
+ import type {
+   ColumnInfo,
+@@ -14,8 +14,8 @@ import type {
+   TreeState,
+   UpdateOptions,
+   ViewsApi,
+-} from '../../src/lib';
+-import type { GridConfigApi as HeadlessConfigApi, ServerNode as HeadlessServerNode } from '../../src/lib/headless';
++} from '../../src/lib'; // Angular
++import type { GridConfigApi as HeadlessConfigApi, ServerNode as HeadlessServerNode } from '../../src/lib/headless'; // Angular
+ 
+ type Named = [ColumnInfo, ColumnNode, GridConfigApi, GridHistory, InfiniteStatus, RowSelectionApi, ServerGroupsApi<unknown>, ServerNode, TreeState<unknown>, UpdateOptions, ViewsApi, HeadlessConfigApi, HeadlessServerNode];
+ 
+@@ -27,13 +27,15 @@ test('the main entry exports the documented runtime API', () => {
+       'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
+       'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
+       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
+-      'shadcnTheme', 'themes', 'useDataGrid',
++      'shadcnTheme', 'themes', 'injectDataGrid', // Angular: React's useDataGrid
++      'provideDataGridTheme', 'DataGridEmptyState', 'DataGridLoadingState', 'DataGridErrorState', // Angular-only
+     ].sort(),
+   );
+ });
+ 
+ test('the headless entry no longer exports the helpers deprecated in 0.5', () => {
+-  for (const name of ['moveColumn', 'buildTree', 'useViews', 'useGridConfig', 'useGridVirtualizer', 'migrateConfig']) {
++  for (const name of ['moveColumn', 'buildTree', 'useViews', 'useGridConfig', 'useGridVirtualizer', 'migrateConfig',
++    'injectViews', 'injectGridConfig', 'injectGridVirtualizer']) { // Angular: and their inject names
+     expect(headless).not.toHaveProperty(name);
+   }
+ });

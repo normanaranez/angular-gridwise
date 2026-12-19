@@ -1,0 +1,80 @@
+diff --git a/react b/angular
+index ba2d6e1..d8d026f 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,7 @@
+-import { render, screen } from '@testing-library/react';
++import { screen } from '@testing-library/dom';
+ import { describe, expect, it, vi } from 'vitest';
+-import { DataGrid, type DataGridProps, type GridColumnDef } from '../../src/lib';
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
+ 
+ interface Item {
+   id: string;
+@@ -14,15 +15,15 @@ const data: Item[] = [
+ ];
+ 
+ const renderGrid = (columns: GridColumnDef<Item>[], extra: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> columns={columns} data={data} getRowId={(r) => r.id} height={400} {...extra} />);
++  render<Item>({ columns, data, getRowId: (r) => r.id, height: 400, ...extra }); // Angular
+ const cell = (rowId: string, colId: string) =>
+   document.querySelector<HTMLElement>(`[data-row-id="${rowId}"] [role="gridcell"][data-col-id="${colId}"]`)!;
+ const bg = (el: HTMLElement) => el.style.getPropertyValue('--dg-cell-bg');
+ const header = (name: string) => screen.getAllByRole('columnheader').find((h) => h.textContent?.includes(name))!;
+ 
+ describe('column colours', () => {
+-  it('a static cellBgColor colours every cell of the column and no other', () => {
+-    renderGrid([
++  it('a static cellBgColor colours every cell of the column and no other', async () => {
++    await renderGrid([
+       { accessorKey: 'name', header: 'Name', meta: { cellBgColor: '#eef2ff' } },
+       { accessorKey: 'salary', header: 'Salary' },
+     ]);
+@@ -33,9 +34,9 @@ describe('column colours', () => {
+     expect(cell('a', 'salary').hasAttribute('data-bg')).toBe(false);
+   });
+ 
+-  it('a cellBgColor function gets the value and source row, and null leaves the cell uncoloured', () => {
++  it('a cellBgColor function gets the value and source row, and null leaves the cell uncoloured', async () => {
+     const color = vi.fn((value: unknown) => (Number(value) < 50000 ? '#fee2e2' : null));
+-    renderGrid([
++    await renderGrid([
+       { accessorKey: 'name', header: 'Name' },
+       { accessorKey: 'salary', header: 'Salary', meta: { cellBgColor: color } },
+     ]);
+@@ -45,18 +46,18 @@ describe('column colours', () => {
+     expect(color).toHaveBeenCalledWith(40000, data[0]);
+   });
+ 
+-  it('cell colours follow new data', () => {
++  it('cell colours follow new data', async () => {
+     const columns: GridColumnDef<Item>[] = [
+       { accessorKey: 'salary', header: 'Salary', meta: { cellBgColor: (v) => (Number(v) < 50000 ? '#fee2e2' : null) } },
+     ];
+-    const { rerender } = renderGrid(columns);
++    const { rerender } = await renderGrid(columns);
+     expect(bg(cell('b', 'salary'))).toBe('');
+-    rerender(<DataGrid<Item> columns={columns} data={[data[0]!, { ...data[1]!, salary: 10 }]} getRowId={(r) => r.id} height={400} />);
++    await rerender({ columns, data: [data[0]!, { ...data[1]!, salary: 10 }], getRowId: (r) => r.id, height: 400 }); // Angular
+     expect(bg(cell('b', 'salary'))).toBe('#fee2e2');
+   });
+ 
+-  it('group rows and footer totals are not coloured', () => {
+-    renderGrid(
++  it('group rows and footer totals are not coloured', async () => {
++    await renderGrid(
+       [
+         { accessorKey: 'dept', header: 'Dept' },
+         { accessorKey: 'salary', header: 'Salary', meta: { aggregation: 'sum', cellBgColor: '#fee2e2' } },
+@@ -66,8 +67,8 @@ describe('column colours', () => {
+     expect(document.querySelectorAll('[data-bg]')).toHaveLength(0);
+   });
+ 
+-  it('headerBgColor colours the header cell', () => {
+-    renderGrid([
++  it('headerBgColor colours the header cell', async () => {
++    await renderGrid([
+       { accessorKey: 'name', header: 'Name', meta: { headerBgColor: 'rgb(238, 242, 255)' } },
+       { accessorKey: 'salary', header: 'Salary' },
+     ]);
