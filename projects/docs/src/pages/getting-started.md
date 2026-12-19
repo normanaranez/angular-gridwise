@@ -6,11 +6,9 @@
 ng add @gridwise/angular
 ```
 
-`ng add` installs the package and adds its stylesheet to your app's `angular.json`. With another package manager, install it and add the stylesheet yourself:
+`ng add` installs the package and adds its stylesheet to your app's `angular.json`. With a package manager, install it and add the stylesheet yourself:
 
-```bash
-pnpm add @gridwise/angular @angular/cdk
-```
+<gw-install-tabs></gw-install-tabs>
 
 Angular 22 or newer is required. `@tanstack/angular-query` is an optional peer dependency, needed only for the Angular Query adapter.
 

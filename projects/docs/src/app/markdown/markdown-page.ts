@@ -5,13 +5,14 @@ import { MarkdownComponent } from 'ngx-markdown';
 import { Example } from '../examples/example';
 import { PageHeadings } from '../layout/page-headings';
 import { PropsTable } from './props-table';
+import { InstallTabs } from '../site/install-tabs';
 import { splitExamples } from './split-examples';
 
 /** Renders one Markdown page: its text through ngx-markdown, its `<gw-example>` markers as live examples. */
 @Component({
   selector: 'gw-markdown-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarkdownComponent, Example, PropsTable],
+  imports: [MarkdownComponent, Example, PropsTable, InstallTabs],
   host: { class: 'block', '(click)': 'onClick($event)' },
   template: `
     @for (chunk of chunks(); track $index) {
@@ -20,6 +21,8 @@ import { splitExamples } from './split-examples';
         <markdown class="prose-docs block" [disableSanitizer]="true" [data]="chunk.text" (ready)="chunkReady()" />
       } @else if (chunk.kind === 'example') {
         <gw-example [name]="chunk.name" [title]="chunk.title" />
+      } @else if (chunk.kind === 'install') {
+        <gw-install-tabs class="my-4" />
       } @else if (chunk.kind === 'props') {
         <gw-props-table [of]="chunk.of" [only]="chunk.only" [exclude]="chunk.exclude" />
       } @else {
