@@ -33,6 +33,7 @@ const justify = { left: 'justify-start', center: 'justify-center', right: 'justi
         [attr.data-focused]="focusedColumn() === column.id || null"
         [attr.tabindex]="focusedColumn() === column.id ? 0 : -1"
         (mousedown)="onMouseDown($event, column)"
+        (contextmenu)="onContextMenu($event, column)"
         [class]="'dg-cell flex shrink-0 items-center overflow-hidden border-e border-b border-dg-border bg-dg-header ' + justifyOf(column)"
         [style.width.px]="column.getSize()"
         [style.height.px]="ui.rowHeight()"
@@ -131,6 +132,13 @@ export class GroupCells<TData extends RowData> {
 
   protected onMouseDown(e: MouseEvent, column: GridColumn<TData>): void {
     if (e.button === 0 && column.id !== SELECT_COLUMN_ID) this.ui.grid.table.setFocusedCell(this.row().id, column.id);
+  }
+
+  protected onContextMenu(e: MouseEvent, column: GridColumn<TData>): void {
+    if (!this.ui.props().cellContextMenu || column.id === SELECT_COLUMN_ID) return;
+    e.preventDefault();
+    this.ui.grid.table.setFocusedCell(this.row().id, column.id);
+    this.ui.openCellMenu({ rowId: this.row().id, columnId: column.id, anchor: e.currentTarget as HTMLElement });
   }
 
   protected onToggle(e: MouseEvent): void {

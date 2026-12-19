@@ -79,6 +79,7 @@ import { defaultTheme } from './theme/presets/default';
 import { isServerNode } from './features/grouping/serverGroups';
 import { injectRowDrag } from './features/rowDrag/useRowDrag';
 import { injectFillHandle } from './features/fill/useFillHandle';
+import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import { RowDragPreview } from './features/rowDrag/RowDragPreview';
 import { formatValue } from './core/format';
@@ -125,7 +126,7 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview, CellMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -274,6 +275,9 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
       }
       @if (shortcutsOpen()) {
         <gw-shortcuts-dialog (closed)="shortcutsOpen.set(false)" />
+      }
+      @if (cellMenu(); as target) {
+        <gw-cell-menu [target]="target" (closed)="cellMenu.set(null)" />
       }
       <div #portal></div>
     </div>
@@ -823,6 +827,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
 
   private readonly exportProgress = signal<{ loaded: number; total?: number } | null>(null);
   private readonly exportMenuOpen = signal(false);
+  protected readonly cellMenu = signal<CellMenuTarget | null>(null);
   private exportAbort: AbortController | null = null;
 
   private async exportFile(options: ExportOptions): Promise<void> {
@@ -1447,6 +1452,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       onRenderError: (error, info) => this.renderError.emit({ error, info }),
       rowDrag: this.rowDragUi,
       fill: this.fill,
+      openCellMenu: (target) => this.cellMenu.set(target),
     };
   })();
 
@@ -1470,6 +1476,25 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       const onKeyDown = (e: KeyboardEvent) => untracked(() => this.typeToEdit(e, el));
       el.addEventListener('keydown', onKeyDown, true);
       onCleanup(() => el.removeEventListener('keydown', onKeyDown, true));
+    });
+    // The ContextMenu key and Shift+F10 open the cell menu on the focused cell, as a right-click would.
+    effect((onCleanup) => {
+      const el = this.scrollEl();
+      if (!el || !this.browser || !this.cellContextMenu()) return;
+      const onKeyDown = (e: KeyboardEvent) =>
+        untracked(() => {
+          if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) return;
+          if (!isGridTarget(e.target, el) || this.grid.editing.active) return;
+          const f = this.grid.table.getFocusedCell();
+          const anchor = f
+            ? el.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(f.row.id)}"] [role="gridcell"][data-col-id="${CSS.escape(f.column.id)}"]`)
+            : null;
+          if (!f || !anchor) return;
+          e.preventDefault();
+          this.cellMenu.set({ rowId: f.row.id, columnId: f.column.id, anchor });
+        });
+      el.addEventListener('keydown', onKeyDown);
+      onCleanup(() => el.removeEventListener('keydown', onKeyDown));
     });
     // Paste uses the browser's own paste event (Mod+V, Edit menu, context menu), so it needs no clipboard permission.
     // Its binding can only be turned off.

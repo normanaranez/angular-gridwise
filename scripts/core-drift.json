@@ -88,6 +88,7 @@
     "src/types.ts",
     "tests/components/ApiRenames.test.tsx",
     "tests/components/CellEditing.test.tsx",
+    "tests/components/CellMenu.test.tsx",
     "tests/components/ClassNames.test.tsx",
     "tests/components/ColumnColors.test.tsx",
     "tests/components/DataGrid.test.tsx",
@@ -162,7 +163,7 @@
     "src/features/grouping/GroupPanel.tsx": "rewritten for Angular (component; dnd-kit becomes CDK drag-drop plus a keyboard bridge)",
     "src/features/grouping/GroupRow.tsx": "rewritten for Angular: GroupCells region component; the row is Row with [cells]=false (features/grouping/GroupRow.ts)",
     "src/features/grouping/GroupStatusRow.tsx": "rewritten for Angular (features/grouping/GroupStatusRow.ts)",
-    "src/features/menu/CellMenu.tsx": "not ported yet (Phase 4)",
+    "src/features/menu/CellMenu.tsx": "Angular component: the items are a computed signal; icons are names; the Menu is <gw-menu>",
     "src/features/pagination/Pager.tsx": "rewritten for Angular (component)",
     "src/features/pinnedRows/PinnedRows.tsx": "rewritten for Angular (component)",
     "src/features/resize/ResizeHandle.tsx": "rewritten for Angular (features/resize/ResizeHandle.ts)",
@@ -173,7 +174,6 @@
     "src/features/sort/SortIndicator.tsx": "rewritten for Angular (features/sort/SortIndicator.ts)",
     "src/reactQuery.ts": "not ported yet (Phase 4)",
     "src/theme/ThemeProvider.tsx": "rewritten for Angular: DataGridThemeProvider directive + provideDataGridTheme (theme/ThemeProvider.ts)",
-    "tests/components/CellMenu.test.tsx": "not ported yet (Phase 4)",
     "tests/components/ReactQueryAdapter.test.tsx": "not ported yet (Phase 4)",
     "tests/ssr/ssr.test.tsx": "rewritten as tests/ssr/ssr.test.ts (renderApplication instead of renderToString); it runs under vitest.ssr.config.ts against dist, because ng test installs the browser DOM adapter first"
   }

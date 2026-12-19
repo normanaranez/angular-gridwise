@@ -205,5 +205,12 @@ export class Cell<TData extends RowData> {
       const cell = this.cell();
       props.onCellContextMenu({ row: cell.row, columnId: cell.column.id, value: cell.getValue(), event: e });
     }
+    const cell = this.cell();
+    if (props.cellContextMenu && !isSystemColumn(cell.column.id)) {
+      e.preventDefault();
+      // Outside the selected range, the menu is about this cell: make it the focused one.
+      if (!this.selected()) this.ui.grid.table.setFocusedCell(cell.row.id, cell.column.id);
+      this.ui.openCellMenu({ rowId: cell.row.id, columnId: cell.column.id, anchor: e.currentTarget as HTMLElement });
+    }
   }
 }
