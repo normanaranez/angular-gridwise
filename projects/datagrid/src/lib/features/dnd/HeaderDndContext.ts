@@ -43,7 +43,9 @@ export function injectDndRegion(instructionsText: () => string): { describedById
   region.setAttribute('role', 'status');
   region.setAttribute('aria-live', 'assertive');
   region.setAttribute('aria-atomic', 'true');
-  region.className = 'dg-sr';
+  // dnd-kit hides its live region with inline styles, not a class (so it isn't the grid's `.dg-sr` announcer).
+  region.style.cssText =
+    'position: fixed; top: 0; left: 0; width: 1px; height: 1px; margin: -1px; border: 0; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(100%); white-space: nowrap;';
   effect(() => {
     instructions.textContent = instructionsText();
     const portal = ui.portal();
