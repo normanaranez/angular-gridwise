@@ -8,6 +8,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid } from '../../src/lib/DataGrid';
 import { memoryStorageAdapter } from '../../src/lib/features/persistence/storageAdapters';
+import { defaultTheme, materialTheme } from '../../src/lib';
 import type { DataGridProps, FetchPage, GridConfig, GridColumnDef } from '../../src/lib/types';
 import { flatColumns, makePeople, type Person } from '../fixtures';
 import { renderGrid, tplOf } from '../helpers/renderGrid';
@@ -57,6 +58,41 @@ describe('inputs no React test binds', () => {
     const row = document.querySelector<HTMLElement>('[role="row"][data-row-id="1"]')!;
     expect(row.style.height).toBe('');
     expect(row.querySelector<HTMLElement>('.flex')!.style.minHeight).toBe('52px');
+  });
+
+  it('without manualFiltering the same search hides the other rows', async () => {
+    await renderGrid({ columns: flatColumns, data: makePeople(3), getRowId, initialConfig: { globalFilter: 'First2' } });
+    expect(firstNames()).toEqual(['First2']);
+  });
+
+  it('checkboxSelection false hides the checkbox column even with multiple selection', async () => {
+    await renderGrid({ columns: flatColumns, data: makePeople(2), getRowId, selectionMode: 'multiple', checkboxSelection: false });
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(document.querySelector('[data-col-id="__select__"]')).toBeNull();
+  });
+
+  it('checkboxSelection true shows the checkbox column with single selection', async () => {
+    await renderGrid({ columns: flatColumns, data: makePeople(2), getRowId, selectionMode: 'single', checkboxSelection: true });
+    expect(document.querySelectorAll('[role="row"][data-row-id] [data-col-id="__select__"]')).toHaveLength(2);
+  });
+
+  it('theme names the preset on the grid and paints its colours', async () => {
+    const root = async (theme?: typeof materialTheme) => {
+      document.body.innerHTML = '';
+      await renderGrid({ columns: flatColumns, data: makePeople(1), getRowId, ...(theme ? { theme } : {}) });
+      return document.querySelector<HTMLElement>('[data-dg-theme]')!;
+    };
+    const vars = (el: HTMLElement) => [...el.style].filter((n) => n.startsWith('--dg-')).map((n) => `${n}:${el.style.getPropertyValue(n)}`).join(';');
+    const plain = vars(await root());
+    const material = await root(materialTheme);
+    expect(material).toHaveAttribute('data-dg-theme', materialTheme.name);
+    expect(materialTheme.name).not.toBe(defaultTheme.name);
+    expect(vars(material)).not.toBe(plain);
+  });
+
+  it('height sets the height of the grid', async () => {
+    await renderGrid({ columns: flatColumns, data: makePeople(1), getRowId, height: 321 });
+    expect(document.querySelector<HTMLElement>('[data-dg-theme]')!.style.height).toBe('321px');
   });
 
   it('overscan sets how many rows render beyond the visible ones', async () => {

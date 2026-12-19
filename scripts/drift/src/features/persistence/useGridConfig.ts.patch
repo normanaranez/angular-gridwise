@@ -1,17 +1,18 @@
 diff --git a/react b/angular
-index 2e4efcd..e3e0549 100644
+index 2e4efcd..dbc397d 100644
 --- a/react
 +++ b/angular
-@@ -1,6 +1,5 @@
+@@ -1,6 +1,6 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 -import { useDebouncedCallback } from '@tanstack/angular-pacer';
-+import { computed, effect, signal, untracked } from '@angular/core';
++import { isPlatformBrowser } from '@angular/common';
++import { computed, effect, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
 +import { injectDebouncer } from '@tanstack/angular-pacer';
  import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
  import {
    createDefaultConfig,
-@@ -70,185 +69,211 @@ export interface GridConfigInternal extends GridConfigApi {
+@@ -70,185 +70,213 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
  
@@ -273,10 +274,12 @@ index 2e4efcd..e3e0549 100644
 -  useEffect(() => {
 -    if (!storage) return;
 +  // Load the stored config once per storage and key (sync or async adapter).
++  // Angular: effects run on the server too, React's never do; an app adapter may do I/O, so the browser loads it.
++  const browser = isPlatformBrowser(inject(PLATFORM_ID));
 +  effect((onCleanup) => {
 +    const store = storage();
 +    const storeKey = key();
-+    if (!store) return;
++    if (!store || !browser) return;
      let cancelled = false;
      const apply = (json: string | null) => {
        if (cancelled) return;

@@ -1,4 +1,5 @@
-import { computed, effect, signal, untracked } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { computed, effect, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { injectDebouncer } from '@tanstack/angular-pacer';
 import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
 import {
@@ -212,10 +213,12 @@ export function injectGridConfig(options: () => UseGridConfigOptions): GridConfi
   };
 
   // Load the stored config once per storage and key (sync or async adapter).
+  // Angular: effects run on the server too, React's never do; an app adapter may do I/O, so the browser loads it.
+  const browser = isPlatformBrowser(inject(PLATFORM_ID));
   effect((onCleanup) => {
     const store = storage();
     const storeKey = key();
-    if (!store) return;
+    if (!store || !browser) return;
     let cancelled = false;
     const apply = (json: string | null) => {
       if (cancelled) return;

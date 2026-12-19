@@ -13,11 +13,11 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | Library source | 107 files, 14,353 lines | ☑ 111 files, 16,089 lines (`src`, `headless`, `angular-query`): the core drift-checked against React (`pnpm check:drift`), the components and `inject*` functions ported (Phases 2–4) |
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ☑ 4 (`.`, `./headless`, `./angular-query`, `./styles.css`); plus the `ng add` schematic (4e) |
 | Exports | 228 across the 3 JS entries | ☑ every runtime export, checked by `publicSurface.spec.ts` (React's names; `useDataGrid` → `injectDataGrid`; plus the Angular-only templates and `provideDataGridTheme`), and the 3 `./angular-query` exports (4e) |
-| `DataGrid` props | 86 | ☑ every prop is an input or output, each proven by a test (the table below; `InputsSignOff.spec.ts` covers the 22 no React test binds, Phase 6) |
+| `DataGrid` props | 86 | ☑ every prop is an input or output, each proven by a test (the table below; `InputsSignOff.spec.ts` covers the 25 no React test proves, Phase 6) |
 | `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
-| Locale keys (`GridLocale`) | 164 | ☑ copied verbatim; all 164 used by the UI (Phase 6 check) |
+| Locale keys (`GridLocale`) | 164 | ☑ copied verbatim; 163 of 164 used by the UI, `apply` is unused in React too (Phase 6 check) |
 | Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ☑ 56 of 56 twins (same names and counts, `patch` where Angular differs), plus Angular-only specs |
-| Playwright specs / tests | 22 / 89 (+ visual baselines) | ☑ 22 of 22 specs; 88 of 89 tests pass, `dragging a group moves all its children` runs as `test.fail()` (DECISIONS, "Pointer drag past a column group"); plus Angular-only specs |
+| Playwright specs / tests | 22 / 89 (+ visual baselines) | ◐ 22 of 22 specs ported; 88 of 89 tests pass, `dragging a group moves all its children` runs as `test.fail()` (DECISIONS, "Pointer drag past a column group"); plus Angular-only specs |
 | Docs examples | 61 | ☑ 61 of 61 (5a–5c) |
 | Docs pages | 46 | ☑ 46 of 46 (5a–5c) |
 
@@ -325,18 +325,18 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `dynamicRowHeight` | input `dynamicRowHeight` | ☑ done (InputsSignOff.spec.ts) |
 | `overscan` | input `overscan` | ☑ done (InputsSignOff.spec.ts) |
 | `columnOverscan` | input `columnOverscan` | ☑ done (InputsSignOff.spec.ts) |
-| `height` | input `height` | ☑ done (FitColumns, RowGrouping specs) |
+| `height` | input `height` | ☑ done (InputsSignOff.spec.ts) |
 | `fitColumns` | input `fitColumns` | ☑ done (FitColumns.spec.ts) |
 | `defaultColumn` | input `defaultColumn` | ☑ done (InputsSignOff.spec.ts) |
 | `selectionMode` | input `selectionMode` | ☑ done (SelectionColumn, RowGrouping specs) |
-| `checkboxSelection` | input `checkboxSelection` | ☑ done (SelectionColumn, TreeData specs) |
+| `checkboxSelection` | input `checkboxSelection` | ☑ done (InputsSignOff.spec.ts: `false` with multiple, `true` with single) |
 | `isRowSelectable` | function input `isRowSelectable` | ☑ done (ServerGrouping.spec.ts) |
 | `cellSelection` | input `cellSelection` | ☑ done (ApiRenames.spec.ts) |
 | `copyHeaders` | input `copyHeaders` | ☑ done (InputsSignOff.spec.ts) |
 | `floatingFilters` | input `floatingFilters` | ☑ done (4b) |
 | `showToolbar` | input `showToolbar` | ☑ done (4b) |
 | `toolbarControls` | input `toolbarControls` | ☑ done (4b) |
-| `theme` | input `theme` | ☑ done (themeProvider.spec.ts, ssr.test.ts) |
+| `theme` | input `theme` | ☑ done (InputsSignOff.spec.ts; `e2e/visual.spec.ts` for every preset) |
 | `colorMode` | input `colorMode` | ☑ done (InputsSignOff.spec.ts) |
 | `locale` | input `locale` | ☑ done (CellEditing, ServerGrouping specs) |
 | `dir` | input `dir` | ☑ done (DataGridBehaviour.spec.ts) |
@@ -435,7 +435,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `align…` (3) | `alignLeft`, `alignCenter`, `alignRight` | ☑ used by the UI |
 | `alignment…` (1) | `alignment` | ☑ used by the UI |
 | `all…` (1) | `allRowsSelected` | ☑ used by the UI |
-| `apply…` (1) | `apply` | ☑ used by the UI |
+| `apply…` (1) | `apply` | ☑ copied; unused by the UI, as in React at the pin |
 | `autosize…` (2) | `autosizeColumn`, `autosizeAll` | ☑ used by the UI |
 | `built…` (1) | `builtIn` | ☑ used by the UI |
 | `cancel…` (1) | `cancel` | ☑ used by the UI |

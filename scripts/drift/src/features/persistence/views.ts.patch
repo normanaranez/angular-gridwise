@@ -1,15 +1,16 @@
 diff --git a/react b/angular
-index f72efba..98fb246 100644
+index f72efba..c110e1a 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,4 @@
+@@ -1,5 +1,5 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-+import { computed, effect, signal, untracked } from '@angular/core';
++import { isPlatformBrowser } from '@angular/common';
++import { computed, effect, inject, PLATFORM_ID, signal, untracked } from '@angular/core';
  import type { GridConfig, GridConfigInput, GridView, StorageAdapter, ViewsState } from '../../types';
  import { configsEqual, parseConfig, upgradeSchema } from './config';
  
-@@ -98,82 +97,98 @@ export interface ViewsApi {
+@@ -98,82 +98,100 @@ export interface ViewsApi {
    clearActive: () => void;
  }
  
@@ -68,10 +69,12 @@ index f72efba..98fb246 100644
 +    return { ...user, views: [...builtInViews(), ...user.views.filter((v) => !v.readOnly)] };
 +  });
 +
++  // Angular: effects run on the server too, React's never do; an app adapter may do I/O, so the browser loads it.
++  const browser = isPlatformBrowser(inject(PLATFORM_ID));
 +  effect((onCleanup) => {
 +    const store = storage();
 +    const storeKey = key();
-+    if (!store) return;
++    if (!store || !browser) return;
      let cancelled = false;
      const apply = (json: string | null) => {
        if (cancelled) return;

@@ -2,7 +2,8 @@
 /**
  * Non-blocking visual-parity report (spec §5.4): compares each Angular visual baseline (e2e/visual.spec.ts-snapshots)
  * with React's at the commit pinned in scripts/core-drift.json, over the area both images share, and prints a
- * Markdown table (also appended to $GITHUB_STEP_SUMMARY in CI). It always exits 0: Angular's own baselines are the gate.
+ * Markdown table (also appended to $GITHUB_STEP_SUMMARY in CI). Differences never fail it (Angular's own baselines are
+ * the gate); it exits non-zero only when it can't run (no snapshots folder or drift manifest). CI runs it non-blocking.
  *
  * REACT_DIR: a react-gridwise clone that has the commit (default ../react-gridwise).
  */
