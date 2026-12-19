@@ -1,0 +1,22 @@
+diff --git a/react b/angular
+index 02f3b8a..28b8cf6 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,6 @@
+-import { renderHook } from '@testing-library/react';
++import { renderHook } from '../helpers/renderHook';
+ import { afterEach, describe, expect, it, vi } from 'vitest';
+-import { useDataGrid } from '../../src/lib/core/useDataGrid';
++import { injectDataGrid } from '../../src/lib/core/useDataGrid';
+ 
+ interface R {
+   id: string;
+@@ -14,7 +14,7 @@ afterEach(() => vi.restoreAllMocks());
+ describe('selection cost', () => {
+   it('checkState on an ungrouped grid does not scan the rows', () => {
+     const { result } = renderHook(() =>
+-      useDataGrid<R>({ columns: [{ accessorKey: 'n', header: 'N' }], data: rows, getRowId: (r) => r.id, selectionMode: 'multiple' }),
++      injectDataGrid<R>(() => ({ columns: [{ accessorKey: 'n', header: 'N' }], data: rows, getRowId: (r) => r.id, selectionMode: 'multiple' })),
+     );
+     // Every visible checkbox calls checkState on each render, so it must not be linear in the row count.
+     let scanned = 0;

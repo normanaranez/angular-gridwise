@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 3d34c4e..d86c5aa 100644
+index 3d34c4e..b21d16a 100644
 --- a/react
 +++ b/angular
-@@ -1,11 +1,7 @@
+@@ -1,9 +1,9 @@
  /**
 - * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `useDataGrid`, and use the
 + * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `injectDataGrid`, and use the
@@ -10,8 +10,8 @@ index 3d34c4e..d86c5aa 100644
   */
 -export { useDataGrid } from './core/useDataGrid';
 -export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
--export type * from './publicTypes';
--
++export { injectDataGrid } from './core/useDataGrid';
++export type { DataGridInstance, GridActions, DataState, InjectDataGridOptions } from './core/useDataGrid';
+ export type * from './publicTypes';
+ 
  export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from './features/filter/filterFns';
- export type * from './features/filter/filterFns';
- export {

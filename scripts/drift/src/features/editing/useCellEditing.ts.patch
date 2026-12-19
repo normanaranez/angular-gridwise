@@ -1,0 +1,600 @@
+diff --git a/react b/angular
+index f2fd2cf..88e823e 100644
+--- a/react
++++ b/angular
+@@ -1,5 +1,4 @@
+-'use client';
+-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
++import { DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+ import type { RowData } from '@tanstack/angular-table';
+ import type { CellEditParams, EditMove, GridEditingApi, GridRow } from '../../types';
+ import type { ColumnInfo } from '../../core/columns';
+@@ -127,57 +126,63 @@ export interface UseCellEditingArgs<TData extends RowData> {
+ }
+ 
+ const HISTORY_LIMIT = 50;
+-
+-export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<TData>): EditingInternal<TData> {
+-  const { store, locale, mode } = args;
+-  const argsRef = useRef(args);
+-  argsRef.current = args;
+-
+-  const [state, setStateRaw] = useState<EditState>(EMPTY_STATE);
+-  const stateRef = useRef(state);
+-  const setState = useCallback((next: EditState | ((s: EditState) => EditState)) => {
++/** Angular: commands run untracked, so an app `effect` calling one doesn't track the rows and state it reads. */
++const command = <A extends unknown[], R>(fn: (...args: A) => R) => (...args: A): R => untracked(() => fn(...args));
++
++export function injectCellEditing<TData extends RowData>(args: () => UseCellEditingArgs<TData>): EditingInternal<TData> {
++  // Angular: React re-reads its args every render; here every read goes through the latest args.
++  const argsRef = {
++    get current() {
++      return untracked(args);
++    },
++  };
++  const store = argsRef.current.store;
++  // Angular: store changes (statuses) reach templates through this signal, as React's store.version dependency does.
++  const storeVersion = signal(store.version);
++  inject(DestroyRef).onDestroy(store.subscribe(() => storeVersion.set(store.version)));
++
++  const state = signal<EditState>(EMPTY_STATE);
++  const setStateRaw = (value: EditState) => state.set(value);
++  const stateRef = { current: EMPTY_STATE };
++  const setState = (next: EditState | ((s: EditState) => EditState)) => {
+     const value = typeof next === 'function' ? next(stateRef.current) : next;
+     stateRef.current = value;
+     setStateRaw(value);
+-  }, []);
++  };
+ 
+-  const moveHandler = useRef<((move: EditMove, from: CellRef) => void) | null>(null);
+-  const announcer = useRef<((text: string) => void) | null>(null);
+-  const batchListener = useRef<BatchListener<TData> | null>(null);
+-  const tokenCounter = useRef(0);
++  const moveHandler = { current: null } as { current: ((move: EditMove, from: CellRef) => void) | null };
++  const announcer = { current: null } as { current: ((text: string) => void) | null };
++  const batchListener = { current: null } as { current: BatchListener<TData> | null };
++  const tokenCounter = { current: 0 };
+   /** Latest token per cell: a rejection only shows its error if no newer edit replaced it. */
+-  const latestToken = useRef(new Map<string, number>());
++  const latestToken = { current: new Map<string, number>() };
+   /** Every edit of a cell still relevant to a fallback: a failed save shows the newest earlier one that didn't fail. */
+-  const saveRecords = useRef(new Map<string, { token: number; entry: OverlayEntry; state: 'pending' | 'saved' | 'failed' }[]>());
+-  const historyRef = useRef<ReturnType<typeof createEditHistory> | null>(null);
++  const saveRecords = { current: new Map<string, { token: number; entry: OverlayEntry; state: 'pending' | 'saved' | 'failed' }[]>() };
++  const historyRef = { current: null } as { current: ReturnType<typeof createEditHistory> | null };
+   historyRef.current ??= createEditHistory(HISTORY_LIMIT, () => argsRef.current.nextSeq());
+   const history = historyRef.current;
+ 
+-  const announce = useCallback((text: string) => announcer.current?.(text), []);
++  const announce = (text: string) => announcer.current?.(text);
+ 
+-  const editorOf = useCallback((columnId: string) => resolveEditor(argsRef.current.getColumnInfo(columnId)?.meta ?? {}), []);
++  const editorOf = (columnId: string) => resolveEditor(argsRef.current.getColumnInfo(columnId)?.meta ?? {});
+ 
+-  const isEditable = useCallback((row: GridRow<TData>, columnId: string) => {
++  const isEditable = (row: GridRow<TData>, columnId: string) => {
+     const a = argsRef.current;
+     if (isSystemColumn(columnId) || columnId === TREE_COLUMN_ID) return false;
+     if (a.isGroupRow(row) || a.isServerNode(row.original) || a.isFiller(row.original)) return false;
+     const editable = a.getColumnInfo(columnId)?.meta.editable;
+     if (!editable) return false;
+     return typeof editable === 'function' ? !!editable(row.original) : true;
+-  }, []);
++  };
+ 
+-  const setErrors = useCallback(
+-    (fn: (errors: Map<string, string>) => void) =>
++  const setErrors = (fn: (errors: Map<string, string>) => void) =>
+       setState((s) => {
+         const errors = new Map(s.errors);
+         fn(errors);
+         return { ...s, errors };
+-      }),
+-    [setState],
+-  );
++      });
+ 
+-  const applyBatch = useCallback(
+-    async (edits: CellEditParams<TData>[], recordHistory: boolean): Promise<BatchResult<TData>> => {
++  const applyBatch = async (edits: CellEditParams<TData>[], recordHistory: boolean): Promise<BatchResult<TData>> => {
+       const a = argsRef.current;
+       const tokens = edits.map((e) => {
+         const token = ++tokenCounter.current;
+@@ -230,7 +235,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         }
+         if (error === null) return;
+         if (!isLatest) return;
+-        const message = error instanceof Error && error.message ? error.message : locale.editSaveFailed;
++        const message = error instanceof Error && error.message ? error.message : argsRef.current.locale.editSaveFailed;
+         setErrors((errors) => errors.set(key, message));
+       };
+       const markSaving = (i: number) => {
+@@ -253,7 +258,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       const useBatch = !!a.onCellsEdit && (edits.length > 1 || edits[0]?.source !== 'editor');
+       let announcedSaving = false;
+       const saving = () => {
+-        if (!announcedSaving) announce(locale.editSaving);
++        if (!announcedSaving) announce(argsRef.current.locale.editSaving);
+         announcedSaving = true;
+       };
+ 
+@@ -296,7 +301,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       }
+       if (failed.length) {
+         const first = failed[0] as CellEditParams<TData>;
+-        announce(stateRef.current.errors.get(keyOf(first.rowId, first.columnId)) ?? locale.editSaveFailed);
++        announce(stateRef.current.errors.get(keyOf(first.rowId, first.columnId)) ?? argsRef.current.locale.editSaveFailed);
+       }
+       if (step && failed.length) {
+         if (saved.length) history.keepOnly(step.id, saved);
+@@ -305,12 +310,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       const result = { saved, failed };
+       batchListener.current?.(edits, result, recordHistory);
+       return result;
+-    },
+-    [store, locale, setErrors, announce, history],
+-  );
++    };
+ 
+-  const replay = useCallback(
+-    (step: EditHistoryEntry, direction: 'undo' | 'redo') => {
++  const replay = (step: EditHistoryEntry, direction: 'undo' | 'redo') => {
+       const a = argsRef.current;
+       const ordered = direction === 'undo' ? [...step.edits].reverse() : step.edits;
+       const params = ordered.flatMap((e): CellEditParams<TData>[] => {
+@@ -323,17 +325,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       void applyBatch(params, false).then((r) => {
+         if (r.failed.length) history.restoreFailed(step, r.failed, direction, epoch);
+       });
+-    },
+-    [applyBatch, history],
+-  );
++    };
+ 
+   /**
+    * Takes the next edit step whose rows still exist. Steps whose rows are all gone are dropped, so one press always
+    * undoes something; cells of gone rows are dropped from a step. "Gone" means the data source says so: a row hidden
+    * by a closed group or a filter still exists, and while server data reloads nothing counts as gone.
+    */
+-  const takeLive = useCallback(
+-    (take: () => EditHistoryEntry | undefined): EditHistoryEntry | undefined => {
++  const takeLive = (take: () => EditHistoryEntry | undefined): EditHistoryEntry | undefined => {
+       const isGone = (id: string) => {
+         const a = argsRef.current;
+         return !a.getRow(id) && !!a.getSourceRow?.(id).gone;
+@@ -348,12 +347,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         return { ...step, edits: live };
+       }
+       return undefined;
+-    },
+-    [history],
+-  );
++    };
+ 
+   // Edits and layout changes share one timeline: each step has a number, and the larger one goes first.
+-  const undo = useCallback(() => {
++  const undo = () => {
+     const config = argsRef.current.configHistory;
+     for (;;) {
+       const editSeq = history.peekUndoSeq();
+@@ -369,9 +366,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         return;
+       }
+     }
+-  }, [history, replay, takeLive]);
++  };
+ 
+-  const redo = useCallback(() => {
++  const redo = () => {
+     const config = argsRef.current.configHistory;
+     for (;;) {
+       const editSeq = history.peekRedoSeq();
+@@ -386,14 +383,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         return;
+       }
+     }
+-  }, [history, replay, takeLive]);
++  };
+ 
+   /**
+    * Parses and validates one cell's draft. Returns the edit, null for "no change", or the error to show. A draft the
+    * user left as it was is "no change" without validating it: an old value that breaks a newer rule mustn't block a save.
+    */
+-  const resolveDraft = useCallback(
+-    (
++  const resolveDraft = (
+       rowId: string,
+       columnId: string,
+       source: CellEditParams<TData>['source'],
+@@ -405,7 +401,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       const editor = resolveEditor(meta);
+       const draft = stateRef.current.drafts.get(keyOf(rowId, columnId));
+       const oldValue = row.getValue(columnId);
+-      const untouched = TEXTUAL.has(editor) ? String(draft ?? '') === editorText(oldValue, editor, locale.code) : valuesEqual(oldValue, draft);
++      const untouched = TEXTUAL.has(editor) ? String(draft ?? '') === editorText(oldValue, editor, argsRef.current.locale.code) : valuesEqual(oldValue, draft);
+       if (untouched) return null;
+       const read = store.readers.get(columnId);
+       const parsed = TEXTUAL.has(editor)
+@@ -414,42 +410,38 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+             meta,
+             row: row.original,
+             source: read ? read(row.original, row.index) : undefined,
+-            localeCode: locale.code,
++            localeCode: argsRef.current.locale.code,
+           })
+         : ({ ok: true, value: draft } as const);
+-      if (!parsed.ok) return { error: locale.invalidValue, spoken: locale.invalidValue };
++      if (!parsed.ok) return { error: argsRef.current.locale.invalidValue, spoken: argsRef.current.locale.invalidValue };
+       const message = meta.validate?.(parsed.value, row.original);
+-      if (message) return { error: message, spoken: locale.editInvalid(message) };
++      if (message) return { error: message, spoken: argsRef.current.locale.editInvalid(message) };
+       if (valuesEqual(oldValue, parsed.value)) return null;
+       return { row: row.original, rowId, columnId, oldValue, newValue: parsed.value, source };
+-    },
+-    [store, locale],
+-  );
++    };
+ 
+   // Closing drops the drafts' validation errors too: a cancelled value leaves nothing behind.
+-  const close = useCallback(
+-    () =>
++  const close = () =>
+       setState((s) => {
+         const errors = new Map(s.errors);
+         for (const key of s.drafts.keys()) errors.delete(key);
+         return { ...s, active: null, activeRowId: null, initialText: undefined, drafts: new Map(), errors };
+-      }),
+-    [setState],
+-  );
++      });
+ 
+   // The row being edited is gone (deleted, or replaced by new data): the edit ends, its draft is dropped.
+-  useEffect(() => {
+-    const id = stateRef.current.active?.rowId;
+-    if (id !== undefined && !argsRef.current.getRow(id)) close();
++  // Angular: React checks after every render; this re-checks whenever the args or the edit change.
++  effect(() => {
++    args();
++    const id = state().active?.rowId;
++    if (id !== undefined && !untracked(() => argsRef.current.getRow(id))) untracked(close);
+   });
+ 
+   /** `moveFocus` false: a new edit is starting elsewhere, so focus goes there, not back to this cell. */
+-  const commitWith = useCallback(
+-    (move: EditMove, moveFocus: boolean) => {
++  const commitWith = (move: EditMove, moveFocus: boolean) => {
+       const s = stateRef.current;
+       const from = s.active;
+       if (!from) return;
+-      if (mode === 'row' && s.activeRowId) {
++      if (argsRef.current.mode === 'row' && s.activeRowId) {
+         const cells = [...s.drafts.keys()].map((k) => k.split('\u0000') as [string, string]);
+         const edits: CellEditParams<TData>[] = [];
+         // Validate every cell, so the user sees all that's wrong at once, then focus the first.
+@@ -481,39 +473,30 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         if (r) void applyBatch([r], true);
+       }
+       if (moveFocus) moveHandler.current?.(move, from);
+-    },
+-    [mode, resolveDraft, close, applyBatch, setState, setErrors, announce],
+-  );
+-  const commit = useCallback((move: EditMove = 'none') => commitWith(move, true), [commitWith]);
++    };
++  const commit = (move: EditMove = 'none') => commitWith(move, true);
+ 
+-  const stop = useCallback(
+-    (options?: { cancel?: boolean }) => {
++  const stop = (options?: { cancel?: boolean }) => {
+       if (!stateRef.current.active) return;
+       if (options?.cancel) close();
+       else commit('none');
+-    },
+-    [close, commit],
+-  );
++    };
+ 
+-  const draftFor = useCallback(
+-    (row: GridRow<TData>, columnId: string, initialText: string | undefined) => {
++  const draftFor = (row: GridRow<TData>, columnId: string, initialText: string | undefined) => {
+       const editor = resolveEditor(argsRef.current.getColumnInfo(columnId)?.meta ?? {});
+       if (!TEXTUAL.has(editor)) return row.getValue(columnId);
+-      return initialText ?? editorText(row.getValue(columnId), editor, locale.code);
+-    },
+-    [locale.code],
+-  );
++      return initialText ?? editorText(row.getValue(columnId), editor, argsRef.current.locale.code);
++    };
+ 
+-  const start = useCallback(
+-    (rowId: string, columnId: string, initialText?: string) => {
++  const start = (rowId: string, columnId: string, initialText?: string) => {
+       const a = argsRef.current;
+       const row = a.getRow(rowId);
+       if (!row || !isEditable(row, columnId)) return;
+       // A checkbox has no editor to open in cell mode (it toggles instead); an active edit there would be invisible.
+-      if (mode === 'cell' && editorOf(columnId) === 'checkbox') return;
++      if (argsRef.current.mode === 'cell' && editorOf(columnId) === 'checkbox') return;
+       const s = stateRef.current;
+       if (s.active) {
+-        if (mode === 'row' && s.activeRowId === rowId) {
++        if (argsRef.current.mode === 'row' && s.activeRowId === rowId) {
+           setState((st) => ({ ...st, active: { rowId, columnId } }));
+           return;
+         }
+@@ -522,7 +505,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         if (stateRef.current.active) return;
+       }
+       const drafts = new Map<string, unknown>();
+-      if (mode === 'row') {
++      if (argsRef.current.mode === 'row') {
+         for (const id of a.columnIds) if (isEditable(row, id)) drafts.set(keyOf(rowId, id), draftFor(row, id, id === columnId ? initialText : undefined));
+       } else {
+         drafts.set(keyOf(rowId, columnId), draftFor(row, columnId, initialText));
+@@ -530,14 +513,11 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       setState((st) => {
+         const errors = new Map(st.errors);
+         for (const k of drafts.keys()) errors.delete(k);
+-        return { active: { rowId, columnId }, activeRowId: mode === 'row' ? rowId : null, initialText, drafts, errors };
++        return { active: { rowId, columnId }, activeRowId: argsRef.current.mode === 'row' ? rowId : null, initialText, drafts, errors };
+       });
+-    },
+-    [mode, isEditable, editorOf, commitWith, draftFor, setState],
+-  );
++    };
+ 
+-  const setDraft = useCallback(
+-    (rowId: string, columnId: string, value: unknown) =>
++  const setDraft = (rowId: string, columnId: string, value: unknown) =>
+       setState((s) => {
+         const key = keyOf(rowId, columnId);
+         if (!s.drafts.has(key)) return s;
+@@ -545,12 +525,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         const errors = new Map(s.errors);
+         errors.delete(key);
+         return { ...s, drafts, errors };
+-      }),
+-    [setState],
+-  );
++      });
+ 
+-  const toggle = useCallback(
+-    (rowId: string, columnId: string) => {
++  const toggle = (rowId: string, columnId: string) => {
+       const a = argsRef.current;
+       const row = a.getRow(rowId);
+       if (!row || !isEditable(row, columnId)) return;
+@@ -565,17 +542,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       const message = a.getColumnInfo(columnId)?.meta.validate?.(newValue, row.original);
+       if (message) {
+         setErrors((errors) => errors.set(key, message));
+-        announce(locale.editInvalid(message));
++        announce(argsRef.current.locale.editInvalid(message));
+         return;
+       }
+       void applyBatch([{ row: row.original, rowId, columnId, oldValue, newValue, source: 'editor' }], true);
+-    },
+-    [isEditable, setDraft, setErrors, announce, locale, applyBatch],
+-  );
++    };
+ 
+   /** Parses and validates text for one cell; undefined when it can't be written there. */
+-  const pasteValue = useCallback(
+-    (row: GridRow<TData>, columnId: string, text: string): { ok: true; value: unknown } | undefined => {
++  const pasteValue = (row: GridRow<TData>, columnId: string, text: string): { ok: true; value: unknown } | undefined => {
+       const meta = argsRef.current.getColumnInfo(columnId)?.meta ?? {};
+       const read = store.readers.get(columnId);
+       const parsed = parseEditValue(text, {
+@@ -583,16 +557,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         meta,
+         row: row.original,
+         source: read ? read(row.original, row.index) : undefined,
+-        localeCode: locale.code,
++        localeCode: argsRef.current.locale.code,
+       });
+       if (!parsed.ok || meta.validate?.(parsed.value, row.original)) return undefined;
+       return parsed;
+-    },
+-    [store, locale],
+-  );
++    };
+ 
+-  const paste = useCallback(
+-    (text: string) => {
++  const paste = (text: string) => {
+       const ctx = argsRef.current.getRangeContext?.();
+       if (!ctx) return;
+       const plan = planPaste({
+@@ -617,12 +588,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+         edits.push({ row: row.original, rowId: row.id, columnId, oldValue, newValue: parsed.value, source: 'paste' });
+       }
+       if (edits.length) void applyBatch(edits, true);
+-      if (skipped) announce(locale.pasteSkipped(skipped));
+-    },
+-    [isEditable, pasteValue, applyBatch, announce, locale],
+-  );
++      if (skipped) announce(argsRef.current.locale.pasteSkipped(skipped));
++    };
+ 
+-  const clear = useCallback(() => {
++  const clear = () => {
+     const ctx = argsRef.current.getRangeContext?.();
+     if (!ctx) return;
+     const b = ctx.bounds ?? (ctx.focused && { minRowIndex: ctx.focused.rowIndex, maxRowIndex: ctx.focused.rowIndex, minColumnIndex: ctx.focused.columnIndex, maxColumnIndex: ctx.focused.columnIndex });
+@@ -642,11 +611,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       }
+     }
+     if (edits.length) void applyBatch(edits, true);
+-    if (cleared) announce(locale.cellsCleared(cleared));
+-  }, [isEditable, editorOf, applyBatch, announce, locale]);
++    if (cleared) announce(argsRef.current.locale.cellsCleared(cleared));
++  };
+ 
+-  const fill = useCallback(
+-    (source: FillBounds, target: FillBounds): FillBounds | null => {
++  const fill = (source: FillBounds, target: FillBounds): FillBounds | null => {
+       const ctx = argsRef.current.getRangeContext?.();
+       if (!ctx) return null;
+       let skipped = 0;
+@@ -678,7 +646,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+           newValue = value;
+         } else {
+           // Another column: through text, parsed by that column's editor, as paste does.
+-          const parsed = pasteValue(row, columnId, editorText(value, editorOf(fromColumnId), locale.code));
++          const parsed = pasteValue(row, columnId, editorText(value, editorOf(fromColumnId), argsRef.current.locale.code));
+           if (!parsed) {
+             skipped++;
+             continue;
+@@ -691,16 +659,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+       }
+       if (edits.length) {
+         void applyBatch(edits, true);
+-        announce(locale.cellsFilled(edits.length));
++        announce(argsRef.current.locale.cellsFilled(edits.length));
+       }
+-      if (skipped) announce(locale.pasteSkipped(skipped));
++      if (skipped) announce(argsRef.current.locale.pasteSkipped(skipped));
+       return edits.length ? target : null;
+-    },
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-    [isEditable, pasteValue, editorOf, applyBatch, announce, locale],
+-  );
++    };
+ 
+-  const fillDown = useCallback((): FillBounds | null => {
++  const fillDown = (): FillBounds | null => {
+     const ctx = argsRef.current.getRangeContext?.();
+     if (!ctx) return null;
+     if (ctx.bounds && ctx.bounds.maxRowIndex > ctx.bounds.minRowIndex) {
+@@ -711,58 +676,77 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+     if (!f || f.rowIndex <= (ctx.firstRowIndex ?? 0)) return null;
+     const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
+     return fill(above, { ...above, maxRowIndex: f.rowIndex });
+-  }, [fill]);
+-
+-  const clearError = useCallback((rowId: string, columnId: string) => setErrors((e) => e.delete(keyOf(rowId, columnId))), [setErrors]);
+-
+-  const hasEditableColumns = args.columnIds.some((id) => !!args.getColumnInfo(id)?.meta.editable);
+-
+-  return useMemo(
+-    (): EditingInternal<TData> => ({
+-      mode,
+-      active: state.active,
+-      activeRowId: state.activeRowId,
+-      initialText: state.initialText,
+-      isEditable,
+-      start,
+-      stop,
+-      commit,
+-      getDraft: (rowId, columnId) => state.drafts.get(keyOf(rowId, columnId)),
+-      setDraft,
+-      getError: (rowId, columnId) => state.errors.get(keyOf(rowId, columnId)),
+-      getStatus: (rowId, columnId) => store.get(rowId, columnId)?.status,
+-      isRowSaving: (rowId) => store.isRowSaving(rowId),
+-      paste,
+-      clear,
+-      applyBatch,
+-      setMoveHandler: (fn) => {
+-        moveHandler.current = fn;
+-      },
+-      setAnnouncer: (fn) => {
+-        announcer.current = fn;
+-      },
+-      setBatchListener: (fn) => {
+-        batchListener.current = fn;
+-      },
+-      editorOf,
+-      hasEditableColumns,
+-      clearError,
+-      announce,
+-      hasDraft: (rowId, columnId) => state.drafts.has(keyOf(rowId, columnId)),
+-      toggle,
+-      undo,
+-      redo,
+-      canUndo: history.peekUndoSeq() !== undefined || !!args.configHistory?.canUndo,
+-      canRedo: history.peekRedoSeq() !== undefined || !!args.configHistory?.canRedo,
+-      canUndoNow: () => history.peekUndoSeq() !== undefined || argsRef.current.configHistory?.peekUndoSeq() !== undefined,
+-      canRedoNow: () => history.peekRedoSeq() !== undefined || argsRef.current.configHistory?.peekRedoSeq() !== undefined,
+-      clearRedo: history.clearRedo,
+-      getRangeContext: () => argsRef.current.getRangeContext?.(),
+-      fill,
+-      fillDown,
+-    }),
+-    // store.version: statuses come from the store, so the API object changes with it.
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-    [mode, state, isEditable, start, stop, commit, setDraft, applyBatch, editorOf, hasEditableColumns, clearError, announce, toggle, undo, redo, history, paste, clear, fill, fillDown, store.version, args.configHistory?.canUndo, args.configHistory?.canRedo],
+-  );
++  };
++
++  const clearError = (rowId: string, columnId: string) => setErrors((e) => e.delete(keyOf(rowId, columnId)));
++
++  const api: EditingInternal<TData> = {
++    get mode() {
++      return args().mode;
++    },
++    get active() {
++      return state().active;
++    },
++    get activeRowId() {
++      return state().activeRowId;
++    },
++    get initialText() {
++      return state().initialText;
++    },
++    isEditable,
++    start: command(start),
++    stop: command(stop),
++    commit: command(commit),
++    getDraft: (rowId, columnId) => state().drafts.get(keyOf(rowId, columnId)),
++    setDraft: command(setDraft),
++    getError: (rowId, columnId) => state().errors.get(keyOf(rowId, columnId)),
++    getStatus: (rowId, columnId) => {
++      storeVersion();
++      return store.get(rowId, columnId)?.status;
++    },
++    isRowSaving: (rowId) => {
++      storeVersion();
++      return store.isRowSaving(rowId);
++    },
++    paste: command(paste),
++    clear: command(clear),
++    applyBatch: command(applyBatch),
++    setMoveHandler: (fn) => {
++      moveHandler.current = fn;
++    },
++    setAnnouncer: (fn) => {
++      announcer.current = fn;
++    },
++    setBatchListener: (fn) => {
++      batchListener.current = fn;
++    },
++    editorOf,
++    get hasEditableColumns() {
++      const a = args();
++      return a.columnIds.some((id) => !!a.getColumnInfo(id)?.meta.editable);
++    },
++    clearError: command(clearError),
++    announce,
++    hasDraft: (rowId, columnId) => state().drafts.has(keyOf(rowId, columnId)),
++    toggle: command(toggle),
++    undo: command(undo),
++    redo: command(redo),
++    get canUndo() {
++      state();
++      storeVersion();
++      return history.peekUndoSeq() !== undefined || !!args().configHistory?.canUndo;
++    },
++    get canRedo() {
++      state();
++      storeVersion();
++      return history.peekRedoSeq() !== undefined || !!args().configHistory?.canRedo;
++    },
++    canUndoNow: () => history.peekUndoSeq() !== undefined || argsRef.current.configHistory?.peekUndoSeq() !== undefined,
++    canRedoNow: () => history.peekRedoSeq() !== undefined || argsRef.current.configHistory?.peekRedoSeq() !== undefined,
++    clearRedo: history.clearRedo,
++    getRangeContext: () => argsRef.current.getRangeContext?.(),
++    fill: command(fill),
++    fillDown: command(fillDown),
++  };
++  return api;
+ }

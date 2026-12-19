@@ -1,0 +1,125 @@
+diff --git a/react b/angular
+index 49f4f51..b9b67be 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,6 @@
+ import { expect, test } from 'vitest';
+-import type { DataGridProps, FetchPage, FetchPageParams, FilterItem, GridActions, GridConfig, GridView, UseDataGridOptions } from '../../src/lib';
+-import type { UseGridInfiniteQueryOptions } from '../../src/lib/reactQuery';
++import type { DataGridProps, FetchPage, FetchPageParams, FilterItem, GridActions, GridConfig, GridView, InjectDataGridOptions } from '../../src/lib';
++// Angular: Phase 4 — UseGridInfiniteQueryOptions comes with the angular-query entry.
+ 
+ interface Item {
+   id: string;
+@@ -10,8 +10,8 @@ interface Item {
+ test('fetchPage accepts a function with a typed cursor', () => {
+   const byOffset: FetchPage<Item, number> = async (p: FetchPageParams<number>) => ({ rows: [], nextCursor: (p.pageParam ?? 0) + 1 });
+   const props: Pick<DataGridProps<Item>, 'fetchPage'> = { fetchPage: byOffset };
+-  const query: Pick<UseGridInfiniteQueryOptions<Item>, 'fetchPage'> = { fetchPage: byOffset };
+-  expect(props.fetchPage).toBe(query.fetchPage);
++  // Angular: Phase 4 — const query: Pick<UseGridInfiniteQueryOptions<Item>, 'fetchPage'> = { fetchPage: byOffset };
++  expect(props.fetchPage).toBe(byOffset); // Angular: Phase 4 — React compares with query.fetchPage
+ });
+ 
+ test('filter values are typed, so a bare string is a type error', () => {
+@@ -24,8 +24,8 @@ test('filter values are typed, so a bare string is a type error', () => {
+   expect([ok, bad].length).toBe(2);
+ });
+ 
+-test('useDataGrid options leave out props only the styled grid reads', () => {
+-  type Options = UseDataGridOptions<Item>;
++test('injectDataGrid options leave out props only the styled grid reads', () => {
++  type Options = InjectDataGridOptions<Item>;
+   // @ts-expect-error UI-only: render your own toolbar
+   const toolbar: Options['showToolbar'] = undefined;
+   // @ts-expect-error UI-only: you set the height of your own markup
+@@ -56,7 +56,7 @@ test('configs from the grid have every field; configs you pass in may leave some
+ });
+ 
+ test('defaultHotkeys and aggregations are read-only', async () => {
+-  const { defaultHotkeys, aggregations } = await import('../../src');
++  const { defaultHotkeys, aggregations } = await import('../../src/lib');
+   const write = () => {
+     // @ts-expect-error the shared default bindings can't be reassigned
+     defaultHotkeys.copy = 'Mod+X';
+@@ -87,44 +87,45 @@ test('1.0 removed the deprecated prop names and filter ops', () => {
+   ];
+   // @ts-expect-error short number ops are gone
+   const item: FilterItem = { id: 'n', value: { kind: 'number', op: 'gte', value: 1 } };
+-  const ref = {} as import('../../src').DataGridRef<{ id: string }>;
++  const ref = {} as import('../../src/lib').DataGridRef<{ id: string }>;
+   // @ts-expect-error selectAll takes an options object
+   const call = () => ref.selectAll(true);
+   expect([props.length, typeof item, typeof call]).toEqual([8, 'object', 'function']);
+ });
+ 
+ test('1.0 no longer exports the internal helpers deprecated in 0.5', async () => {
+-  const main = await import('../../src');
+-  const headless = await import('../../src/headless');
++  const main = await import('../../src/lib');
++  const headless = await import('../../src/lib/headless');
+   for (const name of ['gridFeatures', 'resolveTheme', 'themeToCssVars', 'tokenVar', 'LocaleProvider', 'useLocale', 'sanitizeConfig']) {
+     expect(name in main, name).toBe(false);
+   }
+-  for (const name of ['gridFeatures', 'useGridVirtualizer', 'buildColumnTree', 'moveColumn', 'useGridConfig', 'useViews', 'useInfiniteRows', 'formatValue', 'buildTree', 'defaultExpandedIds']) {
++  for (const name of ['gridFeatures', 'injectGridVirtualizer', 'buildColumnTree', 'moveColumn', 'injectGridConfig', 'injectViews', 'injectInfiniteRows', // Angular: inject* names
++    'useGridVirtualizer', 'useGridConfig', 'useViews', 'useInfiniteRows', 'formatValue', 'buildTree', 'defaultExpandedIds']) {
+     expect(name in headless, name).toBe(false);
+   }
+ });
+ 
+ test('1.2 pagination, pinned rows and cell menu types are public', async () => {
+-  const { en } = await import('../../src');
++  const { en } = await import('../../src/lib');
+   type P = DataGridProps<Item>;
+   const props: Pick<P, 'pagination' | 'pageSizeOptions' | 'onPaginationChange' | 'pinnedTopRows' | 'pinnedBottomRows' | 'cellContextMenu'> = {
+     pagination: true,
+     pageSizeOptions: [10, 20],
+-    onPaginationChange: (s: import('../../src').PaginationState) => void s.pageIndex,
++    onPaginationChange: (s: import('../../src/lib').PaginationState) => void s.pageIndex,
+     pinnedTopRows: [{ id: 't' }],
+     pinnedBottomRows: [{ id: 'b' }],
+     cellContextMenu: true,
+   };
+   const pageIndex: FetchPageParams['pageIndex'] = 0;
+-  const groupsIndex: import('../../src').FetchGroupsParams['pageIndex'] = 0;
+-  const set: import('../../src').DataGridRef<Item>['setPagination'] = (next: Partial<import('../../src').PaginationState>) => void next;
+-  const api: Pick<import('../../src').GridPaginationApi, 'pageCount' | 'rowCount' | 'canNextPage' | 'canPreviousPage'> = {
++  const groupsIndex: import('../../src/lib').FetchGroupsParams['pageIndex'] = 0;
++  const set: import('../../src/lib').DataGridRef<Item>['setPagination'] = (next: Partial<import('../../src/lib').PaginationState>) => void next;
++  const api: Pick<import('../../src/lib').GridPaginationApi, 'pageCount' | 'rowCount' | 'canNextPage' | 'canPreviousPage'> = {
+     pageCount: undefined,
+     rowCount: 3,
+     canNextPage: false,
+     canPreviousPage: false,
+   };
+-  const slots: import('../../src').ClassNameSlot[] = ['pager', 'pinnedRow'];
++  const slots: import('../../src/lib').ClassNameSlot[] = ['pager', 'pinnedRow'];
+   expect([props.pagination, pageIndex, groupsIndex, typeof set, api.rowCount, slots.length]).toEqual([true, 0, 0, 'function', 3, 2]);
+   expect(en.pageStatus(3, 12)).toBe('Page 3 of 12');
+   expect(en.pageStatus(3)).toBe('Page 3');
+@@ -137,18 +138,18 @@ test('1.2 pagination, pinned rows and cell menu types are public', async () => {
+ });
+ 
+ test('1.3 row drag and fill handle types are public', async () => {
+-  const { en, defaultHotkeys } = await import('../../src');
++  const { en, defaultHotkeys } = await import('../../src/lib');
+   type P = DataGridProps<Item>;
+-  const drop: import('../../src').RowDropEvent<Item> = { row: { id: 'a' }, rowId: 'a', targetRow: { id: 'b' }, targetRowId: 'b', position: 'inside' };
++  const drop: import('../../src/lib').RowDropEvent<Item> = { row: { id: 'a' }, rowId: 'a', targetRow: { id: 'b' }, targetRowId: 'b', position: 'inside' };
+   const props: Pick<P, 'rowDrag' | 'onRowDrop' | 'canDropRow' | 'fillHandle'> = {
+     rowDrag: true,
+     onRowDrop: (e) => void e.position,
+-    canDropRow: (e: import('../../src').RowDropEvent<Item>) => e.position !== 'inside',
++    canDropRow: (e: import('../../src/lib').RowDropEvent<Item>) => e.position !== 'inside',
+     fillHandle: true,
+   };
+-  const source: import('../../src').CellEditParams<Item>['source'] = 'fill';
+-  const slots: import('../../src').ClassNameSlot[] = ['rowDragHandle', 'fillHandle'];
+-  const action: import('../../src').GridHotkeyAction = 'fillDown';
++  const source: import('../../src/lib').CellEditParams<Item>['source'] = 'fill';
++  const slots: import('../../src/lib').ClassNameSlot[] = ['rowDragHandle', 'fillHandle'];
++  const action: import('../../src/lib').GridHotkeyAction = 'fillDown';
+   expect([props.canDropRow?.(drop), source, slots.length, defaultHotkeys[action]]).toEqual([false, 'fill', 2, 'Mod+D']);
+   expect(en.cellsFilled(1)).toBe('Filled 1 cell');
+   expect(en.cellsFilled(3)).toBe('Filled 3 cells');

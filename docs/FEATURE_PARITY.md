@@ -10,13 +10,13 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 
 | What | React | Angular |
 | --- | --- | --- |
-| Library source | 107 files, 14,353 lines | ◐ 43 files: the framework-free core, drift-checked (`pnpm check:drift`) |
+| Library source | 107 files, 14,353 lines | ◐ 55 files: the core and the headless `injectDataGrid` with its `inject*` functions, drift-checked (`pnpm check:drift`) |
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
-| Exports | 228 across the 3 JS entries | ◐ 189 (92 main, 97 headless): every framework-free export; the rest come with `injectDataGrid` and the components |
+| Exports | 228 across the 3 JS entries | ◐ 223 (109 main, 114 headless): every export but the components and `./angular-query` (Phase 4) |
 | `DataGrid` props | 86 | ☐ |
 | `DataGridRef` members | 31 | ☐ |
 | Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
-| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 18 full twins (322 calls, same names and counts) + 2 partial (selection, views: 42 of 51) |
+| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 25 full twins (456 calls, same names and counts) |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
 | Docs examples | 61 | ◐ 1 placeholder (`Hello`) |
 | Docs pages | 46 | ◐ 1 (`getting-started`) |
@@ -39,6 +39,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | Where | What | Status |
 | --- | --- | --- |
 | `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ⚠ asked; copied as is |
+| `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way; pinned by `injectGridConfig.spec.ts` | ⚠ asked; copied as is |
 
 ## Exports
 
@@ -60,20 +61,20 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☑ done |
 | `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☑ done |
 | `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☑ done |
-| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☑ done |
 | `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☑ done |
 | `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
 | `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
 | `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
 | `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` | 4 | ☐ todo |
-| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
 | `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
 | `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `DataGridThemeProvider` | 4 | ☐ todo |
-| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☑ done |
 | `defaultDensity` | value | `src/theme/tokens.ts` | `defaultDensity` | 2 | ☑ done |
 | `defaultHotkeys` | value | `src/features/hotkeys/useGridHotkeys.ts` | `defaultHotkeys` | 2 | ☑ done |
@@ -96,13 +97,13 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☑ done |
 | `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☑ done |
 | `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☑ done |
-| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☑ done |
 | `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☑ done |
 | `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☑ done |
 | `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☑ done |
 | `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☑ done |
-| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☑ done |
 | `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☑ done |
 | `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☑ done |
@@ -117,23 +118,23 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `GridView` | type | `src/types.ts` | `GridView` | 2 | ☑ done |
 | `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☑ done |
 | `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☑ done |
-| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `localStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `localStorageAdapter` | 2 | ☑ done |
 | `matchFilter` | value | `src/features/filter/filterFns.ts` | `matchFilter` | 2 | ☑ done |
 | `materialTheme` | value | `src/theme/presets/material.ts` | `materialTheme` | 2 | ☑ done |
 | `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☑ done |
 | `mergeLocale` | value | `src/features/i18n/LocaleProvider.tsx` | `mergeLocale` | 4 | ☑ done |
-| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☑ done |
 | `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☑ done |
 | `PaginationState` | type | `src/types.ts` | `PaginationState` | 2 | ☑ done |
 | `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☑ done |
 | `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☑ done |
-| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☑ done |
 | `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☑ done |
-| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☑ done |
 | `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☑ done |
 | `shadcnTheme` | value | `src/theme/presets/shadcn.ts` | `shadcnTheme` | 2 | ☑ done |
@@ -151,11 +152,11 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
-| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☐ todo |
-| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☑ done (`injectDataGrid(() => options)`; instance members are getters over signals) |
+| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☑ done |
 
 ### `@gridwise/react/headless` → `@gridwise/angular/headless`
@@ -172,19 +173,19 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☑ done |
 | `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☑ done |
 | `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☑ done |
-| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☑ done |
 | `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☑ done |
 | `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
 | `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
 | `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
 | `countSelected` | value | `src/features/selection/useRowSelection.ts` | `countSelected` | 2 | ☑ done |
-| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
 | `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
-| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `DateFilterOp` | type | `src/features/filter/filterFns.ts` | `DateFilterOp` | 2 | ☑ done |
 | `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☑ done |
 | `Density` | type | `src/types.ts` | `Density` | 2 | ☑ done |
@@ -204,13 +205,13 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☑ done |
 | `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☑ done |
 | `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☑ done |
-| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☑ done |
 | `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☑ done |
 | `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☑ done |
 | `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☑ done |
 | `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☑ done |
-| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☑ done |
 | `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☑ done |
 | `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☑ done |
@@ -224,7 +225,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `GridView` | type | `src/types.ts` | `GridView` | 2 | ☑ done |
 | `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☑ done |
 | `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☑ done |
-| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `isColumnFilterValue` | value | `src/features/filter/filterFns.ts` | `isColumnFilterValue` | 2 | ☑ done |
 | `isFilterEmpty` | value | `src/features/filter/filterFns.ts` | `isFilterEmpty` | 2 | ☑ done |
 | `isRowSelected` | value | `src/features/selection/useRowSelection.ts` | `isRowSelected` | 2 | ☑ done |
@@ -236,7 +237,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `matchSet` | value | `src/features/filter/filterFns.ts` | `matchSet` | 2 | ☑ done |
 | `matchText` | value | `src/features/filter/filterFns.ts` | `matchText` | 2 | ☑ done |
 | `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☑ done |
-| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☑ done |
 | `NumberFilterOp` | type | `src/features/filter/filterFns.ts` | `NumberFilterOp` | 2 | ☑ done |
 | `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☑ done |
@@ -244,12 +245,12 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `parseTsv` | value | `src/features/range/clipboard.ts` | `parseTsv` | 2 | ☑ done |
 | `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☑ done |
 | `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☑ done |
-| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `selectAllAcrossPages` | value | `src/features/selection/useRowSelection.ts` | `selectAllAcrossPages` | 2 | ☑ done |
 | `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☑ done |
 | `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☑ done |
-| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☑ done |
 | `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☑ done |
 | `setRowsSelected` | value | `src/features/selection/useRowSelection.ts` | `setRowsSelected` | 2 | ☑ done |
@@ -270,11 +271,11 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
 | `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
 | `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
-| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☐ todo |
-| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
-| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☑ done (`injectDataGrid(() => options)`; instance members are getters over signals) |
+| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☑ done (re-exported by `publicTypes`) |
+| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☑ done (re-exported by `publicTypes`) |
 | `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☑ done |
 
 ### `@gridwise/react/react-query` → `@gridwise/angular/angular-query`
@@ -282,7 +283,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | React | Kind | Defined in | Angular | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
 | `GridInfiniteQuery` | type | `src/reactQuery.ts` | `GridInfiniteQuery` | 4 | ☐ todo |
-| `useGridInfiniteQuery` | hook | `src/reactQuery.ts` | `injectGridInfiniteQuery` | 3 | ☐ todo |
+| `useGridInfiniteQuery` | hook | `src/reactQuery.ts` | `injectGridInfiniteQuery` | 4 | ☐ todo |
 | `UseGridInfiniteQueryOptions` | type | `src/reactQuery.ts` | `InjectGridInfiniteQueryOptions` | 4 | ☐ todo |
 
 ## `DataGrid` props → inputs, outputs and templates
@@ -500,6 +501,8 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 
 Every React test has an Angular twin with the same name and assertions.
 
+Angular-only specs (no React twin): `tests/helpers/renderHook.spec.ts` (the RTL-shaped `renderHook`/`act` helper), `tests/unit/warnOnce.spec.ts`, `tests/unit/injectGridConfig.spec.ts` (teardown), `tests/unit/injectServerGroups.spec.ts` (React covers it through `<DataGrid>`), `tests/unit/treeColumns.spec.ts` and `tests/unit/injectDataGrid.spec.ts` (React covers it through `<DataGrid>`; plus the signal contract and NG0203).
+
 | React | `it`/`test` | Angular twin | Phase | Status |
 | --- | --- | --- | --- | --- |
 | `tests/unit/clipboard.test.ts` | 27 | `projects/datagrid/tests/unit/clipboard.spec.ts` | 2 | ☑ done |
@@ -519,14 +522,14 @@ Every React test has an Angular twin with the same name and assertions.
 | `tests/unit/pastePlan.test.ts` | 4 | `projects/datagrid/tests/unit/pastePlan.spec.ts` | 2 | ☑ done |
 | `tests/unit/planFill.test.ts` | 9 | `projects/datagrid/tests/unit/planFill.spec.ts` | 2 | ☑ done |
 | `tests/unit/publicSurface.test.ts` | 3 | `projects/datagrid/tests/unit/publicSurface.spec.ts` | 2 | ☐ todo |
-| `tests/unit/publicTypes.test.ts` | 9 | `projects/datagrid/tests/unit/publicTypes.spec.ts` | 2 | ☐ todo |
-| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2–3 | ◐ 15 pure tests ported (`patch`); the `useRowSelection` block comes with `injectRowSelection` (Phase 3) |
-| `tests/unit/selectionPerf.test.ts` | 1 | `projects/datagrid/tests/unit/selectionPerf.spec.ts` | 2 | ☐ todo |
+| `tests/unit/publicTypes.test.ts` | 9 | `projects/datagrid/tests/unit/publicTypes.spec.ts` | 3 | ☑ done (`patch`) |
+| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2–3 | ☑ done (`patch`, `renderHook` helper) |
+| `tests/unit/selectionPerf.test.ts` | 1 | `projects/datagrid/tests/unit/selectionPerf.spec.ts` | 3 | ☑ done (`patch`) |
 | `tests/unit/serverGroups.test.ts` | 7 | `projects/datagrid/tests/unit/serverGroups.spec.ts` | 2 | ☑ done |
 | `tests/unit/treeData.test.ts` | 18 | `projects/datagrid/tests/unit/treeData.spec.ts` | 2 | ☑ done |
-| `tests/unit/useGridConfig.test.ts` | 31 | `projects/datagrid/tests/unit/useGridConfig.spec.ts` | 3 | ☐ todo |
-| `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☐ todo |
-| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ◐ 27 pure tests ported (`patch`); the `useViews` block comes with `injectViews` (Phase 3) |
+| `tests/unit/useGridConfig.test.ts` | 31 | `projects/datagrid/tests/unit/useGridConfig.spec.ts` | 3 | ☑ done (`patch`, `renderHook` helper) |
+| `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☑ done (`patch`, `renderHook` helper) |
+| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ☑ done (`patch`, `renderHook` helper) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4 | ☐ todo |
@@ -535,7 +538,7 @@ Every React test has an Angular twin with the same name and assertions.
 | `tests/components/DataGrid.test.tsx` | 3 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4 | ☐ todo |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4 | ☐ todo |
 | `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4 | ☐ todo |
-| `tests/components/EditingCore.test.tsx` | 19 | `projects/datagrid/tests/components/EditingCore.spec.ts` | 4 | ☐ todo |
+| `tests/components/EditingCore.test.tsx` | 19 | `projects/datagrid/tests/components/EditingCore.spec.ts` | 3 | ☑ done (`patch`: drives `injectDataGrid` through `renderHook`, as React drives `useDataGrid`) |
 | `tests/components/EditingDataModes.test.tsx` | 6 | `projects/datagrid/tests/components/EditingDataModes.spec.ts` | 4 | ☐ todo |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | `projects/datagrid/tests/components/EditingReviewFixes.spec.ts` | 4 | ☐ todo |
 | `tests/components/ExternalControls.test.tsx` | 8 | `projects/datagrid/tests/components/ExternalControls.spec.ts` | 4 | ☐ todo |

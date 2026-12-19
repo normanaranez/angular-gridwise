@@ -2,6 +2,10 @@
  * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `injectDataGrid`, and use the
  * filter matchers, selection helpers, TSV/CSV writers, `configsEqual` and storage adapters below.
  */
+export { injectDataGrid } from './core/useDataGrid';
+export type { DataGridInstance, GridActions, DataState, InjectDataGridOptions } from './core/useDataGrid';
+export type * from './publicTypes';
+
 export { matchFilter, matchText, matchNumber, matchDate, matchSet, matchGlobal } from './features/filter/filterFns';
 export type * from './features/filter/filterFns';
 export {

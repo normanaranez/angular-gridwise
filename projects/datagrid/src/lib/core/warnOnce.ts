@@ -1,3 +1,5 @@
+import { effect, untracked } from '@angular/core';
+
 const warned = new Set<string>();
 
 const isDev = (): boolean => {
@@ -5,7 +7,17 @@ const isDev = (): boolean => {
   return env?.NODE_ENV !== 'production';
 };
 
-/** Logs `message` once per page load, in development only. */
+/** Logs `message` once per page load while `condition` holds, in development only. */
+export function injectWarnOnce(condition: () => boolean, message: () => string): void {
+  effect(() => {
+    const text = message();
+    if (!condition() || warned.has(text) || !isDev()) return;
+    warned.add(text);
+    untracked(() => console.warn(text));
+  });
+}
+
+/** Outside an injection context: logs `message` once per page load, in development only. */
 export function warnOnce(message: string): void {
   if (warned.has(message) || !isDev()) return;
   warned.add(message);

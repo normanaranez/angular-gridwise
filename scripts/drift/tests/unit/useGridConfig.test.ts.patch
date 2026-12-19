@@ -1,0 +1,37 @@
+diff --git a/react b/angular
+index 0c2ffc7..f290a8d 100644
+--- a/react
++++ b/angular
+@@ -1,5 +1,6 @@
+-import { act, renderHook, waitFor } from '@testing-library/react';
+-import { useGridConfig, type UseGridConfigOptions } from '../../src/lib/features/persistence/useGridConfig';
++import { signal } from '@angular/core'; // Angular
++import { act, renderHook, waitFor } from '../helpers/renderHook';
++import { injectGridConfig, type UseGridConfigOptions } from '../../src/lib/features/persistence/useGridConfig';
+ import { SCHEMA, createDefaultConfig } from '../../src/lib/features/persistence/config';
+ import { memoryStorageAdapter } from '../../src/lib/features/persistence/storageAdapters';
+ import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src/lib';
+@@ -13,7 +14,7 @@ const resize: ConfigChangeMeta = { type: 'resize', columnIds: ['age'] };
+ 
+ function setup(options: Partial<UseGridConfigOptions> = {}) {
+   const onConfigChange = vi.fn<(c: GridConfig, change: ConfigChangeMeta) => void>();
+-  const hook = renderHook((props: Partial<UseGridConfigOptions>) => useGridConfig({ defaults, onConfigChange, ...props }), {
++  const hook = renderHook((props: Partial<UseGridConfigOptions>) => injectGridConfig(() => ({ defaults, onConfigChange, ...props })), {
+     initialProps: options,
+   });
+   return { ...hook, onConfigChange };
+@@ -332,11 +333,11 @@ describe('useGridConfig (controlled)', () => {
+   });
+ 
+   it('supports undo when the parent applies every change', () => {
+-    let config = createDefaultConfig(defaults);
++    const config = signal(createDefaultConfig(defaults)); // Angular: the parent's state is a signal
+     const onConfigChange = vi.fn((c: GridConfig) => {
+-      config = c;
++      config.set(c); // Angular
+     });
+-    const { result, rerender } = renderHook(() => useGridConfig({ defaults, config, onConfigChange }));
++    const { result, rerender } = renderHook(() => injectGridConfig(() => ({ defaults, config: config(), onConfigChange }))); // Angular: config()
+     act(() => result.current.update(setDensity('compact'), densityChange('compact')));
+     rerender();
+     expect(result.current.config.density).toBe('compact');

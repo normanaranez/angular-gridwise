@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 6677943..ee76df6 100644
+index 6677943..e4fb4be 100644
 --- a/react
 +++ b/angular
-@@ -1,15 +1,9 @@
+@@ -1,15 +1,13 @@
  /**
 - * @gridwise/angular — an AG Grid-style data grid for React.
 + * @gridwise/angular — an AG Grid-style data grid for Angular.
@@ -13,13 +13,15 @@ index 6677943..ee76df6 100644
 -export { DataGrid } from './DataGrid';
 -export { useDataGrid } from './core/useDataGrid';
 -export type { DataGridInstance, GridActions, DataState, UseDataGridOptions } from './core/useDataGrid';
--export type * from './publicTypes';
--
++export { injectDataGrid } from './core/useDataGrid';
++export type { DataGridInstance, GridActions, DataState, InjectDataGridOptions } from './core/useDataGrid';
+ export type * from './publicTypes';
+ 
 -export { DataGridThemeProvider } from './theme/ThemeProvider';
  export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
  export type { ThemeName } from './theme/presets';
  export { defaultDensity } from './theme/tokens';
-@@ -39,4 +33,3 @@ export { matchFilter } from './features/filter/filterFns';
+@@ -39,4 +37,3 @@ export { matchFilter } from './features/filter/filterFns';
  export { TREE_COLUMN_ID } from './features/tree/treeData';
  
  export type * from './types';
