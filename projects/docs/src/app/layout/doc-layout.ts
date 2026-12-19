@@ -74,7 +74,7 @@ export class DocLayout {
   }
 
   protected readonly full = computed(() => {
-    const slug = this.path().split(/[?#]/)[0].replace(/^\/|\/$/g, '');
+    const slug = this.path().split(/[?#]/)[0]!.replace(/^\/|\/$/g, '');
     return allPages.find((p) => p.slug === slug)?.layout === 'full';
   });
 }

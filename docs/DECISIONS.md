@@ -108,3 +108,14 @@ package.
 | e2e server | `vite preview` at `/` | `e2e/pages-server.mjs` serving the `DOCS_BASE=/angular-gridwise/` build under that path, 404.html fallback with status 404, nothing outside the path | Angular needs `<base href>`, so the deploy path is where links break; React's Vite base doesn't have that failure mode |
 | Dev server | Vite dev server | `prebundle.exclude: ["ngx-markdown"]` and `externalDependencies: ["marked-katex-extension"]` (development build) | Pre-bundling breaks ngx-markdown's optional KaTeX import (an uninstalled optional peer); see CLAUDE.md lessons |
 | Example settings panel | theme/density picker | deferred to Phase 4 | Needs the grid's themes |
+
+## Core port (2026-12-18)
+
+| Decision | React | Angular | Why |
+| --- | --- | --- | --- |
+| Ported file names | `useGridHotkeys.ts`, `LocaleProvider.tsx`, `FilterChips.tsx`… | Same names (`.tsx` → `.ts`), even where the Angular file holds no hook or component yet | The drift check pairs files by path; renaming would turn every copy into an exemption |
+| Hook files in Phase 2 | hook plus pure helpers in one file | Pure helpers only (`patch`); the hook's `inject*` port joins the same file in Phase 3. Constants only the hook uses stay, with an explained `eslint-disable` | Keeps React's helpers and key tables under the drift check now |
+| TypeScript flags | `tsconfig.base.json`: `noUncheckedIndexedAccess` on, no `noPropertyAccessFromIndexSignature` | Same: `noUncheckedIndexedAccess` on, the Angular CLI's `noPropertyAccessFromIndexSignature` off | Verbatim copies must compile unchanged; Angular code gets React's stricter index checks |
+| Lint of copied files | oxlint defaults | typescript-eslint, but for `same`/`patch` files (`scripts/drift-paths.mjs`) the stylistic rules are off, `_`-prefixed names may be unused and regexes may hold no-break spaces | Restyling the copies would break the drift check |
+| Template-typed props | `ReactNode` / `ComponentType<CellEditorProps>` / `React.MouseEvent<HTMLElement>` | `TemplateRef<ctx>` with inline context types / `Type<unknown>` / DOM `MouseEvent` | Angular renders templates and components; no new exported names (user ruling, 2026-12-18) |
+| Package version export | n/a | `GRIDWISE_VERSION` (Phase 1 placeholder) removed | React exports no version; the repro template shows `CONFIG_VERSION` instead |

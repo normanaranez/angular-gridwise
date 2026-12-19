@@ -92,7 +92,7 @@ describe('angular-table contract', () => {
     host.data.set([{ id: '1', team: null }]);
     host.grouping.set(['team']);
     await fixture.whenStable();
-    expect(host.table.getRowModel().rows[0].id).toBe('team:null');
+    expect(host.table.getRowModel().rows[0]!.id).toBe('team:null');
   });
 
   it('keeps opened groups open when data changes (autoResetExpanded: false)', async () => {
@@ -100,7 +100,7 @@ describe('angular-table contract', () => {
     const host = fixture.componentInstance;
     host.grouping.set(['team']);
     await fixture.whenStable();
-    host.table.getRowModel().rows[0].toggleExpanded(true);
+    host.table.getRowModel().rows[0]!.toggleExpanded(true);
     await fixture.whenStable();
     host.data.set([...host.data(), { id: '3', team: 'a' }]);
     // Settle like a rendering grid: reading the row model schedules TanStack's auto resets in a microtask.
@@ -110,7 +110,7 @@ describe('angular-table contract', () => {
       await fixture.whenStable();
     }
     expect(host.expanded()).toEqual({ 'team:a': true });
-    expect(host.table.getRowModel().rows[0].getIsExpanded()).toBe(true);
+    expect(host.table.getRowModel().rows[0]!.getIsExpanded()).toBe(true);
     expect(host.table.getRowModel().rows.length).toBe(4); // group a (open) + 1, 3 + group b
   });
 
@@ -119,7 +119,7 @@ describe('angular-table contract', () => {
     const host = fixture.componentInstance;
     host.grouping.set(['team']);
     await fixture.whenStable();
-    const group = host.table.getRowModel().rows[0];
+    const group = host.table.getRowModel().rows[0]!;
     group.toggleExpanded(true);
     expect(toggles).toEqual([group.id]);
   });

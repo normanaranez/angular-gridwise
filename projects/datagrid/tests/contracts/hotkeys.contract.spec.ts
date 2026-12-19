@@ -114,7 +114,7 @@ describe('angular-hotkeys contract', () => {
     const { press, el } = await setup();
     press('inner', { key: 'j', code: 'KeyJ', ctrlKey: true });
     expect(calls.map((c) => c.name)).toEqual(['outer-only']);
-    expect(calls[0].target).toBe(el('inner'));
+    expect(calls[0]!.target).toBe(el('inner'));
   });
 
   it('fires only the enclosing element\'s binding for a key pressed on it', async () => {
@@ -156,7 +156,7 @@ describe('angular-hotkeys contract', () => {
   it('passes the event target to the handler', async () => {
     const { press, el } = await setup();
     press('a', { key: 'z', code: 'KeyZ', ctrlKey: true });
-    expect(calls[0].target).toBe(el('a'));
+    expect(calls[0]!.target).toBe(el('a'));
   });
 
   it('fires Shift+/ (the shortcuts dialog)', async () => {

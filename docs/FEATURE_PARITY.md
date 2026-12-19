@@ -10,13 +10,13 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 
 | What | React | Angular |
 | --- | --- | --- |
-| Library source | 107 files, 14,353 lines | ☐ |
+| Library source | 107 files, 14,353 lines | ◐ 43 files: the framework-free core, drift-checked (`pnpm check:drift`) |
 | Entry points | 4 (`.`, `./headless`, `./react-query`, `./styles.css`) | ◐ 4 declared (`.`, `./headless`, `./angular-query`, `./styles.css`), placeholders |
-| Exports | 228 across the 3 JS entries | ☐ |
+| Exports | 228 across the 3 JS entries | ◐ 189 (92 main, 97 headless): every framework-free export; the rest come with `injectDataGrid` and the components |
 | `DataGrid` props | 86 | ☐ |
 | `DataGridRef` members | 31 | ☐ |
-| Locale keys (`GridLocale`) | 164 | ☐ |
-| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ☐ |
+| Locale keys (`GridLocale`) | 164 | ◐ copied verbatim; used by the UI in Phase 4 |
+| Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ◐ 18 full twins (322 calls, same names and counts) + 2 partial (selection, views: 42 of 51) |
 | Playwright specs / tests | 22 / 89 (+ visual baselines) | ☐ |
 | Docs examples | 61 | ◐ 1 placeholder (`Hello`) |
 | Docs pages | 46 | ◐ 1 (`getting-started`) |
@@ -38,7 +38,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 
 | Where | What | Status |
 | --- | --- | --- |
-| — | none yet | — |
+| `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ⚠ asked; copied as is |
 
 ## Exports
 
@@ -46,236 +46,236 @@ Anything in React that looks like a bug is listed here and asked about, never si
 
 | React | Kind | Defined in | Angular | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| `AggregationKind` | type | `src/types.ts` | `AggregationKind` | 2 | ☐ todo |
-| `aggregations` | value | `src/features/grouping/aggregations.ts` | `aggregations` | 2 | ☐ todo |
-| `Align` | type | `src/types.ts` | `Align` | 2 | ☐ todo |
-| `AlignmentConfig` | type | `src/types.ts` | `AlignmentConfig` | 2 | ☐ todo |
-| `antdTheme` | value | `src/theme/presets/antd.ts` | `antdTheme` | 2 | ☐ todo |
-| `BivariantFn` | type | `src/types.ts` | `BivariantFn` | 2 | ☐ todo |
-| `bootstrapTheme` | value | `src/theme/presets/bootstrap.ts` | `bootstrapTheme` | 2 | ☐ todo |
-| `CellEditorProps` | type | `src/types.ts` | `CellEditorProps` | 2 | ☐ todo |
-| `CellEditParams` | type | `src/types.ts` | `CellEditParams` | 2 | ☐ todo |
-| `CellEventParams` | type | `src/types.ts` | `CellEventParams` | 2 | ☐ todo |
-| `chakraTheme` | value | `src/theme/presets/chakra.ts` | `chakraTheme` | 2 | ☐ todo |
-| `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☐ todo |
-| `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☐ todo |
-| `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☐ todo |
-| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 2 | ☐ todo |
-| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 2 | ☐ todo |
-| `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☐ todo |
-| `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☐ todo |
-| `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☐ todo |
-| `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☐ todo |
-| `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☐ todo |
+| `AggregationKind` | type | `src/types.ts` | `AggregationKind` | 2 | ☑ done |
+| `aggregations` | value | `src/features/grouping/aggregations.ts` | `aggregations` | 2 | ☑ done |
+| `Align` | type | `src/types.ts` | `Align` | 2 | ☑ done |
+| `AlignmentConfig` | type | `src/types.ts` | `AlignmentConfig` | 2 | ☑ done |
+| `antdTheme` | value | `src/theme/presets/antd.ts` | `antdTheme` | 2 | ☑ done |
+| `BivariantFn` | type | `src/types.ts` | `BivariantFn` | 2 | ☑ done |
+| `bootstrapTheme` | value | `src/theme/presets/bootstrap.ts` | `bootstrapTheme` | 2 | ☑ done |
+| `CellEditorProps` | type | `src/types.ts` | `CellEditorProps` | 2 | ☑ done |
+| `CellEditParams` | type | `src/types.ts` | `CellEditParams` | 2 | ☑ done |
+| `CellEventParams` | type | `src/types.ts` | `CellEventParams` | 2 | ☑ done |
+| `chakraTheme` | value | `src/theme/presets/chakra.ts` | `chakraTheme` | 2 | ☑ done |
+| `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☑ done |
+| `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☑ done |
+| `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☑ done |
+| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☑ done |
+| `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☑ done |
+| `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
+| `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
+| `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
 | `DataGrid` | component | `src/DataGrid.tsx` | `DataGrid` | 4 | ☐ todo |
-| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 2 | ☐ todo |
-| `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☐ todo |
-| `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☐ todo |
+| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
+| `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
 | `DataGridThemeProvider` | component | `src/theme/ThemeProvider.tsx` | `DataGridThemeProvider` | 4 | ☐ todo |
-| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 2 | ☐ todo |
-| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 2 | ☐ todo |
-| `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☐ todo |
-| `defaultDensity` | value | `src/theme/tokens.ts` | `defaultDensity` | 2 | ☐ todo |
-| `defaultHotkeys` | value | `src/features/hotkeys/useGridHotkeys.ts` | `defaultHotkeys` | 2 | ☐ todo |
-| `defaultTheme` | value | `src/theme/presets/default.ts` | `defaultTheme` | 2 | ☐ todo |
-| `Density` | type | `src/types.ts` | `Density` | 2 | ☐ todo |
-| `DensityTokens` | type | `src/theme/tokens.ts` | `DensityTokens` | 2 | ☐ todo |
-| `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☐ todo |
-| `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☐ todo |
-| `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☐ todo |
-| `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☐ todo |
-| `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☐ todo |
-| `ExportScope` | type | `src/types.ts` | `ExportScope` | 2 | ☐ todo |
-| `ExternalDataSource` | type | `src/types.ts` | `ExternalDataSource` | 2 | ☐ todo |
-| `FetchAllParams` | type | `src/types.ts` | `FetchAllParams` | 2 | ☐ todo |
-| `FetchGroups` | type | `src/types.ts` | `FetchGroups` | 2 | ☐ todo |
-| `FetchGroupsParams` | type | `src/types.ts` | `FetchGroupsParams` | 2 | ☐ todo |
-| `FetchGroupsResult` | type | `src/types.ts` | `FetchGroupsResult` | 2 | ☐ todo |
-| `FetchPage` | type | `src/types.ts` | `FetchPage` | 2 | ☐ todo |
-| `FetchPageParams` | type | `src/types.ts` | `FetchPageParams` | 2 | ☐ todo |
-| `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☐ todo |
-| `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☐ todo |
-| `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☐ todo |
-| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 2 | ☐ todo |
-| `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☐ todo |
-| `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☐ todo |
-| `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☐ todo |
-| `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☐ todo |
-| `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☐ todo |
-| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 2 | ☐ todo |
-| `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☐ todo |
-| `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☐ todo |
-| `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☐ todo |
-| `GridHeader` | type | `src/types.ts` | `GridHeader` | 2 | ☐ todo |
-| `GridHistory` | type | `src/types.ts` | `GridHistory` | 2 | ☐ todo |
-| `GridHotkeyAction` | type | `src/types.ts` | `GridHotkeyAction` | 2 | ☐ todo |
-| `GridLocale` | type | `src/features/i18n/locales/en.ts` | `GridLocale` | 2 | ☐ todo |
-| `GridPaginationApi` | type | `src/types.ts` | `GridPaginationApi` | 2 | ☐ todo |
-| `GridRow` | type | `src/types.ts` | `GridRow` | 2 | ☐ todo |
-| `GridTheme` | type | `src/theme/tokens.ts` | `GridTheme` | 2 | ☐ todo |
-| `GridTokens` | type | `src/theme/tokens.ts` | `GridTokens` | 2 | ☐ todo |
-| `GridView` | type | `src/types.ts` | `GridView` | 2 | ☐ todo |
-| `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☐ todo |
-| `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☐ todo |
-| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 2 | ☐ todo |
-| `localStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `localStorageAdapter` | 2 | ☐ todo |
-| `matchFilter` | value | `src/features/filter/filterFns.ts` | `matchFilter` | 2 | ☐ todo |
-| `materialTheme` | value | `src/theme/presets/material.ts` | `materialTheme` | 2 | ☐ todo |
-| `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☐ todo |
-| `mergeLocale` | value | `src/features/i18n/LocaleProvider.tsx` | `mergeLocale` | 4 | ☐ todo |
-| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 2 | ☐ todo |
-| `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☐ todo |
-| `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☐ todo |
-| `PaginationState` | type | `src/types.ts` | `PaginationState` | 2 | ☐ todo |
-| `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☐ todo |
-| `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☐ todo |
-| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 2 | ☐ todo |
-| `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☐ todo |
-| `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☐ todo |
-| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 2 | ☐ todo |
-| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 2 | ☐ todo |
-| `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☐ todo |
-| `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☐ todo |
-| `shadcnTheme` | value | `src/theme/presets/shadcn.ts` | `shadcnTheme` | 2 | ☐ todo |
-| `ShortcutLabel` | type | `src/features/i18n/locales/en.ts` | `ShortcutLabel` | 2 | ☐ todo |
-| `SidebarOptions` | type | `src/types.ts` | `SidebarOptions` | 2 | ☐ todo |
-| `SidebarTab` | type | `src/types.ts` | `SidebarTab` | 2 | ☐ todo |
-| `SortItem` | type | `src/types.ts` | `SortItem` | 2 | ☐ todo |
-| `StorageAdapter` | type | `src/types.ts` | `StorageAdapter` | 2 | ☐ todo |
-| `TextFilterValue` | type | `src/features/filter/filterFns.ts` | `TextFilterValue` | 2 | ☐ todo |
-| `ThemeInput` | type | `src/theme/tokens.ts` | `ThemeInput` | 2 | ☐ todo |
-| `ThemeName` | type | `src/theme/presets/index.ts` | `ThemeName` | 2 | ☐ todo |
-| `ThemeOverrides` | type | `src/theme/tokens.ts` | `ThemeOverrides` | 2 | ☐ todo |
-| `themes` | value | `src/theme/presets/index.ts` | `themes` | 2 | ☐ todo |
-| `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☐ todo |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☐ todo |
-| `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☐ todo |
-| `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☐ todo |
-| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 2 | ☐ todo |
-| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 2 | ☐ todo |
+| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☑ done |
+| `defaultDensity` | value | `src/theme/tokens.ts` | `defaultDensity` | 2 | ☑ done |
+| `defaultHotkeys` | value | `src/features/hotkeys/useGridHotkeys.ts` | `defaultHotkeys` | 2 | ☑ done |
+| `defaultTheme` | value | `src/theme/presets/default.ts` | `defaultTheme` | 2 | ☑ done |
+| `Density` | type | `src/types.ts` | `Density` | 2 | ☑ done |
+| `DensityTokens` | type | `src/theme/tokens.ts` | `DensityTokens` | 2 | ☑ done |
+| `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☑ done |
+| `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☑ done |
+| `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☑ done |
+| `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☑ done |
+| `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☑ done |
+| `ExportScope` | type | `src/types.ts` | `ExportScope` | 2 | ☑ done |
+| `ExternalDataSource` | type | `src/types.ts` | `ExternalDataSource` | 2 | ☑ done |
+| `FetchAllParams` | type | `src/types.ts` | `FetchAllParams` | 2 | ☑ done |
+| `FetchGroups` | type | `src/types.ts` | `FetchGroups` | 2 | ☑ done |
+| `FetchGroupsParams` | type | `src/types.ts` | `FetchGroupsParams` | 2 | ☑ done |
+| `FetchGroupsResult` | type | `src/types.ts` | `FetchGroupsResult` | 2 | ☑ done |
+| `FetchPage` | type | `src/types.ts` | `FetchPage` | 2 | ☑ done |
+| `FetchPageParams` | type | `src/types.ts` | `FetchPageParams` | 2 | ☑ done |
+| `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☑ done |
+| `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☑ done |
+| `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☑ done |
+| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☑ done |
+| `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☑ done |
+| `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☑ done |
+| `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☑ done |
+| `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☑ done |
+| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☑ done |
+| `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☑ done |
+| `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☑ done |
+| `GridHeader` | type | `src/types.ts` | `GridHeader` | 2 | ☑ done |
+| `GridHistory` | type | `src/types.ts` | `GridHistory` | 2 | ☑ done |
+| `GridHotkeyAction` | type | `src/types.ts` | `GridHotkeyAction` | 2 | ☑ done |
+| `GridLocale` | type | `src/features/i18n/locales/en.ts` | `GridLocale` | 2 | ☑ done |
+| `GridPaginationApi` | type | `src/types.ts` | `GridPaginationApi` | 2 | ☑ done |
+| `GridRow` | type | `src/types.ts` | `GridRow` | 2 | ☑ done |
+| `GridTheme` | type | `src/theme/tokens.ts` | `GridTheme` | 2 | ☑ done |
+| `GridTokens` | type | `src/theme/tokens.ts` | `GridTokens` | 2 | ☑ done |
+| `GridView` | type | `src/types.ts` | `GridView` | 2 | ☑ done |
+| `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☑ done |
+| `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☑ done |
+| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `localStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `localStorageAdapter` | 2 | ☑ done |
+| `matchFilter` | value | `src/features/filter/filterFns.ts` | `matchFilter` | 2 | ☑ done |
+| `materialTheme` | value | `src/theme/presets/material.ts` | `materialTheme` | 2 | ☑ done |
+| `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☑ done |
+| `mergeLocale` | value | `src/features/i18n/LocaleProvider.tsx` | `mergeLocale` | 4 | ☑ done |
+| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☑ done |
+| `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☑ done |
+| `PaginationState` | type | `src/types.ts` | `PaginationState` | 2 | ☑ done |
+| `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☑ done |
+| `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☑ done |
+| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☑ done |
+| `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☑ done |
+| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☑ done |
+| `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☑ done |
+| `shadcnTheme` | value | `src/theme/presets/shadcn.ts` | `shadcnTheme` | 2 | ☑ done |
+| `ShortcutLabel` | type | `src/features/i18n/locales/en.ts` | `ShortcutLabel` | 2 | ☑ done |
+| `SidebarOptions` | type | `src/types.ts` | `SidebarOptions` | 2 | ☑ done |
+| `SidebarTab` | type | `src/types.ts` | `SidebarTab` | 2 | ☑ done |
+| `SortItem` | type | `src/types.ts` | `SortItem` | 2 | ☑ done |
+| `StorageAdapter` | type | `src/types.ts` | `StorageAdapter` | 2 | ☑ done |
+| `TextFilterValue` | type | `src/features/filter/filterFns.ts` | `TextFilterValue` | 2 | ☑ done |
+| `ThemeInput` | type | `src/theme/tokens.ts` | `ThemeInput` | 2 | ☑ done |
+| `ThemeName` | type | `src/theme/presets/index.ts` | `ThemeName` | 2 | ☑ done |
+| `ThemeOverrides` | type | `src/theme/tokens.ts` | `ThemeOverrides` | 2 | ☑ done |
+| `themes` | value | `src/theme/presets/index.ts` | `themes` | 2 | ☑ done |
+| `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
+| `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
+| `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
+| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
 | `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☐ todo |
-| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 2 | ☐ todo |
-| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 2 | ☐ todo |
-| `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☐ todo |
+| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☑ done |
 
 ### `@gridwise/react/headless` → `@gridwise/angular/headless`
 
 | React | Kind | Defined in | Angular | Phase | Status |
 | --- | --- | --- | --- | --- | --- |
-| `AggregationKind` | type | `src/types.ts` | `AggregationKind` | 2 | ☐ todo |
-| `Align` | type | `src/types.ts` | `Align` | 2 | ☐ todo |
-| `AlignmentConfig` | type | `src/types.ts` | `AlignmentConfig` | 2 | ☐ todo |
-| `BivariantFn` | type | `src/types.ts` | `BivariantFn` | 2 | ☐ todo |
-| `CellEditorProps` | type | `src/types.ts` | `CellEditorProps` | 2 | ☐ todo |
-| `CellEditParams` | type | `src/types.ts` | `CellEditParams` | 2 | ☐ todo |
-| `CellEventParams` | type | `src/types.ts` | `CellEventParams` | 2 | ☐ todo |
-| `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☐ todo |
-| `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☐ todo |
-| `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☐ todo |
-| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 2 | ☐ todo |
-| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 2 | ☐ todo |
-| `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☐ todo |
-| `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☐ todo |
-| `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☐ todo |
-| `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☐ todo |
-| `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☐ todo |
-| `countSelected` | value | `src/features/selection/useRowSelection.ts` | `countSelected` | 2 | ☐ todo |
-| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 2 | ☐ todo |
-| `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☐ todo |
-| `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☐ todo |
-| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 2 | ☐ todo |
-| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 2 | ☐ todo |
-| `DateFilterOp` | type | `src/features/filter/filterFns.ts` | `DateFilterOp` | 2 | ☐ todo |
-| `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☐ todo |
-| `Density` | type | `src/types.ts` | `Density` | 2 | ☐ todo |
-| `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☐ todo |
-| `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☐ todo |
-| `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☐ todo |
-| `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☐ todo |
-| `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☐ todo |
-| `ExportScope` | type | `src/types.ts` | `ExportScope` | 2 | ☐ todo |
-| `ExternalDataSource` | type | `src/types.ts` | `ExternalDataSource` | 2 | ☐ todo |
-| `FetchAllParams` | type | `src/types.ts` | `FetchAllParams` | 2 | ☐ todo |
-| `FetchGroups` | type | `src/types.ts` | `FetchGroups` | 2 | ☐ todo |
-| `FetchGroupsParams` | type | `src/types.ts` | `FetchGroupsParams` | 2 | ☐ todo |
-| `FetchGroupsResult` | type | `src/types.ts` | `FetchGroupsResult` | 2 | ☐ todo |
-| `FetchPage` | type | `src/types.ts` | `FetchPage` | 2 | ☐ todo |
-| `FetchPageParams` | type | `src/types.ts` | `FetchPageParams` | 2 | ☐ todo |
-| `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☐ todo |
-| `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☐ todo |
-| `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☐ todo |
-| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 2 | ☐ todo |
-| `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☐ todo |
-| `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☐ todo |
-| `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☐ todo |
-| `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☐ todo |
-| `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☐ todo |
-| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 2 | ☐ todo |
-| `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☐ todo |
-| `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☐ todo |
-| `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☐ todo |
-| `GridHeader` | type | `src/types.ts` | `GridHeader` | 2 | ☐ todo |
-| `GridHistory` | type | `src/types.ts` | `GridHistory` | 2 | ☐ todo |
-| `GridHotkeyAction` | type | `src/types.ts` | `GridHotkeyAction` | 2 | ☐ todo |
-| `GridLocale` | type | `src/features/i18n/locales/en.ts` | `GridLocale` | 2 | ☐ todo |
-| `GridPaginationApi` | type | `src/types.ts` | `GridPaginationApi` | 2 | ☐ todo |
-| `GridRow` | type | `src/types.ts` | `GridRow` | 2 | ☐ todo |
-| `GridTheme` | type | `src/theme/tokens.ts` | `GridTheme` | 2 | ☐ todo |
-| `GridView` | type | `src/types.ts` | `GridView` | 2 | ☐ todo |
-| `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☐ todo |
-| `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☐ todo |
-| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 2 | ☐ todo |
-| `isColumnFilterValue` | value | `src/features/filter/filterFns.ts` | `isColumnFilterValue` | 2 | ☐ todo |
-| `isFilterEmpty` | value | `src/features/filter/filterFns.ts` | `isFilterEmpty` | 2 | ☐ todo |
-| `isRowSelected` | value | `src/features/selection/useRowSelection.ts` | `isRowSelected` | 2 | ☐ todo |
-| `localStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `localStorageAdapter` | 2 | ☐ todo |
-| `matchDate` | value | `src/features/filter/filterFns.ts` | `matchDate` | 2 | ☐ todo |
-| `matchFilter` | value | `src/features/filter/filterFns.ts` | `matchFilter` | 2 | ☐ todo |
-| `matchGlobal` | value | `src/features/filter/filterFns.ts` | `matchGlobal` | 2 | ☐ todo |
-| `matchNumber` | value | `src/features/filter/filterFns.ts` | `matchNumber` | 2 | ☐ todo |
-| `matchSet` | value | `src/features/filter/filterFns.ts` | `matchSet` | 2 | ☐ todo |
-| `matchText` | value | `src/features/filter/filterFns.ts` | `matchText` | 2 | ☐ todo |
-| `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☐ todo |
-| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 2 | ☐ todo |
-| `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☐ todo |
-| `NumberFilterOp` | type | `src/features/filter/filterFns.ts` | `NumberFilterOp` | 2 | ☐ todo |
-| `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☐ todo |
-| `PaginationState` | type | `src/types.ts` | `PaginationState` | 2 | ☐ todo |
-| `parseTsv` | value | `src/features/range/clipboard.ts` | `parseTsv` | 2 | ☐ todo |
-| `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☐ todo |
-| `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☐ todo |
-| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 2 | ☐ todo |
-| `selectAllAcrossPages` | value | `src/features/selection/useRowSelection.ts` | `selectAllAcrossPages` | 2 | ☐ todo |
-| `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☐ todo |
-| `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☐ todo |
-| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 2 | ☐ todo |
-| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 2 | ☐ todo |
-| `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☐ todo |
-| `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☐ todo |
-| `setRowsSelected` | value | `src/features/selection/useRowSelection.ts` | `setRowsSelected` | 2 | ☐ todo |
-| `ShortcutLabel` | type | `src/features/i18n/locales/en.ts` | `ShortcutLabel` | 2 | ☐ todo |
-| `SidebarOptions` | type | `src/types.ts` | `SidebarOptions` | 2 | ☐ todo |
-| `SidebarTab` | type | `src/types.ts` | `SidebarTab` | 2 | ☐ todo |
-| `SortItem` | type | `src/types.ts` | `SortItem` | 2 | ☐ todo |
-| `StorageAdapter` | type | `src/types.ts` | `StorageAdapter` | 2 | ☐ todo |
-| `TextFilterOp` | type | `src/features/filter/filterFns.ts` | `TextFilterOp` | 2 | ☐ todo |
-| `TextFilterValue` | type | `src/features/filter/filterFns.ts` | `TextFilterValue` | 2 | ☐ todo |
-| `ThemeInput` | type | `src/theme/tokens.ts` | `ThemeInput` | 2 | ☐ todo |
-| `toCsv` | value | `src/features/export/exportCsv.ts` | `toCsv` | 2 | ☐ todo |
-| `toDayKey` | value | `src/features/filter/filterFns.ts` | `toDayKey` | 2 | ☐ todo |
-| `toggleRow` | value | `src/features/selection/useRowSelection.ts` | `toggleRow` | 2 | ☐ todo |
-| `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☐ todo |
-| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ☐ todo |
-| `toTsv` | value | `src/features/range/clipboard.ts` | `toTsv` | 2 | ☐ todo |
-| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ☐ todo |
-| `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☐ todo |
-| `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☐ todo |
-| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 2 | ☐ todo |
-| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 2 | ☐ todo |
+| `AggregationKind` | type | `src/types.ts` | `AggregationKind` | 2 | ☑ done |
+| `Align` | type | `src/types.ts` | `Align` | 2 | ☑ done |
+| `AlignmentConfig` | type | `src/types.ts` | `AlignmentConfig` | 2 | ☑ done |
+| `BivariantFn` | type | `src/types.ts` | `BivariantFn` | 2 | ☑ done |
+| `CellEditorProps` | type | `src/types.ts` | `CellEditorProps` | 2 | ☑ done |
+| `CellEditParams` | type | `src/types.ts` | `CellEditParams` | 2 | ☑ done |
+| `CellEventParams` | type | `src/types.ts` | `CellEventParams` | 2 | ☑ done |
+| `ClassNameSlot` | type | `src/types.ts` | `ClassNameSlot` | 2 | ☑ done |
+| `ColorMode` | type | `src/types.ts` | `ColorMode` | 2 | ☑ done |
+| `ColumnFilterValue` | type | `src/features/filter/filterFns.ts` | `ColumnFilterValue` | 2 | ☑ done |
+| `ColumnInfo` | type | `src/core/columns.ts` | `ColumnInfo` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ColumnNode` | type | `src/core/columnTree.ts` | `ColumnNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `CONFIG_VERSION` | value | `src/features/persistence/config.ts` | `CONFIG_VERSION` | 2 | ☑ done |
+| `ConfigChangeMeta` | type | `src/types.ts` | `ConfigChangeMeta` | 2 | ☑ done |
+| `configsEqual` | value | `src/features/persistence/config.ts` | `configsEqual` | 2 | ☑ done |
+| `ContextMenuItem` | type | `src/types.ts` | `ContextMenuItem` | 2 | ☑ done |
+| `ContextMenuParams` | type | `src/types.ts` | `ContextMenuParams` | 2 | ☑ done |
+| `countSelected` | value | `src/features/selection/useRowSelection.ts` | `countSelected` | 2 | ☑ done |
+| `DataGridInstance` | type | `src/core/useDataGrid.ts` | `DataGridInstance` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataGridProps` | type | `src/types.ts` | `DataGridProps` | 2 | ☑ done |
+| `DataGridRef` | type | `src/types.ts` | `DataGridRef` | 2 | ☑ done |
+| `DataQuery` | type | `src/features/infinite/useInfiniteRows.ts` | `DataQuery` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DataState` | type | `src/core/useDataGrid.ts` | `DataState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `DateFilterOp` | type | `src/features/filter/filterFns.ts` | `DateFilterOp` | 2 | ☑ done |
+| `DateFilterValue` | type | `src/features/filter/filterFns.ts` | `DateFilterValue` | 2 | ☑ done |
+| `Density` | type | `src/types.ts` | `Density` | 2 | ☑ done |
+| `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☑ done |
+| `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☑ done |
+| `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☑ done |
+| `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☑ done |
+| `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☑ done |
+| `ExportScope` | type | `src/types.ts` | `ExportScope` | 2 | ☑ done |
+| `ExternalDataSource` | type | `src/types.ts` | `ExternalDataSource` | 2 | ☑ done |
+| `FetchAllParams` | type | `src/types.ts` | `FetchAllParams` | 2 | ☑ done |
+| `FetchGroups` | type | `src/types.ts` | `FetchGroups` | 2 | ☑ done |
+| `FetchGroupsParams` | type | `src/types.ts` | `FetchGroupsParams` | 2 | ☑ done |
+| `FetchGroupsResult` | type | `src/types.ts` | `FetchGroupsResult` | 2 | ☑ done |
+| `FetchPage` | type | `src/types.ts` | `FetchPage` | 2 | ☑ done |
+| `FetchPageParams` | type | `src/types.ts` | `FetchPageParams` | 2 | ☑ done |
+| `FetchPageResult` | type | `src/types.ts` | `FetchPageResult` | 2 | ☑ done |
+| `FilterItem` | type | `src/types.ts` | `FilterItem` | 2 | ☑ done |
+| `FilterType` | type | `src/types.ts` | `FilterType` | 2 | ☑ done |
+| `GridActions` | type | `src/core/useDataGrid.ts` | `GridActions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridCell` | type | `src/types.ts` | `GridCell` | 2 | ☑ done |
+| `GridColumn` | type | `src/types.ts` | `GridColumn` | 2 | ☑ done |
+| `GridColumnDef` | type | `src/types.ts` | `GridColumnDef` | 2 | ☑ done |
+| `GridColumnMeta` | type | `src/types.ts` | `GridColumnMeta` | 2 | ☑ done |
+| `GridConfig` | type | `src/types.ts` | `GridConfig` | 2 | ☑ done |
+| `GridConfigApi` | type | `src/features/persistence/useGridConfig.ts` | `GridConfigApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `GridConfigInput` | type | `src/types.ts` | `GridConfigInput` | 2 | ☑ done |
+| `GridEditingApi` | type | `src/types.ts` | `GridEditingApi` | 2 | ☑ done |
+| `GridFeatures` | type | `src/core/features.ts` | `GridFeatures` | 2 | ☑ done |
+| `GridHeader` | type | `src/types.ts` | `GridHeader` | 2 | ☑ done |
+| `GridHistory` | type | `src/types.ts` | `GridHistory` | 2 | ☑ done |
+| `GridHotkeyAction` | type | `src/types.ts` | `GridHotkeyAction` | 2 | ☑ done |
+| `GridLocale` | type | `src/features/i18n/locales/en.ts` | `GridLocale` | 2 | ☑ done |
+| `GridPaginationApi` | type | `src/types.ts` | `GridPaginationApi` | 2 | ☑ done |
+| `GridRow` | type | `src/types.ts` | `GridRow` | 2 | ☑ done |
+| `GridTheme` | type | `src/theme/tokens.ts` | `GridTheme` | 2 | ☑ done |
+| `GridView` | type | `src/types.ts` | `GridView` | 2 | ☑ done |
+| `GroupResult` | type | `src/types.ts` | `GroupResult` | 2 | ☑ done |
+| `HotkeysOptions` | type | `src/types.ts` | `HotkeysOptions` | 2 | ☑ done |
+| `InfiniteStatus` | type | `src/features/infinite/useInfiniteRows.ts` | `InfiniteStatus` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `isColumnFilterValue` | value | `src/features/filter/filterFns.ts` | `isColumnFilterValue` | 2 | ☑ done |
+| `isFilterEmpty` | value | `src/features/filter/filterFns.ts` | `isFilterEmpty` | 2 | ☑ done |
+| `isRowSelected` | value | `src/features/selection/useRowSelection.ts` | `isRowSelected` | 2 | ☑ done |
+| `localStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `localStorageAdapter` | 2 | ☑ done |
+| `matchDate` | value | `src/features/filter/filterFns.ts` | `matchDate` | 2 | ☑ done |
+| `matchFilter` | value | `src/features/filter/filterFns.ts` | `matchFilter` | 2 | ☑ done |
+| `matchGlobal` | value | `src/features/filter/filterFns.ts` | `matchGlobal` | 2 | ☑ done |
+| `matchNumber` | value | `src/features/filter/filterFns.ts` | `matchNumber` | 2 | ☑ done |
+| `matchSet` | value | `src/features/filter/filterFns.ts` | `matchSet` | 2 | ☑ done |
+| `matchText` | value | `src/features/filter/filterFns.ts` | `matchText` | 2 | ☑ done |
+| `memoryStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `memoryStorageAdapter` | 2 | ☑ done |
+| `MigrateFn` | type | `src/features/persistence/config.ts` | `MigrateFn` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `noopStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `noopStorageAdapter` | 2 | ☑ done |
+| `NumberFilterOp` | type | `src/features/filter/filterFns.ts` | `NumberFilterOp` | 2 | ☑ done |
+| `NumberFilterValue` | type | `src/features/filter/filterFns.ts` | `NumberFilterValue` | 2 | ☑ done |
+| `PaginationState` | type | `src/types.ts` | `PaginationState` | 2 | ☑ done |
+| `parseTsv` | value | `src/features/range/clipboard.ts` | `parseTsv` | 2 | ☑ done |
+| `PinSide` | type | `src/types.ts` | `PinSide` | 2 | ☑ done |
+| `RowDropEvent` | type | `src/types.ts` | `RowDropEvent` | 2 | ☑ done |
+| `RowSelectionApi` | type | `src/features/selection/useRowSelection.ts` | `RowSelectionApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `selectAllAcrossPages` | value | `src/features/selection/useRowSelection.ts` | `selectAllAcrossPages` | 2 | ☑ done |
+| `SelectionMode` | type | `src/types.ts` | `SelectionMode` | 2 | ☑ done |
+| `SelectionState` | type | `src/types.ts` | `SelectionState` | 2 | ☑ done |
+| `ServerGroupsApi` | type | `src/publicTypes.ts` | `ServerGroupsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ServerNode` | type | `src/features/grouping/serverGroups.ts` | `ServerNode` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `sessionStorageAdapter` | value | `src/features/persistence/storageAdapters.ts` | `sessionStorageAdapter` | 2 | ☑ done |
+| `SetFilterValue` | type | `src/features/filter/filterFns.ts` | `SetFilterValue` | 2 | ☑ done |
+| `setRowsSelected` | value | `src/features/selection/useRowSelection.ts` | `setRowsSelected` | 2 | ☑ done |
+| `ShortcutLabel` | type | `src/features/i18n/locales/en.ts` | `ShortcutLabel` | 2 | ☑ done |
+| `SidebarOptions` | type | `src/types.ts` | `SidebarOptions` | 2 | ☑ done |
+| `SidebarTab` | type | `src/types.ts` | `SidebarTab` | 2 | ☑ done |
+| `SortItem` | type | `src/types.ts` | `SortItem` | 2 | ☑ done |
+| `StorageAdapter` | type | `src/types.ts` | `StorageAdapter` | 2 | ☑ done |
+| `TextFilterOp` | type | `src/features/filter/filterFns.ts` | `TextFilterOp` | 2 | ☑ done |
+| `TextFilterValue` | type | `src/features/filter/filterFns.ts` | `TextFilterValue` | 2 | ☑ done |
+| `ThemeInput` | type | `src/theme/tokens.ts` | `ThemeInput` | 2 | ☑ done |
+| `toCsv` | value | `src/features/export/exportCsv.ts` | `toCsv` | 2 | ☑ done |
+| `toDayKey` | value | `src/features/filter/filterFns.ts` | `toDayKey` | 2 | ☑ done |
+| `toggleRow` | value | `src/features/selection/useRowSelection.ts` | `toggleRow` | 2 | ☑ done |
+| `ToolbarControls` | type | `src/types.ts` | `ToolbarControls` | 2 | ☑ done |
+| `toText` | value | `src/features/filter/filterFns.ts` | `toText` | 2 | ◐ exported; no React test covers it |
+| `toTsv` | value | `src/features/range/clipboard.ts` | `toTsv` | 2 | ☑ done |
+| `TREE_COLUMN_ID` | value | `src/features/tree/treeData.ts` | `TREE_COLUMN_ID` | 2 | ◐ exported; React tests it only in `publicSurface.test` (Phase 3) |
+| `TreeDataCommonOptions` | type | `src/types.ts` | `TreeDataCommonOptions` | 2 | ☑ done |
+| `TreeDataOptions` | type | `src/types.ts` | `TreeDataOptions` | 2 | ☑ done |
+| `TreeState` | type | `src/features/tree/useTreeData.ts` | `TreeState` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `UpdateOptions` | type | `src/features/persistence/useGridConfig.ts` | `UpdateOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
 | `useDataGrid` | hook | `src/core/useDataGrid.ts` | `injectDataGrid` | 3 | ☐ todo |
-| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 2 | ☐ todo |
-| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 2 | ☐ todo |
-| `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☐ todo |
+| `UseDataGridOptions` | type | `src/core/useDataGrid.ts` | `InjectDataGridOptions` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ViewsApi` | type | `src/features/persistence/views.ts` | `ViewsApi` | 3 | ☐ todo (re-exported by `publicTypes`) |
+| `ViewsState` | type | `src/types.ts` | `ViewsState` | 2 | ☑ done |
 
 ### `@gridwise/react/react-query` → `@gridwise/angular/angular-query`
 
@@ -422,79 +422,79 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 
 | Group | Keys | Status |
 | --- | --- | --- |
-| `active…` (1) | `activeFilters` | ☐ todo |
-| `align…` (3) | `alignLeft`, `alignCenter`, `alignRight` | ☐ todo |
-| `alignment…` (1) | `alignment` | ☐ todo |
-| `all…` (1) | `allRowsSelected` | ☐ todo |
-| `apply…` (1) | `apply` | ☐ todo |
-| `autosize…` (2) | `autosizeColumn`, `autosizeAll` | ☐ todo |
-| `built…` (1) | `builtIn` | ☐ todo |
-| `cancel…` (1) | `cancel` | ☐ todo |
-| `cell…` (1) | `cellAlignment` | ☐ todo |
-| `cells…` (2) | `cellsCleared`, `cellsFilled` | ☐ todo |
-| `clear…` (5) | `clearSearch`, `clearSort`, `clearFilter`, `clearAllFilters`, `clearSelection` | ☐ todo |
-| `close…` (1) | `close` | ☐ todo |
-| `code…` (1) | `code` | ☐ todo |
-| `collapse…` (2) | `collapseRow`, `collapseAll` | ☐ todo |
-| `column…` (1) | `columnMenu` | ☐ todo |
-| `columns…` (1) | `columns` | ☐ todo |
-| `copy…` (3) | `copySuffix`, `copy`, `copyWithHeaders` | ☐ todo |
-| `default…` (1) | `defaultView` | ☐ todo |
-| `delete…` (1) | `deleteView` | ☐ todo |
-| `density…` (4) | `density`, `densityCompact`, `densityStandard`, `densityComfortable` | ☐ todo |
-| `detail…` (2) | `detailColumn`, `detailPanel` | ☐ todo |
-| `drag…` (1) | `dragColumn` | ☐ todo |
-| `duplicate…` (1) | `duplicateView` | ☐ todo |
-| `edit…` (5) | `edit`, `editCell`, `editSaving`, `editSaveFailed`, `editInvalid` | ☐ todo |
-| `end…` (1) | `endOfData` | ☐ todo |
-| `error…` (1) | `error` | ☐ todo |
-| `expand…` (2) | `expandRow`, `expandAll` | ☐ todo |
-| `export…` (8) | `export`, `exportCsv`, `exportExcel`, `exportScope`, `exportScopeSelected`, `exportScopeLoaded`, `exportScopeAll`, `exportProgress` | ☐ todo |
-| `filter…` (26) | `filter`, `filterContains`, `filterNotContains`, `filterEquals`, `filterStartsWith`, `filterEndsWith`, `filterBlank`, `filterNotBlank`, `filterNotEquals`, `filterLessThan`, `filterLessThanOrEqual`, `filterGreaterThan`, `filterGreaterThanOrEqual`, `filterBetween`, `filterOn`, `filterBefore`, `filterAfter`, `filterToday`, `filterLast7Days`, `filterThisMonth`, `filterValue`, `filterValueTo`, `filterOperator`, `filterSearchValues`, `filterSelectAll`, `filterByValue` | ☐ todo |
-| `filters…` (1) | `filters` | ☐ todo |
-| `first…` (1) | `firstPage` | ☐ todo |
-| `grid…` (1) | `grid` | ☐ todo |
-| `group…` (14) | `groupBy`, `groupPanelPlaceholder`, `groupRowCount`, `groupBlank`, `groupLoadError`, `groupByColumn`, `groupChipRoleDescription`, `groupChipInstructions`, `groupChipPickedUp`, `groupChipMoved`, `groupChipOutside`, `groupChipDropped`, `groupChipRemoved`, `groupChipCancelled` | ☐ todo |
-| `header…` (1) | `headerAlignment` | ☐ todo |
-| `hide…` (1) | `hideColumn` | ☐ todo |
-| `invalid…` (1) | `invalidValue` | ☐ todo |
-| `last…` (1) | `lastPage` | ☐ todo |
-| `loading…` (2) | `loading`, `loadingMore` | ☐ todo |
-| `move…` (2) | `moveGroupUp`, `moveGroupDown` | ☐ todo |
-| `new…` (1) | `newViewName` | ☐ todo |
-| `next…` (1) | `nextPage` | ☐ todo |
-| `no…` (4) | `noRows`, `noRowsFiltered`, `noFilterableColumns`, `noView` | ☐ todo |
-| `page…` (2) | `pageStatus`, `pageRange` | ☐ todo |
-| `pagination…` (1) | `pagination` | ☐ todo |
-| `paste…` (1) | `pasteSkipped` | ☐ todo |
-| `pin…` (3) | `pinLeft`, `pinRight`, `pin` | ☐ todo |
-| `previous…` (1) | `previousPage` | ☐ todo |
-| `redo…` (1) | `redo` | ☐ todo |
-| `rename…` (1) | `renameView` | ☐ todo |
-| `render…` (1) | `renderError` | ☐ todo |
-| `reset…` (3) | `resetColumn`, `resetColumns`, `reset` | ☐ todo |
-| `resize…` (1) | `resizeColumn` | ☐ todo |
-| `retry…` (1) | `retry` | ☐ todo |
-| `row…` (7) | `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel`, `rowGroups`, `rowGroupsEmpty` | ☐ todo |
-| `rows…` (3) | `rowsCount`, `rowsSelected`, `rowsPerPage` | ☐ todo |
-| `save…` (2) | `saveView`, `saveAsNewView` | ☐ todo |
-| `search…` (3) | `search`, `searchPlaceholder`, `searchColumns` | ☐ todo |
-| `select…` (3) | `selectRow`, `selectAllRows`, `selectAllAcrossPages` | ☐ todo |
-| `server…` (1) | `serverCursorStuck` | ☐ todo |
-| `set…` (1) | `setDefaultView` | ☐ todo |
-| `shortcut…` (1) | `shortcutLabels` | ☐ todo |
-| `shortcuts…` (2) | `shortcuts`, `shortcutsTitle` | ☐ todo |
-| `show…` (1) | `showColumn` | ☐ todo |
-| `size…` (1) | `sizeColumnsToFit` | ☐ todo |
-| `sort…` (2) | `sortAscending`, `sortDescending` | ☐ todo |
-| `toggle…` (1) | `toggleSidebar` | ☐ todo |
-| `total…` (1) | `total` | ☐ todo |
-| `tree…` (1) | `treeColumn` | ☐ todo |
-| `undo…` (1) | `undo` | ☐ todo |
-| `ungroup…` (1) | `ungroup` | ☐ todo |
-| `unpin…` (1) | `unpin` | ☐ todo |
-| `view…` (2) | `viewName`, `viewModified` | ☐ todo |
-| `views…` (1) | `views` | ☐ todo |
+| `active…` (1) | `activeFilters` | ◐ copied, UI in Phase 4 |
+| `align…` (3) | `alignLeft`, `alignCenter`, `alignRight` | ◐ copied, UI in Phase 4 |
+| `alignment…` (1) | `alignment` | ◐ copied, UI in Phase 4 |
+| `all…` (1) | `allRowsSelected` | ◐ copied, UI in Phase 4 |
+| `apply…` (1) | `apply` | ◐ copied, UI in Phase 4 |
+| `autosize…` (2) | `autosizeColumn`, `autosizeAll` | ◐ copied, UI in Phase 4 |
+| `built…` (1) | `builtIn` | ◐ copied, UI in Phase 4 |
+| `cancel…` (1) | `cancel` | ◐ copied, UI in Phase 4 |
+| `cell…` (1) | `cellAlignment` | ◐ copied, UI in Phase 4 |
+| `cells…` (2) | `cellsCleared`, `cellsFilled` | ◐ copied, UI in Phase 4 |
+| `clear…` (5) | `clearSearch`, `clearSort`, `clearFilter`, `clearAllFilters`, `clearSelection` | ◐ copied, UI in Phase 4 |
+| `close…` (1) | `close` | ◐ copied, UI in Phase 4 |
+| `code…` (1) | `code` | ◐ copied, UI in Phase 4 |
+| `collapse…` (2) | `collapseRow`, `collapseAll` | ◐ copied, UI in Phase 4 |
+| `column…` (1) | `columnMenu` | ◐ copied, UI in Phase 4 |
+| `columns…` (1) | `columns` | ◐ copied, UI in Phase 4 |
+| `copy…` (3) | `copySuffix`, `copy`, `copyWithHeaders` | ◐ copied, UI in Phase 4 |
+| `default…` (1) | `defaultView` | ◐ copied, UI in Phase 4 |
+| `delete…` (1) | `deleteView` | ◐ copied, UI in Phase 4 |
+| `density…` (4) | `density`, `densityCompact`, `densityStandard`, `densityComfortable` | ◐ copied, UI in Phase 4 |
+| `detail…` (2) | `detailColumn`, `detailPanel` | ◐ copied, UI in Phase 4 |
+| `drag…` (1) | `dragColumn` | ◐ copied, UI in Phase 4 |
+| `duplicate…` (1) | `duplicateView` | ◐ copied, UI in Phase 4 |
+| `edit…` (5) | `edit`, `editCell`, `editSaving`, `editSaveFailed`, `editInvalid` | ◐ copied, UI in Phase 4 |
+| `end…` (1) | `endOfData` | ◐ copied, UI in Phase 4 |
+| `error…` (1) | `error` | ◐ copied, UI in Phase 4 |
+| `expand…` (2) | `expandRow`, `expandAll` | ◐ copied, UI in Phase 4 |
+| `export…` (8) | `export`, `exportCsv`, `exportExcel`, `exportScope`, `exportScopeSelected`, `exportScopeLoaded`, `exportScopeAll`, `exportProgress` | ◐ copied, UI in Phase 4 |
+| `filter…` (26) | `filter`, `filterContains`, `filterNotContains`, `filterEquals`, `filterStartsWith`, `filterEndsWith`, `filterBlank`, `filterNotBlank`, `filterNotEquals`, `filterLessThan`, `filterLessThanOrEqual`, `filterGreaterThan`, `filterGreaterThanOrEqual`, `filterBetween`, `filterOn`, `filterBefore`, `filterAfter`, `filterToday`, `filterLast7Days`, `filterThisMonth`, `filterValue`, `filterValueTo`, `filterOperator`, `filterSearchValues`, `filterSelectAll`, `filterByValue` | ◐ copied, UI in Phase 4 |
+| `filters…` (1) | `filters` | ◐ copied, UI in Phase 4 |
+| `first…` (1) | `firstPage` | ◐ copied, UI in Phase 4 |
+| `grid…` (1) | `grid` | ◐ copied, UI in Phase 4 |
+| `group…` (14) | `groupBy`, `groupPanelPlaceholder`, `groupRowCount`, `groupBlank`, `groupLoadError`, `groupByColumn`, `groupChipRoleDescription`, `groupChipInstructions`, `groupChipPickedUp`, `groupChipMoved`, `groupChipOutside`, `groupChipDropped`, `groupChipRemoved`, `groupChipCancelled` | ◐ copied, UI in Phase 4 |
+| `header…` (1) | `headerAlignment` | ◐ copied, UI in Phase 4 |
+| `hide…` (1) | `hideColumn` | ◐ copied, UI in Phase 4 |
+| `invalid…` (1) | `invalidValue` | ◐ copied, UI in Phase 4 |
+| `last…` (1) | `lastPage` | ◐ copied, UI in Phase 4 |
+| `loading…` (2) | `loading`, `loadingMore` | ◐ copied, UI in Phase 4 |
+| `move…` (2) | `moveGroupUp`, `moveGroupDown` | ◐ copied, UI in Phase 4 |
+| `new…` (1) | `newViewName` | ◐ copied, UI in Phase 4 |
+| `next…` (1) | `nextPage` | ◐ copied, UI in Phase 4 |
+| `no…` (4) | `noRows`, `noRowsFiltered`, `noFilterableColumns`, `noView` | ◐ copied, UI in Phase 4 |
+| `page…` (2) | `pageStatus`, `pageRange` | ◐ copied, UI in Phase 4 |
+| `pagination…` (1) | `pagination` | ◐ copied, UI in Phase 4 |
+| `paste…` (1) | `pasteSkipped` | ◐ copied, UI in Phase 4 |
+| `pin…` (3) | `pinLeft`, `pinRight`, `pin` | ◐ copied, UI in Phase 4 |
+| `previous…` (1) | `previousPage` | ◐ copied, UI in Phase 4 |
+| `redo…` (1) | `redo` | ◐ copied, UI in Phase 4 |
+| `rename…` (1) | `renameView` | ◐ copied, UI in Phase 4 |
+| `render…` (1) | `renderError` | ◐ copied, UI in Phase 4 |
+| `reset…` (3) | `resetColumn`, `resetColumns`, `reset` | ◐ copied, UI in Phase 4 |
+| `resize…` (1) | `resizeColumn` | ◐ copied, UI in Phase 4 |
+| `retry…` (1) | `retry` | ◐ copied, UI in Phase 4 |
+| `row…` (7) | `rowDragHandle`, `rowDragStart`, `rowDragOver`, `rowDrop`, `rowDragCancel`, `rowGroups`, `rowGroupsEmpty` | ◐ copied, UI in Phase 4 |
+| `rows…` (3) | `rowsCount`, `rowsSelected`, `rowsPerPage` | ◐ copied, UI in Phase 4 |
+| `save…` (2) | `saveView`, `saveAsNewView` | ◐ copied, UI in Phase 4 |
+| `search…` (3) | `search`, `searchPlaceholder`, `searchColumns` | ◐ copied, UI in Phase 4 |
+| `select…` (3) | `selectRow`, `selectAllRows`, `selectAllAcrossPages` | ◐ copied, UI in Phase 4 |
+| `server…` (1) | `serverCursorStuck` | ◐ copied, UI in Phase 4 |
+| `set…` (1) | `setDefaultView` | ◐ copied, UI in Phase 4 |
+| `shortcut…` (1) | `shortcutLabels` | ◐ copied, UI in Phase 4 |
+| `shortcuts…` (2) | `shortcuts`, `shortcutsTitle` | ◐ copied, UI in Phase 4 |
+| `show…` (1) | `showColumn` | ◐ copied, UI in Phase 4 |
+| `size…` (1) | `sizeColumnsToFit` | ◐ copied, UI in Phase 4 |
+| `sort…` (2) | `sortAscending`, `sortDescending` | ◐ copied, UI in Phase 4 |
+| `toggle…` (1) | `toggleSidebar` | ◐ copied, UI in Phase 4 |
+| `total…` (1) | `total` | ◐ copied, UI in Phase 4 |
+| `tree…` (1) | `treeColumn` | ◐ copied, UI in Phase 4 |
+| `undo…` (1) | `undo` | ◐ copied, UI in Phase 4 |
+| `ungroup…` (1) | `ungroup` | ◐ copied, UI in Phase 4 |
+| `unpin…` (1) | `unpin` | ◐ copied, UI in Phase 4 |
+| `view…` (2) | `viewName`, `viewModified` | ◐ copied, UI in Phase 4 |
+| `views…` (1) | `views` | ◐ copied, UI in Phase 4 |
 
 ## Tests
 
@@ -502,31 +502,31 @@ Every React test has an Angular twin with the same name and assertions.
 
 | React | `it`/`test` | Angular twin | Phase | Status |
 | --- | --- | --- | --- | --- |
-| `tests/unit/clipboard.test.ts` | 27 | `projects/datagrid/tests/unit/clipboard.spec.ts` | 2 | ☐ todo |
-| `tests/unit/columnTree.test.ts` | 58 | `projects/datagrid/tests/unit/columnTree.spec.ts` | 2 | ☐ todo |
-| `tests/unit/columns.test.ts` | 21 | `projects/datagrid/tests/unit/columns.spec.ts` | 2 | ☐ todo |
-| `tests/unit/config.test.ts` | 35 | `projects/datagrid/tests/unit/config.spec.ts` | 2 | ☐ todo |
-| `tests/unit/describeFilter.test.ts` | 1 | `projects/datagrid/tests/unit/describeFilter.spec.ts` | 2 | ☐ todo |
-| `tests/unit/dropSlots.test.ts` | 8 | `projects/datagrid/tests/unit/dropSlots.spec.ts` | 2 | ☐ todo |
-| `tests/unit/editOverlay.test.ts` | 3 | `projects/datagrid/tests/unit/editOverlay.spec.ts` | 2 | ☐ todo |
-| `tests/unit/editParse.test.ts` | 16 | `projects/datagrid/tests/unit/editParse.spec.ts` | 2 | ☐ todo |
-| `tests/unit/editingSurface.test.ts` | 2 | `projects/datagrid/tests/unit/editingSurface.spec.ts` | 2 | ☐ todo |
-| `tests/unit/export.test.ts` | 28 | `projects/datagrid/tests/unit/export.spec.ts` | 2 | ☐ todo |
-| `tests/unit/filterFns.test.ts` | 42 | `projects/datagrid/tests/unit/filterFns.spec.ts` | 2 | ☐ todo |
-| `tests/unit/groupInsertIndex.test.ts` | 6 | `projects/datagrid/tests/unit/groupInsertIndex.spec.ts` | 2 | ☐ todo |
-| `tests/unit/locale.test.ts` | 2 | `projects/datagrid/tests/unit/locale.spec.ts` | 2 | ☐ todo |
-| `tests/unit/misc.test.ts` | 35 | `projects/datagrid/tests/unit/misc.spec.ts` | 2 | ☐ todo |
-| `tests/unit/pastePlan.test.ts` | 4 | `projects/datagrid/tests/unit/pastePlan.spec.ts` | 2 | ☐ todo |
-| `tests/unit/planFill.test.ts` | 9 | `projects/datagrid/tests/unit/planFill.spec.ts` | 2 | ☐ todo |
+| `tests/unit/clipboard.test.ts` | 27 | `projects/datagrid/tests/unit/clipboard.spec.ts` | 2 | ☑ done |
+| `tests/unit/columnTree.test.ts` | 58 | `projects/datagrid/tests/unit/columnTree.spec.ts` | 2 | ☑ done |
+| `tests/unit/columns.test.ts` | 21 | `projects/datagrid/tests/unit/columns.spec.ts` | 2 | ☑ done |
+| `tests/unit/config.test.ts` | 35 | `projects/datagrid/tests/unit/config.spec.ts` | 2 | ☑ done |
+| `tests/unit/describeFilter.test.ts` | 1 | `projects/datagrid/tests/unit/describeFilter.spec.ts` | 2 | ☑ done |
+| `tests/unit/dropSlots.test.ts` | 8 | `projects/datagrid/tests/unit/dropSlots.spec.ts` | 2 | ☑ done |
+| `tests/unit/editOverlay.test.ts` | 3 | `projects/datagrid/tests/unit/editOverlay.spec.ts` | 2 | ☑ done |
+| `tests/unit/editParse.test.ts` | 16 | `projects/datagrid/tests/unit/editParse.spec.ts` | 2 | ☑ done |
+| `tests/unit/editingSurface.test.ts` | 2 | `projects/datagrid/tests/unit/editingSurface.spec.ts` | 2 | ☑ done |
+| `tests/unit/export.test.ts` | 28 | `projects/datagrid/tests/unit/export.spec.ts` | 2 | ☑ done |
+| `tests/unit/filterFns.test.ts` | 42 | `projects/datagrid/tests/unit/filterFns.spec.ts` | 2 | ☑ done |
+| `tests/unit/groupInsertIndex.test.ts` | 6 | `projects/datagrid/tests/unit/groupInsertIndex.spec.ts` | 2 | ☑ done |
+| `tests/unit/locale.test.ts` | 2 | `projects/datagrid/tests/unit/locale.spec.ts` | 2 | ☑ done |
+| `tests/unit/misc.test.ts` | 35 | `projects/datagrid/tests/unit/misc.spec.ts` | 2 | ☑ done |
+| `tests/unit/pastePlan.test.ts` | 4 | `projects/datagrid/tests/unit/pastePlan.spec.ts` | 2 | ☑ done |
+| `tests/unit/planFill.test.ts` | 9 | `projects/datagrid/tests/unit/planFill.spec.ts` | 2 | ☑ done |
 | `tests/unit/publicSurface.test.ts` | 3 | `projects/datagrid/tests/unit/publicSurface.spec.ts` | 2 | ☐ todo |
 | `tests/unit/publicTypes.test.ts` | 9 | `projects/datagrid/tests/unit/publicTypes.spec.ts` | 2 | ☐ todo |
-| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2 | ☐ todo |
+| `tests/unit/selection.test.ts` | 20 | `projects/datagrid/tests/unit/selection.spec.ts` | 2–3 | ◐ 15 pure tests ported (`patch`); the `useRowSelection` block comes with `injectRowSelection` (Phase 3) |
 | `tests/unit/selectionPerf.test.ts` | 1 | `projects/datagrid/tests/unit/selectionPerf.spec.ts` | 2 | ☐ todo |
-| `tests/unit/serverGroups.test.ts` | 7 | `projects/datagrid/tests/unit/serverGroups.spec.ts` | 2 | ☐ todo |
-| `tests/unit/treeData.test.ts` | 18 | `projects/datagrid/tests/unit/treeData.spec.ts` | 2 | ☐ todo |
+| `tests/unit/serverGroups.test.ts` | 7 | `projects/datagrid/tests/unit/serverGroups.spec.ts` | 2 | ☑ done |
+| `tests/unit/treeData.test.ts` | 18 | `projects/datagrid/tests/unit/treeData.spec.ts` | 2 | ☑ done |
 | `tests/unit/useGridConfig.test.ts` | 31 | `projects/datagrid/tests/unit/useGridConfig.spec.ts` | 3 | ☐ todo |
 | `tests/unit/useInfiniteRows.test.ts` | 23 | `projects/datagrid/tests/unit/useInfiniteRows.spec.ts` | 3 | ☐ todo |
-| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2 | ☐ todo |
+| `tests/unit/views.test.ts` | 31 | `projects/datagrid/tests/unit/views.spec.ts` | 2–3 | ◐ 27 pure tests ported (`patch`); the `useViews` block comes with `injectViews` (Phase 3) |
 | `tests/components/ApiRenames.test.tsx` | 11 | `projects/datagrid/tests/components/ApiRenames.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellEditing.test.tsx` | 25 | `projects/datagrid/tests/components/CellEditing.spec.ts` | 4 | ☐ todo |
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4 | ☐ todo |
