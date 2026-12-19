@@ -20,10 +20,17 @@ describe('docs app', () => {
     expect(screen.getByRole('navigation', { name: 'Documentation' })).toBeTruthy();
   });
 
-  it('sends the site root to Getting Started until the home page is ported', async () => {
+  it('shows the home page at the site root, full width with no docs sidebar', async () => {
+    // The landing sections mount only near the viewport; keep them as placeholders here.
+    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
     await renderAt('/');
-    await screen.findByRole('heading', { level: 1, name: 'Getting Started' });
-    expect(TestBed.inject(Location).path()).toBe('/getting-started');
+    expect(await screen.findByRole('heading', { level: 1, name: 'The fast, flexible Angular data grid' }, { timeout: 10_000 })).toBeTruthy();
+    expect(TestBed.inject(Location).path()).toBe('/');
+    expect(screen.getByRole('link', { name: 'Get started' }).getAttribute('href')).toBe('/getting-started');
+    expect(screen.getByRole('link', { name: 'Try the playground' }).getAttribute('href')).toBe('/playground');
+    expect(screen.queryByRole('navigation', { name: 'Documentation' })).toBeNull();
+    // Wait for the hero grid, so its lazy chunk doesn't load after the test environment is gone.
+    expect(await screen.findByRole('grid', { name: 'Live market prices (mock data)' }, { timeout: 10_000 })).toBeTruthy();
   });
 
   it('shows "Page not found." for unknown paths, as React does', async () => {

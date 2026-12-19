@@ -2,12 +2,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const pages = ['/', '/features/grouped-columns', '/features/pagination', '/features/pinned-rows', '/features/column-colors', '/advanced/fill-handle', '/features/row-drag', '/features/header-menu', '/features/sidebar', '/features/toolbar', '/features/external-controls', '/features/filtering', '/features/row-selection', '/theming', '/advanced/row-grouping', '/advanced/cell-editing', '/advanced/master-detail'];
-// The landing page lands in Phase 5c.
-const later = new Set(['/']);
 
 for (const path of pages) {
   test(`no axe violations on ${path}`, async ({ page }) => {
-    test.fixme(later.has(path), 'page not ported yet');
     // Relative to the deploy base (/angular-gridwise/).
     await page.goto(path.replace(/^\//, ''));
     // Grouped and tree grids are treegrids.

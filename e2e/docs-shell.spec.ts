@@ -51,10 +51,10 @@ test('every same-origin request and URL stays under the base path', async ({ pag
   expect(badUrls).toEqual([]);
 });
 
-test('the site root opens Getting Started under the base path', async ({ page, baseURL }) => {
+test('the site root opens the home page under the base path', async ({ page, baseURL }) => {
   await page.goto('');
-  await expect(page).toHaveURL(`${baseURL}getting-started`);
-  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Getting Started' })).toBeVisible();
+  await expect(page).toHaveURL(baseURL!);
+  await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'The fast, flexible Angular data grid' })).toBeVisible();
 });
 
 test('"Skip to content" moves focus into the page without reloading it', async ({ page }) => {

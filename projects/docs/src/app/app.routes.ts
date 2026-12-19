@@ -13,9 +13,8 @@ export const routes: Routes = [
     path: '',
     component: DocLayout,
     children: [
-      // The home page is ported with the examples (Phase 4); until then the root opens Getting Started.
-      { path: '', pathMatch: 'full', redirectTo: 'getting-started' },
-      ...Object.entries(PAGES).map(([slug, source]) => ({ path: slug, component: MarkdownPage, data: { source } })),
+      { path: '', pathMatch: 'full', loadComponent: () => import('./overview/overview').then((m) => m.Overview) },
+      ...Object.entries(PAGES).filter(([slug]) => slug !== '').map(([slug, source]) => ({ path: slug, component: MarkdownPage, data: { source } })),
       { path: '**', component: NotFound },
     ],
   },
