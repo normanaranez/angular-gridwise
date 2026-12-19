@@ -46,3 +46,6 @@ playwright-report/
 .DS_Store
 Thumbs.db
 .superpowers/
+
+# The publish copy of dist/datagrid (scripts/stage-publish.mjs)
+/projects/datagrid/dist

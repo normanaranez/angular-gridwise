@@ -25,8 +25,10 @@ it('peers on Angular 22+ and optionally angular-query', () => {
   expect(pkg.peerDependenciesMeta['@tanstack/angular-query'].optional).toBe(true);
 });
 
-it('publishes from dist', () => {
-  expect(pkg.publishConfig.directory).toBe('../../dist/datagrid');
+// pnpm 12 refuses a publish directory outside the package (ERR_PNPM_INVALID_PUBLISH_DIRECTORY, the 0.2.0 release run,
+// 2026-12-19): `pnpm release` copies the build from dist/datagrid into projects/datagrid/dist (scripts/stage-publish.mjs).
+it('publishes from dist inside the package', () => {
+  expect(pkg.publishConfig.directory).toBe('dist');
 });
 
 it('marks CSS as the only side effect', () => {
