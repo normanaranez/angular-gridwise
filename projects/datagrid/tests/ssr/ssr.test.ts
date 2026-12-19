@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Angular: run by vitest.ssr.config.ts against the built library; the compiler links its partial declarations.
 import '@angular/compiler';
-import { Component, provideZonelessChangeDetection, type Type } from '@angular/core';
+import { type AfterViewInit, Component, provideZonelessChangeDetection, type Type, ViewChild } from '@angular/core';
 import { bootstrapApplication, type BootstrapContext } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { describe, expect, it, vi } from 'vitest';
@@ -152,6 +152,38 @@ describe('server rendering', () => {
   });
 
   // Angular-only: Angular's effects run on the server, React's never do.
+  // Angular (plan Review Focus 5): the row features' effects (pager focus, row drag listeners, the panel's template
+  // outlet) must not reach for the DOM on the server.
+  it('renders the pager, pinned rows, the group panel and an open detail on the server', async () => {
+    @Component({
+      selector: 'gw-ssr-root',
+      imports: [DataGrid],
+      template: `
+        <ng-template #detail let-row><p>Detail of {{ row.original.firstName }}</p></ng-template>
+        <gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" [pagination]="true" [pinnedTopRows]="pinned" [showGroupPanel]="true" [rowDrag]="true" [height]="400" />
+        <!-- A second grid: master-detail turns row grouping (and so the group panel) off. -->
+        <gw-data-grid #detailGrid [columns]="columns" [data]="data" [getRowId]="getRowId" [renderDetail]="detail" [height]="400" />
+      `,
+    })
+    class Root implements AfterViewInit {
+      columns = flatColumns;
+      data = makePeople(60);
+      pinned = makePeople(1).map((p) => ({ ...p, id: 'pinned', firstName: 'Pinned' }));
+      getRowId = getRowId;
+      // A decorator: this spec is JIT-compiled, and JIT doesn't see signal queries.
+      @ViewChild('detailGrid') grid!: DataGrid<Person>;
+      ngAfterViewInit(): void {
+        this.grid.setDetailExpanded('2', true);
+      }
+    }
+    const html = await renderToString(Root);
+    expect(html).toContain('aria-label="Pagination"');
+    expect(html).toContain('Pinned');
+    expect(html).toContain('data-dg-group-panel');
+    expect(html).toContain('data-dg-drag-handle');
+    expect(html).toContain('Detail of First2');
+  });
+
   it('does not emit scrollEnd while rendering on the server', async () => {
     const onEnd = vi.fn();
     @Component({

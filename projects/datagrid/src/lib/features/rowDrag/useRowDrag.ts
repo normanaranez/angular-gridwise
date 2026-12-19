@@ -120,7 +120,8 @@ export function injectRowDrag<TData extends RowData>(argsFn: () => UseRowDragArg
     }
   };
   const stopPointerDrag = () => {
-    cancelAnimationFrame(frame);
+    // Only a running frame is cancelled: destroy runs this on the server too, where there is no cancelAnimationFrame.
+    if (frame) cancelAnimationFrame(frame);
     frame = 0;
     if (cursor !== null) {
       document.body.style.cursor = cursor;

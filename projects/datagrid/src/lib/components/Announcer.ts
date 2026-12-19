@@ -15,7 +15,10 @@ export class Announcer {
   private frame = 0;
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => cancelAnimationFrame(this.frame));
+    // Only a pending frame is cancelled: destroy also runs on the server, where there is no cancelAnimationFrame.
+    inject(DestroyRef).onDestroy(() => {
+      if (this.frame) cancelAnimationFrame(this.frame);
+    });
   }
 
   announce(next: string): void {
