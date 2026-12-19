@@ -151,7 +151,7 @@
           "options": {
             "polyfills": [],
             "setupFiles": [
-              "projects/docs/src/test-setup.ts"
+              "projects/datagrid/tests/setup.ts"
             ]
           }
         },

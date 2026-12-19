@@ -37,3 +37,10 @@ for (const { slug, examples } of pages) {
     expect(errors).toEqual([]);
   });
 }
+
+// Root-path links in the Markdown are written under the deploy base, so a new tab or a copied link stays on the site.
+test('page links carry the deploy base', async ({ page }) => {
+  await page.goto('features/toolbar');
+  const link = page.locator('article a[href*="features/external-controls"]').first();
+  await expect(link).toHaveAttribute('href', '/angular-gridwise/features/external-controls');
+});

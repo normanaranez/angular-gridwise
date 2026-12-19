@@ -571,13 +571,13 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 
 | React | Tests | Angular | Phase | Status |
 | --- | --- | --- | --- | --- |
-| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | 5 | ☐ todo |
+| `e2e/a11y.spec.ts` | 2 | `e2e/a11y.spec.ts` | 5 | ◐ 11 of 18 pages scan clean (5a); the landing, theming and Advanced pages and the cell-editing test are `fixme` until 5b/5c |
 | `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | 5 | ☐ todo |
 | `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | 5 | ☑ done (5a; waits for the menu before Escape: Angular renders on the next frame) |
 | `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | 5 | ☐ todo |
 | `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☑ done (5a) |
-| `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☐ todo (5b, on the Fill Handle page; the file now holds the Phase 4d Angular-only test, which moves beside the twins then) |
 | `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ◐ 15 of 17 pass; `dragging a group moves all its children` runs as `test.fail()` (the pointer limitation in DECISIONS, "Pointer drag past a column group"); `RTL puts start-pinned columns on the right` is `fixme` until the I18nRtl page (5b) |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | 5 | ☐ todo |
