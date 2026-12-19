@@ -1,10 +1,11 @@
 // Angular-only: the group panel's keyboard bridge (React: dnd-kit's KeyboardSensor on the chips) and its CDK drop
 // target. Pointer drags are in e2e/group-panel.spec.ts.
 import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
-import { CdkDropList, type CdkDragDrop } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDropList, type CdkDragDrop, type CdkDragMove } from '@angular/cdk/drag-drop';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it, vi } from 'vitest';
 import { renderGrid } from '../helpers/renderGrid';
+import { ColumnDndContext } from '../../src/lib/features/dnd/HeaderDndContext';
 import type { DataGridProps, GridColumnDef } from '../../src/lib/types';
 
 interface Person {
@@ -94,5 +95,38 @@ describe('group panel (keyboard)', () => {
     await second.fixture.whenStable();
     expect(lastGrouping(second.onConfigChange)).toEqual(['team']);
     expect(first.onConfigChange).not.toHaveBeenCalled();
+  });
+
+  // Final review: React's HeaderDndContext announces a header over the panel and its drop there (dnd-kit's
+  // onDragOver/onDragEnd); the drop names the panel by id, as React's getLabel does (flagged in FEATURE_PARITY).
+  it('a header dragged over and dropped on the group panel is announced', async () => {
+    const view = await render({ initialConfig: { grouping: [] } });
+    const region = () => view.fixture.nativeElement.querySelector('[id^="DndLiveRegion-"]') as HTMLElement;
+    const drag = view.fixture.debugElement
+      .queryAll(By.directive(CdkDrag))
+      .map((d) => d.injector.get(CdkDrag))
+      .find((d) => d.data === 'team')!;
+    // CDK's `moved` is an Observable: call the handler HeaderGroupRow binds to (cdkDragMoved).
+    const dnd = view.fixture.debugElement.queryAllNodes(By.directive(ColumnDndContext))[0]!.injector.get(ColumnDndContext);
+    dnd.moved({ source: drag, pointerPosition: { x: 0, y: 0 }, event: new MouseEvent('mousemove'), distance: { x: 0, y: 0 }, delta: { x: 0, y: 0 } } as CdkDragMove);
+    await view.fixture.whenStable();
+    expect(region()).toHaveTextContent('Column Team is over the group-by panel.');
+    const headerList = view.fixture.debugElement
+      .queryAll(By.directive(CdkDropList))
+      .map((d) => d.injector.get(CdkDropList))
+      .find((l) => (l.data as string[] | undefined)?.includes('team'))!;
+    headerList.dropped.emit({
+      item: { data: 'team' },
+      container: headerList,
+      previousContainer: headerList,
+      currentIndex: 2,
+      previousIndex: 2,
+      isPointerOverContainer: false,
+      dropPoint: { x: 0, y: 0 },
+      distance: { x: 0, y: 0 },
+      event: new MouseEvent('mouseup'),
+    } as unknown as CdkDragDrop<string[]>);
+    await view.fixture.whenStable();
+    expect(region()).toHaveTextContent('Dropped column Team at __group_panel__.');
   });
 });

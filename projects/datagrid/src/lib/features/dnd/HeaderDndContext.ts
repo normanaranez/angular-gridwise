@@ -129,10 +129,12 @@ export class ColumnDndContext {
     };
   }
 
-  /** Tracks whether the pointer is over the group panel, for its drop highlight. */
+  /** Tracks whether the pointer is over the group panel, for its drop highlight and React's onDragOver message. */
   moved(e: CdkDragMove): void {
     const over = pointInside(untracked(this.panelEl), e.pointerPosition);
-    if (over !== untracked(this.overPanel)) this.overPanel.set(over);
+    if (over === untracked(this.overPanel)) return;
+    this.overPanel.set(over);
+    if (over) this.announce(`Column ${this.label(String(e.source.data))} is over the group-by panel.`);
   }
 
   drop(e: CdkDragDrop<ColumnDropData>): void {
@@ -146,6 +148,8 @@ export class ColumnDndContext {
     const panel = untracked(this.panelEl);
     if (!cancelled && !e.isPointerOverContainer && pointInside(panel, e.dropPoint)) {
       const rect = { left: e.dropPoint.x, top: e.dropPoint.y, width: 0, height: 0 };
+      // React's onDragEnd message, with the panel's id as its label (getLabel falls back to the id; flagged).
+      this.announce(`Dropped column ${this.label(activeId)} at ${this.label(GROUP_PANEL_ID)}.`);
       untracked(() => this.onMove()(activeId, GROUP_PANEL_ID, rect));
       return;
     }
