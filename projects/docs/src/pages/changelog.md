@@ -4,10 +4,10 @@
 
 ## 1.0.0 (stable)
 
-The first stable version: every feature, prop and test of `@gridwise/react` 4.6.1 is ported and proven. From here on, breaking changes come only in a major version. Nothing breaks from 0.2.1.
+The first stable version: every feature, prop and test of `@gridwise/react` 4.6.1 is ported and proven. From here on, breaking changes come only in a major version. The API has no breaking changes from 0.2.1; one behaviour changes, below.
 
-- **Column drag with the mouse** now works across header rows and pinned regions, as in React: let go outside its own run of siblings, a column lands at the nearest column with the same parent. A top-level column can pass a column group, and dropping it on a pinned column pins it to that side.
-- **`ng add`** adds the peer dependency `@angular/cdk` (at your app's Angular range) when your app doesn't have it, and installs it.
+- **Column drag with the mouse** now works across header rows and pinned regions, as in React: let go outside its own run of siblings, a column lands at the nearest movable column with the same parent, where it used to snap back. A top-level column can pass a column group, and dropping it on a pinned column pins it to that side (unless it's `pinnable: false`).
+- **`ng add`** adds the peer dependency `@angular/cdk` (at your app's Angular major) when your app doesn't have it, and installs it.
 
 ## 0.2.1
 

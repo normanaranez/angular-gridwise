@@ -131,8 +131,27 @@ describe('ng add', () => {
     expect(pkg.dependencies['@angular/cdk']).toBeUndefined();
     const out = await runner.runSchematic('ng-add', {}, tree);
     const after = JSON.parse(out.readContent('/package.json'));
-    expect(after.dependencies['@angular/cdk']).toBe(pkg.dependencies['@angular/core']);
+    const major = /\d+/.exec(pkg.dependencies['@angular/core'])![0];
+    expect(after.dependencies['@angular/cdk']).toBe(`^${major}.0.0`);
     expect(runner.tasks.map((t) => [t.name, (t.options as { command?: string }).command])).toEqual([['node-package', 'install']]);
+  });
+
+  // Core and CDK patch versions aren't in lockstep (core 22.0.8 has no CDK 22.0.8): take the major only.
+  it('adds @angular/cdk at the major of an exactly pinned @angular/core', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    pkg.dependencies['@angular/core'] = '22.0.8';
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(JSON.parse(out.readContent('/package.json')).dependencies['@angular/cdk']).toBe('^22.0.0');
+  });
+
+  it('keeps the order of an unsorted dependencies list, adding @angular/cdk at the end', async () => {
+    const pkg = JSON.parse(tree.readContent('/package.json'));
+    const names = Object.keys(pkg.dependencies).reverse();
+    pkg.dependencies = Object.fromEntries(names.map((n) => [n, pkg.dependencies[n]]));
+    tree.overwrite('/package.json', JSON.stringify(pkg, null, 2) + '\n');
+    const out = await runner.runSchematic('ng-add', {}, tree);
+    expect(Object.keys(JSON.parse(out.readContent('/package.json')).dependencies)).toEqual([...names, '@angular/cdk']);
   });
 
   it('leaves package.json alone and installs nothing when the app already has @angular/cdk', async () => {

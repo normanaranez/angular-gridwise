@@ -2,6 +2,7 @@ import { afterNextRender, DestroyRef, Directive, effect, inject, Injector, input
 import { isPlatformBrowser } from '@angular/common';
 import type { CdkDragDrop, CdkDragMove, CdkDragStart } from '@angular/cdk/drag-drop';
 import { GRID_UI } from '../../components/GridContext';
+import { isSystemColumn } from '../../core/columns';
 
 /** What a drop list carries: the sibling ids it shows, in order. */
 export type ColumnDropData = string[];
@@ -104,6 +105,8 @@ export class ColumnDndContext {
   readonly token = `dg-dnd-${nextId++}`;
   /** Where the dragged column and its siblings were when the pointer drag started (centres, viewport pixels). */
   private startCenters = new Map<string, { x: number; y: number }>();
+  /** The dragged column's scrolling ancestors and their scroll offsets at the start (dnd-kit's scroll adjustment). */
+  private startScroll: { el: Element; left: number; top: number }[] = [];
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stopEscape?.());
@@ -121,7 +124,12 @@ export class ColumnDndContext {
 
   started(e: CdkDragStart): void {
     this.announce(`Picked up column ${this.label(String(e.source.data))}.`);
-    this.startCenters = this.measureSiblings(String(e.source.data), e.source.getPlaceholderElement());
+    const placeholder = e.source.getPlaceholderElement();
+    this.startCenters = this.measureSiblings(String(e.source.data), placeholder);
+    this.startScroll = [];
+    for (let el = placeholder.parentElement; el; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight) this.startScroll.push({ el, left: el.scrollLeft, top: el.scrollTop });
+    }
     this.pointerCancelled = false;
     this.stopEscape?.();
     // dnd-kit's pointer sensor cancels on Escape; CDK has no key for it. Listen in the capture phase, before the
@@ -201,15 +209,17 @@ export class ColumnDndContext {
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     };
-    // The sidebar marks the item's row inside the li; a header marks itself.
-    const marked = placeholder.matches('[data-dg-dnd]') ? placeholder : placeholder.querySelector<HTMLElement>('[data-dg-dnd]');
-    centers.set(activeId, center(marked ?? placeholder));
+    // The placeholder is a clone of the marked element (the header cell, or the sidebar's li with its children, as
+    // React measures the sortable li).
+    centers.set(activeId, center(placeholder));
     const parentOf = (id: string) => untracked(() => this.ui.grid.columnIndex.get(id))?.parentId ?? null;
     const parent = parentOf(activeId);
     const els = document.querySelectorAll<HTMLElement>(`[data-dg-dnd="${this.token}"]:not(.cdk-drag-preview)`);
     for (const el of els) {
       const id = el.getAttribute('data-dg-dnd-id');
-      if (id === null || id === activeId || parentOf(id) !== parent || el.closest('.cdk-drag-preview')) continue;
+      // React's useSortable({ disabled }) disables the droppable too: system and unmovable columns are never targets.
+      const enabled = (cid: string) => !isSystemColumn(cid) && untracked(() => this.ui.grid.actions.canMoveColumn(cid));
+      if (id === null || id === activeId || !enabled(id) || parentOf(id) !== parent || el.closest('.cdk-drag-preview')) continue;
       centers.set(id, center(el));
     }
     return centers;
@@ -220,9 +230,17 @@ export class ColumnDndContext {
     const from = this.startCenters.get(activeId);
     if (!from) return null;
     const axis = untracked(this.axis);
+    // The centres were measured before any scrolling during the drag; dnd-kit adds the scroll delta to droppable rects.
+    // CDK's `distance` only follows the document and `cdkScrollable` ancestors, so add the grid's own scrolling here.
+    let scrollX = 0;
+    let scrollY = 0;
+    for (const s of this.startScroll) {
+      scrollX += s.el.scrollLeft - s.left;
+      scrollY += s.el.scrollTop - s.top;
+    }
     const at = {
-      x: from.x + (axis === 'vertical' ? 0 : distance.x),
-      y: from.y + (axis === 'horizontal' ? 0 : distance.y),
+      x: from.x + (axis === 'vertical' ? 0 : distance.x + scrollX),
+      y: from.y + (axis === 'horizontal' ? 0 : distance.y + scrollY),
     };
     let best: string | null = null;
     let bestDistance = Infinity;
