@@ -79,19 +79,20 @@ function centreInside(p: { x: number; y: number }, box: DOMRect | undefined): bo
           <button type="button" [attr.aria-label]="t().ungroup + ' ' + ui.grid.getLabel(id)" class="rounded-full hover:text-dg-danger" (click)="remove(id)">
             <svg gwIcon="close" [width]="s().icon" [height]="s().icon"></svg>
           </button>
-          <span
-            *cdkDragPreview
-            data-dg-group-chip-preview=""
-            [class]="
-              'inline-flex items-center rounded-full border bg-dg-menu shadow-dg-menu ' +
-              s().chip + ' ' + s().text + ' ' +
-              (outside() ? 'border-dg-danger text-dg-danger' : 'border-dg-border text-dg-text')
-            "
-          >
-            @if (outside()) {
-              <svg gwIcon="close" aria-hidden="true" [width]="s().icon" [height]="s().icon"></svg>
-            }
-            {{ ui.grid.getLabel(id) }}
+          <!-- CDK resets background, border and padding on the preview root (@layer cdk-resets): the chip is a child. -->
+          <span *cdkDragPreview data-dg-group-chip-preview="">
+            <span
+              [class]="
+                'inline-flex items-center rounded-full border bg-dg-menu shadow-dg-menu ' +
+                s().chip + ' ' + s().text + ' ' +
+                (outside() ? 'border-dg-danger text-dg-danger' : 'border-dg-border text-dg-text')
+              "
+            >
+              @if (outside()) {
+                <svg gwIcon="close" aria-hidden="true" [width]="s().icon" [height]="s().icon"></svg>
+              }
+              {{ ui.grid.getLabel(id) }}
+            </span>
           </span>
         </span>
       }

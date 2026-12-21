@@ -2,6 +2,11 @@
 
 `@gridwise/angular` is the Angular port of `@gridwise/react` 4.6.1. Releases are made with Changesets; each one's notes are on the [GitHub releases page](https://github.com/normanaranez/angular-gridwise/releases).
 
+## 1.0.1
+
+- **Drag previews:** dragging a column header, a column in the sidebar or a group chip shows its label pill again. CDK's preview reset had cleared the pill's background, padding and border, so only the text moved over the grid. The header and sidebar pills sit at the dragged item's top-left corner, as in React.
+- **README:** the package page on npm shows demos, screenshots, the feature list and examples.
+
 ## 1.0.0 (stable)
 
 The first stable version: every feature, prop and test of `@gridwise/react` 4.6.1 is ported and proven. From here on, breaking changes come only in a major version. The API has no breaking changes from 0.2.1; one behaviour changes, below.

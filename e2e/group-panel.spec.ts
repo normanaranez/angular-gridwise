@@ -1,6 +1,7 @@
 // The group panel in a real browser (jsdom has no layout, so CDK can't drag there). React: dnd-kit in GroupPanel and
 // HeaderDndContext; the chips' keyboard drag is covered by tests/components/GroupPanel.spec.ts.
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { previewLook } from './helpers';
 
 async function center(locator: Locator) {
   const box = await locator.boundingBox();
@@ -67,5 +68,16 @@ test.describe('group panel', () => {
     await expect(page.locator('[data-dg-group-chip-preview]')).toHaveCount(1);
     await page.mouse.up();
     await expect(page.getByTestId('grouping')).toHaveText('city,age');
+  });
+
+  test('the chip drag preview is an opaque pill', async ({ page }) => {
+    const start = await center(label(page, 'city'));
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + i * 3, start.y);
+    await expect(page.locator('[data-dg-group-chip-preview]')).toHaveCount(1);
+    const look = await previewLook(page);
+    await page.mouse.up();
+    expect(look).toEqual({ opaque: true, padded: true, onTop: true });
   });
 });
