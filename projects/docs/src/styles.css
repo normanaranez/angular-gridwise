@@ -193,6 +193,10 @@
 .gw-page-in {
   animation: gw-page-in 0.35s var(--ease-out-soft);
 }
+/* The first page of a prerendered load is already on screen; main.ts drops this class at the first navigation. */
+.gw-prerendered .gw-page-in {
+  animation: none;
+}
 
 /* React's <Kbd> and <Callout> MDX components, written in Markdown as <kbd> and
    <div role="note" class="gw-callout" data-type="note|warning|pitfall"> (blank lines around the content). */

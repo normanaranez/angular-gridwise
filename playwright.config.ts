@@ -19,8 +19,9 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1400, height: 900 } } }],
   webServer: {
-    // Same steps as docs.yml: build with DOCS_BASE, then the 404.html SPA fallback.
-    command: `DOCS_BASE=${base} pnpm build && cp dist/docs/browser/index.html dist/docs/browser/404.html && node e2e/pages-server.mjs dist/docs/browser ${base} ${port}`,
+    // Same build as docs.yml (DOCS_BASE; `pnpm build` also writes the per-route pages, sitemap and 404.html). The
+    // deploy's prerender step is left out: e2e tests the app, and the prerender script checks its own output.
+    command: `DOCS_BASE=${base} pnpm build && node e2e/pages-server.mjs dist/docs/browser ${base} ${port}`,
     url: `http://localhost:${port}${base}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

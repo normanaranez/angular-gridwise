@@ -54,4 +54,11 @@ describe('splitExamples', () => {
       { kind: 'md', text: '\nMore' },
     ]);
   });
+  it('splits around an other-frameworks marker, React\'s <OtherFrameworks />', () => {
+    expect(splitExamples('Intro\n\n<gw-other-frameworks></gw-other-frameworks>\n\nMore')).toEqual([
+      { kind: 'md', text: 'Intro\n\n' },
+      { kind: 'other-frameworks' },
+      { kind: 'md', text: '\n\nMore' },
+    ]);
+  });
 });

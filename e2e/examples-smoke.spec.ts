@@ -18,17 +18,15 @@ for (const { slug, examples } of pages) {
     await page.route('https://api.npmjs.org/**', (r) => r.fulfill({ json: { downloads: 0 } }));
     await page.route('https://api.github.com/**', (r) => r.fulfill({ json: { stargazers_count: 0 } }));
     const errors: string[] = [];
-    // GitHub Pages answers a deep link with 404.html and a 404 status (e2e/pages-server.mjs does the same); that one
-    // response is expected. Any other failed request or console error is a finding.
-    const isDeepLink404 = (url: string | undefined) => url === page.url();
+    // Any failed request or console error is a finding.
     page.on('console', (m) => {
       if (m.type() !== 'error') return;
-      if (m.text().startsWith('Failed to load resource') && isDeepLink404(m.location().url)) return;
       errors.push(`${m.text()} @ ${m.location().url}`);
     });
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('response', (r) => r.status() >= 400 && r.request().resourceType() !== 'document' && errors.push(`${r.status()} ${r.url()}`));
-    await page.goto(slug);
+    // Each page is its own built file (scripts/seo-pages.mjs), which GitHub Pages serves with 200, not 404.html.
+    expect((await page.goto(slug))?.status()).toBe(200);
     for (const name of examples) {
       const section = page.locator('section', { has: page.getByRole('heading', { name, exact: true }) });
       await expect(section, name).toBeVisible();

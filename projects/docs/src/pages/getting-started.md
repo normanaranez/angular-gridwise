@@ -10,6 +10,8 @@ ng add @gridwise/angular
 
 <gw-install-tabs></gw-install-tabs>
 
+<gw-other-frameworks></gw-other-frameworks>
+
 Angular 22 or newer is required. `@tanstack/angular-query` is an optional peer dependency, needed only for the Angular Query adapter.
 
 ## Import the styles

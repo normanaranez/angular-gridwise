@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "dev": "pnpm api && ng serve docs",
-    "build": "pnpm build:lib && pnpm api && ng build docs --base-href \"${DOCS_BASE:-/}\"",
+    "build": "pnpm build:lib && pnpm api && ng build docs --base-href \"${DOCS_BASE:-/}\" && node scripts/seo-pages.mjs",
+    "prerender": "node scripts/prerender.mjs",
     "build:lib": "ng build datagrid && node scripts/build-schematics.mjs && cd projects/datagrid && tailwindcss -i src/styles.css -o ../../dist/datagrid/styles.css --minify",
     "typecheck": "tsc -p projects/datagrid/tsconfig.lib.json --noEmit && tsc -p projects/datagrid/tsconfig.schematics.json --noEmit && tsc -p projects/datagrid/tsconfig.spec.json --noEmit && tsc -p projects/docs/tsconfig.app.json --noEmit && tsc -p projects/docs/tsconfig.spec.json --noEmit",
     "test": "ng test datagrid --watch=false && ng test docs --watch=false && pnpm test:ssr && pnpm test:schematics",

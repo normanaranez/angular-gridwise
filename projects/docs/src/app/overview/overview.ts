@@ -5,6 +5,7 @@ import { Community } from './community';
 import { Comparison } from './comparison';
 import { FeatureTour } from './feature-tour';
 import { Features } from './features';
+import { Frameworks } from './frameworks';
 import { Hero } from './hero';
 import { LazyMount } from './lazy-mount';
 import { PerfShowcase } from './perf-showcase';
@@ -16,7 +17,7 @@ import { StyledShowcase } from './styled-showcase';
 @Component({
   selector: 'gw-overview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Hero, Bento, PerfShowcase, CodeToResult, Comparison, Features, Sponsors, Community, LazyMount, Reveal, StyledShowcase, FeatureTour],
+  imports: [Hero, Bento, PerfShowcase, CodeToResult, Comparison, Frameworks, Features, Sponsors, Community, LazyMount, Reveal, StyledShowcase, FeatureTour],
   host: { class: 'ov block' },
   template: `
     <gw-hero />
@@ -41,6 +42,7 @@ import { StyledShowcase } from './styled-showcase';
     </section>
 
     <gw-comparison />
+    <gw-frameworks />
     <gw-features />
 
     <section class="ov-section pt-0" aria-labelledby="everything">

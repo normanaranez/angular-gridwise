@@ -1,3 +1,5 @@
+import pkg from '../../../../datagrid/package.json';
+
 export const GITHUB_REPO = 'normanaranez/angular-gridwise';
 export const NPM_PACKAGE = '@gridwise/angular';
 export const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
@@ -6,3 +8,5 @@ export const SPONSOR_URL = 'https://github.com/sponsors/normanaranez';
 export const BMC_URL = 'https://buymeacoffee.com/normanaranez';
 /** Source of a docs page, for "Edit this page on GitHub". */
 export const EDIT_BASE = `${GITHUB_URL}/edit/master/projects/docs/src/pages/`;
+/** The deployed docs root with a trailing slash: the package's homepage, as scripts/seo-pages.mjs uses it. */
+export const SITE_URL: string = pkg.homepage.replace(/\/?$/, '/');

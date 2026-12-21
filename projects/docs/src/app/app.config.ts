@@ -1,9 +1,10 @@
 import { ViewportScroller } from '@angular/common';
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { TitleStrategy, provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query';
 import { routes } from './app.routes';
 import { provideDocsMarkdown } from './markdown/provide-docs-markdown';
+import { DocsTitleStrategy } from './page-title';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -13,6 +14,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
+    { provide: TitleStrategy, useClass: DocsTitleStrategy },
     provideDocsMarkdown(),
     // One query cache for the whole site, as React's docs wrap the app in QueryClientProvider (InfiniteReactQuery).
     provideTanStackQuery(() => new QueryClient()),
