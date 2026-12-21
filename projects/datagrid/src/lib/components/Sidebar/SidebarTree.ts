@@ -52,8 +52,9 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
             (cdkDragStarted)="dnd.started($event)"
             [style.opacity]="dragging ? 0.5 : 1"
           >
-            <ng-template cdkDragPreview>
-              <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ info.label }}</div>
+            <!-- CDK resets background, border and padding on the preview root (@layer cdk-resets), so the pill is a child; matchSize keeps it at the item's top-left, as React's DragOverlay. -->
+            <ng-template cdkDragPreview [matchSize]="true">
+              <div><div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ info.label }}</div></div>
             </ng-template>
             <div [class]="'flex items-center gap-1.5 rounded-dg px-1 py-1 hover:bg-dg-hover ' + (over ? 'ring-1 ring-dg-accent' : '')">
               <button

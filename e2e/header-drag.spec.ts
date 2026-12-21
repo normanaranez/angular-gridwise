@@ -1,7 +1,7 @@
 // Column drag and drop in a real browser (jsdom has no layout, so CDK can't sort there). React: dnd-kit's PointerSensor
 // in HeaderDndContext and SidebarTree; the keyboard drag is covered by tests/components/ColumnDrag.spec.ts.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { leafOrder } from './helpers';
+import { leafOrder, previewLook } from './helpers';
 
 async function center(locator: Locator) {
   const box = await locator.boundingBox();
@@ -50,6 +50,20 @@ test.describe('column drag', () => {
     await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
     await page.mouse.up();
     await expect.poll(() => leafOrder(grid(page))).toEqual(ORDER);
+  });
+
+  // React draws the label pill in a DragOverlay above everything. A preview that is clipped by an overflow ancestor
+  // or painted under the grid exists in the DOM but can't be seen, so test what is on top at its centre.
+  test('the drag preview is visible on top while dragging', async ({ page }) => {
+    const start = await center(header(page, 'firstName'));
+    const last = await center(header(page, 'lastName'));
+    await page.mouse.move(start.x, start.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(start.x + ((last.x - start.x) * i) / 10, start.y);
+    await expect(page.locator('.cdk-drag-preview')).toHaveText('First name');
+    const look = await previewLook(page);
+    await page.mouse.up();
+    expect(look).toEqual({ opaque: true, padded: true, onTop: true });
   });
 
   test('the drag is locked to the horizontal axis without a group panel', async ({ page }) => {
@@ -101,6 +115,18 @@ test.describe('column drag', () => {
     const details = await center(header(page, 'details'));
     await drag(page, header(page, 'joined'), { x: joined.x - 60, y: joined.y }, { x: details.x - 60, y: joined.y });
     await expect.poll(() => leafOrder(grid(page))).toEqual(['firstName', 'lastName', 'joined', 'age', 'city']);
+  });
+
+  test('the sidebar drag preview is an opaque pill', async ({ page }) => {
+    const grip = page.getByRole('tabpanel', { name: 'Columns' }).getByRole('button', { name: 'Move First name' });
+    const from = await center(grip);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(from.x, from.y + i * 3);
+    await expect(page.locator('.cdk-drag-preview')).toHaveText('First name');
+    const look = await previewLook(page);
+    await page.mouse.up();
+    expect(look).toEqual({ opaque: true, padded: true, onTop: true });
   });
 
   test('dragging a column in the sidebar reorders it', async ({ page }) => {

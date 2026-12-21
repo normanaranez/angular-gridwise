@@ -77,8 +77,9 @@ const PLACEHOLDER = '__placeholder__';
                 [ariaColIndex]="ui.layout().ariaColIndex.get(h.getLeafHeaders()[0]?.column.id ?? h.column.id)"
                 [siblings]="run.ids"
               >
-                <ng-template cdkDragPreview>
-                  <div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ ui.grid.getLabel(h.column.id) }}</div>
+                <!-- CDK resets background, border and padding on the preview root (@layer cdk-resets), so the pill is a child; matchSize keeps it at the item's top-left, as React's DragOverlay. -->
+                <ng-template cdkDragPreview [matchSize]="true">
+                  <div><div class="rounded-dg bg-dg-menu px-3 py-1.5 font-semibold text-dg-text shadow-dg-menu">{{ ui.grid.getLabel(h.column.id) }}</div></div>
                 </ng-template>
               </div>
             }

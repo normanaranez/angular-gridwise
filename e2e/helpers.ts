@@ -46,3 +46,28 @@ export async function drag(page: Page, from: Locator, to: Locator, offsetX = 0.2
   await page.waitForTimeout(100);
   await page.mouse.up();
 }
+
+/**
+ * How the drag preview under way looks: whether it has a painted element (an opaque background), whether that element
+ * has padding, and whether it is on top at its own centre. React's DragOverlay shows an opaque pill; a preview whose
+ * background CDK's reset cleared is only loose text over the grid.
+ */
+export async function previewLook(page: Page) {
+  return page.locator('.cdk-drag-preview').evaluate((root) => {
+    const painted = [root, ...root.querySelectorAll('*')].find((el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)');
+    if (!painted) return { opaque: false, padded: false, onTop: false };
+    const s = getComputedStyle(painted);
+    const r = painted.getBoundingClientRect();
+    // CDK makes the preview and everything in it click-through; switch that off for one hit test.
+    const off = document.createElement('style');
+    off.textContent = '.cdk-drag-preview, .cdk-drag-preview * { pointer-events: auto !important; }';
+    document.head.append(off);
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    off.remove();
+    return {
+      opaque: true,
+      padded: parseFloat(s.paddingLeft) > 0 && parseFloat(s.paddingTop) > 0,
+      onTop: !!hit && painted.contains(hit),
+    };
+  });
+}
