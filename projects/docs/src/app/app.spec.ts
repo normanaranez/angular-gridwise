@@ -1,7 +1,8 @@
 import { provideLocationMocks } from '@angular/common/testing';
 import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { render, screen, within } from '@testing-library/angular';
+import { Router } from '@angular/router';
+import { render, screen, waitFor, within } from '@testing-library/angular';
 import { App } from './app';
 import { appConfig } from './app.config';
 
@@ -38,6 +39,23 @@ describe('docs app', () => {
     expect(screen.queryByRole('navigation', { name: 'Documentation' })).toBeNull();
     // Wait for the hero grid, so its lazy chunk doesn't load after the test environment is gone.
     expect(await screen.findByRole('grid', { name: 'Live market prices (mock data)' }, { timeout: 10_000 })).toBeTruthy();
+  });
+
+  it('titles each page and points the canonical link at its deployed URL', async () => {
+    const canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.append(canonical);
+    try {
+      await renderAt('/getting-started');
+      expect(await within(await screen.findByRole('main')).findByRole('heading', { level: 1, name: 'Getting Started' })).toBeTruthy();
+      expect(document.title).toBe('Getting Started — GridWise Angular Data Grid');
+      expect(canonical.href).toBe('https://normanaranez.github.io/angular-gridwise/getting-started');
+      await TestBed.inject(Router).navigateByUrl('/features/tree-data');
+      await waitFor(() => expect(document.title).toBe('Tree Data — GridWise Angular Data Grid'));
+      expect(canonical.href).toBe('https://normanaranez.github.io/angular-gridwise/features/tree-data');
+    } finally {
+      canonical.remove();
+    }
   });
 
   it('shows "Page not found." for unknown paths, as React does', async () => {

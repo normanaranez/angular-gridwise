@@ -44,12 +44,20 @@ describe('GitHub workflows', () => {
     expect(job!.steps.indexOf(drift)).toBeGreaterThan(job!.steps.indexOf(checkout!));
   });
 
-  it('docs deploy adds the SPA 404 fallback', () => {
+  // `pnpm build` writes the per-route pages, sitemap and noindex 404.html (scripts/seo-pages.mjs); copying index.html
+  // over 404.html would undo the noindex.
+  it('docs deploy prerenders the per-route pages under the same base', () => {
     const list = steps(workflow('docs.yml'));
-    const build = list.findIndex((s) => s.run?.trim() === 'pnpm build');
-    expect(list[build]?.env?.['DOCS_BASE']).toBe('/${{ github.event.repository.name }}/');
-    const fallback = runIndex(list, 'cp dist/docs/browser/index.html dist/docs/browser/404.html');
-    expect(fallback).toBeGreaterThan(build);
+    const build = runIndex(list, 'pnpm build');
+    const base = '/${{ github.event.repository.name }}/';
+    expect(list[build]?.env?.['DOCS_BASE']).toBe(base);
+    expect(read('package.json')).toContain('ng build docs --base-href \\"${DOCS_BASE:-/}\\" && node scripts/seo-pages.mjs');
+    const chromium = runIndex(list, 'pnpm exec playwright install --with-deps chromium');
+    const prerender = runIndex(list, 'pnpm prerender');
+    expect(chromium).toBeGreaterThan(build);
+    expect(prerender).toBeGreaterThan(chromium);
+    expect(list[prerender]?.env?.['DOCS_BASE']).toBe(base);
+    expect(list.some((s) => s.run?.includes('404.html'))).toBe(false);
     expect(list.find((s) => s.uses?.startsWith('actions/upload-pages-artifact@'))?.with?.['path']).toBe('dist/docs/browser');
   });
 

@@ -8,12 +8,14 @@ export type PageChunk =
   | { kind: 'props'; of: string; only?: string[]; exclude?: string[] }
   /** React's `<InstallTabs />`, written `<gw-install-tabs></gw-install-tabs>`. */
   | { kind: 'install' }
+  /** React's `<OtherFrameworks />`, written `<gw-other-frameworks></gw-other-frameworks>`. */
+  | { kind: 'other-frameworks' }
   /** A marker that couldn't be read: shown as an error, never silently dropped. */
   | { kind: 'error'; text: string };
 
-// Any `<gw-example …>`, `<gw-props-table …>` or `<gw-install-tabs>` tag. Attributes are parsed separately, so their order doesn't matter.
-const TAG = /<gw-(example|props-table|install-tabs)\b[^>]*?(?:\/>|><\/gw-\1>|>)/g;
-const WELL_FORMED = /^<gw-(example|props-table|install-tabs)((?:\s+[a-z]+="[^"]*")*)\s*><\/gw-\1>$/;
+// Any `<gw-example …>`, `<gw-props-table …>`, `<gw-install-tabs>` or `<gw-other-frameworks>` tag. Attributes are parsed separately, so their order doesn't matter.
+const TAG = /<gw-(example|props-table|install-tabs|other-frameworks)\b[^>]*?(?:\/>|><\/gw-\1>|>)/g;
+const WELL_FORMED = /^<gw-(example|props-table|install-tabs|other-frameworks)((?:\s+[a-z]+="[^"]*")*)\s*><\/gw-\1>$/;
 const ATTR = /([a-z]+)="([^"]*)"/g;
 const FENCE = /^(```|~~~)/;
 
@@ -53,6 +55,7 @@ function toChunk(tag: string): PageChunk {
   const attrs = Object.fromEntries([...m[2]!.matchAll(ATTR)].map((a) => [a[1]!, a[2]!]));
   const list = (v: string | undefined) => v?.split(',').map((x) => x.trim()).filter(Boolean);
   if (m[1] === 'install-tabs') return Object.keys(attrs).length ? { kind: 'error', text: tag } : { kind: 'install' };
+  if (m[1] === 'other-frameworks') return Object.keys(attrs).length ? { kind: 'error', text: tag } : { kind: 'other-frameworks' };
   if (m[1] === 'example') {
     if (!attrs['name']) return { kind: 'error', text: tag };
     return attrs['title'] === undefined ? { kind: 'example', name: attrs['name'] } : { kind: 'example', name: attrs['name'], title: attrs['title'] };

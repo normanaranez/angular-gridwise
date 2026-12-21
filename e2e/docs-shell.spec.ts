@@ -10,7 +10,7 @@ test.use({ reducedMotion: 'reduce' });
 test('a direct load of /getting-started shows the page', async ({ page }) => {
   await page.goto('getting-started');
   await expect(page.getByRole('main').getByRole('heading', { level: 1, name: 'Getting Started' })).toBeVisible();
-  await expect(page).toHaveTitle('GridWise — the fast, flexible Angular data grid');
+  await expect(page).toHaveTitle('Getting Started — GridWise Angular Data Grid');
 });
 
 test('the header shows the library version from its package.json', async ({ page }) => {

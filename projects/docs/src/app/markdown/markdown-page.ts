@@ -6,13 +6,15 @@ import { Example } from '../examples/example';
 import { PageHeadings } from '../layout/page-headings';
 import { PropsTable } from './props-table';
 import { InstallTabs } from '../site/install-tabs';
+import { OtherFrameworks } from '../site/other-frameworks';
 import { splitExamples } from './split-examples';
+import { loadedPage } from '../pages';
 
 /** Renders one Markdown page: its text through ngx-markdown, its `<gw-example>` markers as live examples. */
 @Component({
   selector: 'gw-markdown-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MarkdownComponent, Example, PropsTable, InstallTabs],
+  imports: [MarkdownComponent, Example, PropsTable, InstallTabs, OtherFrameworks],
   host: { class: 'block', '(click)': 'onClick($event)' },
   template: `
     @for (chunk of chunks(); track $index) {
@@ -23,6 +25,8 @@ import { splitExamples } from './split-examples';
         <gw-example [name]="chunk.name" [title]="chunk.title" />
       } @else if (chunk.kind === 'install') {
         <gw-install-tabs class="my-4" />
+      } @else if (chunk.kind === 'other-frameworks') {
+        <gw-other-frameworks />
       } @else if (chunk.kind === 'props') {
         <gw-props-table [of]="chunk.of" [only]="chunk.only" [exclude]="chunk.exclude" />
       } @else {
@@ -40,7 +44,11 @@ export class MarkdownPage implements OnDestroy {
   private readonly router = inject(Router);
   private readonly location = inject(LocationStrategy);
   private readonly page = resource({ params: () => this.source(), loader: ({ params }) => params() });
-  protected readonly chunks = computed(() => (this.page.hasValue() ? splitExamples(this.page.value()) : []));
+  protected readonly chunks = computed(() => {
+    // An already-loaded page renders at once (the first page, preloaded by main.ts); the resource only catches up.
+    const text = loadedPage(this.source()) ?? (this.page.hasValue() ? this.page.value() : undefined);
+    return text === undefined ? [] : splitExamples(text);
+  });
   private ready = 0;
 
   protected chunkReady(): void {

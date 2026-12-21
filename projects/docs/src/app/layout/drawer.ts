@@ -3,13 +3,14 @@ import { Icon } from '../site/icon';
 import { RepoLinks } from '../site/repo-links';
 import { SponsorButton } from '../site/sponsor-buttons';
 import { ExampleSettings } from '../site/example-settings';
+import { FrameworkSwitcher } from '../site/framework-switcher';
 import { SideNav } from './side-nav';
 
 /** Slide-out navigation for small screens. */
 @Component({
   selector: 'gw-drawer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, RepoLinks, SponsorButton, SideNav, ExampleSettings],
+  imports: [Icon, RepoLinks, SponsorButton, SideNav, ExampleSettings, FrameworkSwitcher],
   host: { '(document:keydown.escape)': 'open() && closed.emit()' },
   template: `
     @if (open()) {
@@ -33,6 +34,7 @@ import { SideNav } from './side-nav';
             <gw-repo-links />
             <gw-sponsor-button />
           </div>
+          <gw-framework-switcher class="self-start" />
           <gw-example-settings [showLabel]="true" />
           <gw-side-nav (navigate)="closed.emit()" />
         </div>

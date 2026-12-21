@@ -6,6 +6,9 @@ on:
       - projects/**
       - angular.json
       - pnpm-lock.yaml
+      - scripts/seo-pages.mjs
+      - scripts/prerender.mjs
+      - e2e/pages-server.mjs
       - .github/workflows/docs.yml
   workflow_dispatch:
 
@@ -36,8 +39,14 @@ jobs:
         env:
           # Project Pages are served from https://<owner>.github.io/<repo>/
           DOCS_BASE: /${{ github.event.repository.name }}/
-      - name: SPA fallback for client-side routes
-        run: cp dist/docs/browser/index.html dist/docs/browser/404.html
+      # The build writes one HTML file per route, sitemap.xml and a noindex 404.html (scripts/seo-pages.mjs);
+      # this puts each page's rendered text into its file.
+      - name: Install Chromium for prerendering
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Prerender docs pages
+        run: pnpm prerender
+        env:
+          DOCS_BASE: /${{ github.event.repository.name }}/
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

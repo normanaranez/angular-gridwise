@@ -105,7 +105,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "618kB",
+                  "maximumWarning": "629kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -114,6 +114,11 @@
                   "maximumError": "8kB"
                 }
               ],
+              "optimization": {
+                "scripts": true,
+                "fonts": true,
+                "styles": { "minify": true, "inlineCritical": false }
+              },
               "outputHashing": "all"
             },
             "development": {

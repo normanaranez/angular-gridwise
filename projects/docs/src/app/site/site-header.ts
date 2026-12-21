@@ -7,6 +7,7 @@ import { Icon } from './icon';
 import { RepoLinks } from './repo-links';
 import { CoffeeButton, SponsorButton } from './sponsor-buttons';
 import { ExampleSettings } from './example-settings';
+import { FrameworkSwitcher } from './framework-switcher';
 import { ThemeToggle } from './theme-toggle';
 
 const LINKS = [
@@ -19,7 +20,7 @@ const LINKS = [
 @Component({
   selector: 'gw-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, BrandLogo, Icon, RepoLinks, SponsorButton, CoffeeButton, ThemeToggle, ExampleSettings],
+  imports: [RouterLink, RouterLinkActive, BrandLogo, Icon, RepoLinks, SponsorButton, CoffeeButton, ThemeToggle, ExampleSettings, FrameworkSwitcher],
   template: `
     <header class="gw-glass sticky top-0 z-40 border-b border-line">
       <div class="mx-auto flex h-16 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
@@ -35,6 +36,7 @@ const LINKS = [
         </button>
         <gw-brand-logo />
         <span class="hidden rounded-full border border-line px-2 py-0.5 font-mono text-[11px] text-fg-muted sm:inline">v{{ version }}</span>
+        <gw-framework-switcher class="ms-2 hidden md:block" />
         <nav aria-label="Main" class="ms-4 hidden items-center gap-1 lg:flex">
           @for (l of links; track l.to) {
             <a
