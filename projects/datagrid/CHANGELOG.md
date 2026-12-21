@@ -1,5 +1,13 @@
 # @gridwise/angular
 
+## 1.0.1
+
+### Patch Changes
+
+- [#20](https://github.com/normanaranez/angular-gridwise/pull/20) [`23c5620`](https://github.com/normanaranez/angular-gridwise/commit/23c5620b0e710749d6247e5ef4af607e0a154748) Thanks [@normanaranez](https://github.com/normanaranez)! - Dragging a column header, a column in the sidebar or a group chip shows its label pill again. CDK's preview reset cleared the pill's background, padding and border, so only loose text moved over the grid. The header and sidebar pills now also sit where React's do: at the dragged item's top-left corner, following the pointer.
+
+- [#20](https://github.com/normanaranez/angular-gridwise/pull/20) [`23c5620`](https://github.com/normanaranez/angular-gridwise/commit/23c5620b0e710749d6247e5ef4af607e0a154748) Thanks [@normanaranez](https://github.com/normanaranez)! - The README on npm now shows what the grid does: a live demo and a quick tour, the feature list, how it compares, screenshots, install and quick start, server data, the imperative API and theming.
+
 ## 1.0.0
 
 ### Major Changes
