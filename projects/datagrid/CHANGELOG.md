@@ -1,5 +1,15 @@
 # @gridwise/angular
 
+## 1.0.2
+
+### Patch Changes
+
+- [#23](https://github.com/normanaranez/angular-gridwise/pull/23) [`2d8efb9`](https://github.com/normanaranez/angular-gridwise/commit/2d8efb902be7eed7504fa7d01489e1ac8653c36b) Thanks [@normanaranez](https://github.com/normanaranez)! - The README now lists `@gridwise/svelte` alongside the React and Vue packages in the GridWise family.
+
+- [#25](https://github.com/normanaranez/angular-gridwise/pull/25) [`31ba3db`](https://github.com/normanaranez/angular-gridwise/commit/31ba3db25724397f902efc000a83a2a88521357c) Thanks [@normanaranez](https://github.com/normanaranez)! - The framework-independent logic now comes from `@gridwise/core`, a new dependency. The public API and behaviour are unchanged.
+
+  Development warnings no longer appear in production browser builds.
+
 ## 1.0.1
 
 ### Patch Changes
