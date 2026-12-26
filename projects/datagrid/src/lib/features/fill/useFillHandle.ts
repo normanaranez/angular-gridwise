@@ -31,7 +31,7 @@ interface Drag {
 export interface UseFillHandleArgs<TData extends RowData> {
   table: AngularTable<GridFeatures, TData>;
   editing: EditingInternal<TData>;
-  enabled: boolean;
+  mode: boolean | 'series' | undefined;
 }
 
 const ids = (min: number, max: number, list: readonly { id: string }[] | readonly string[]) => {
@@ -47,8 +47,8 @@ export function injectFillHandle<TData extends RowData>(argsFn: () => UseFillHan
   const drag = signal<Drag | null>(null);
   const args = computed(argsFn);
   const on = computed(() => {
-    const { enabled, editing } = args();
-    return enabled && editing.hasEditableColumns && !editing.active;
+    const { mode, editing } = args();
+    return !!mode && editing.hasEditableColumns && !editing.active;
   });
   const ctx = computed(() => (on() ? args().editing.getRangeContext() : undefined));
   const source = computed<FillBounds | null>(() => {
@@ -97,7 +97,7 @@ export function injectFillHandle<TData extends RowData>(argsFn: () => UseFillHan
       const { editing, table } = args();
       end();
       if (!d?.target || !c) return;
-      const filled = editing.fill(d.source, d.target);
+      const filled = editing.fill(d.source, d.target, args().mode === 'series');
       const first = filled && c.rows[filled.minRowIndex];
       const last = filled && c.rows[filled.maxRowIndex];
       const firstColumn = filled && c.columnIds[filled.minColumnIndex];

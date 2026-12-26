@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index ececf00..63ed81f 100644
+index ececf00..3fd1a41 100644
 --- a/react
 +++ b/angular
 @@ -1,4 +1,4 @@
@@ -121,7 +121,20 @@ index ececf00..63ed81f 100644
    dataSource?: ExternalDataSource<TData>;
    /**
     * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
-@@ -737,6 +743,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -700,9 +706,10 @@ export interface DataGridProps<TData extends RowData> {
+   canDropRow?: BivariantFn<[event: RowDropEvent<TData>], boolean>;
+   /**
+    * Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like
+-   * a spreadsheet. `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
++   * a spreadsheet. With `'series'`, two or more numbers or dates with an even step go on instead
++   * (`2, 3` gives `4, 5`). `Mod+D` fills down. Needs editable columns. One undo step; `onCellsEdit` gets `source: 'fill'`. @default false
+    */
+-  fillHandle?: boolean;
++  fillHandle?: boolean | 'series';
+   /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
+   loadMoreThreshold?: number;
+   /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */
+@@ -737,6 +744,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Options applied to every column; each column's own definition overrides them. */
    defaultColumn?: Partial<GridColumnDef<TData>>;
  
@@ -135,7 +148,7 @@ index ececf00..63ed81f 100644
    /** Row selection: none, one row, or many rows. @default 'none' */
    selectionMode?: SelectionMode;
    /**
-@@ -791,9 +804,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -791,9 +805,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -147,7 +160,7 @@ index ececf00..63ed81f 100644
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -828,13 +841,16 @@ export interface DataGridProps<TData extends RowData> {
+@@ -828,13 +842,16 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -170,7 +183,7 @@ index ececf00..63ed81f 100644
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -852,7 +868,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -852,7 +869,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -179,7 +192,7 @@ index ececf00..63ed81f 100644
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -903,8 +919,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -903,8 +920,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      minSize?: number;
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
@@ -190,7 +203,7 @@ index ececf00..63ed81f 100644
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -983,7 +999,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1000,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
