@@ -329,6 +329,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `width` | input `width` | ☑ done (DataGrid.spec.ts, `e2e/grid-size.spec.ts`) |
 | `fitColumns` | input `fitColumns` | ☑ done (FitColumns.spec.ts) |
 | `defaultColumn` | input `defaultColumn` | ☑ done (InputsSignOff.spec.ts) |
+| `columnRenaming` | input `columnRenaming` | ☑ done (ColumnRename.spec.ts) |
 | `selectionMode` | input `selectionMode` | ☑ done (SelectionColumn, RowGrouping specs) |
 | `checkboxSelection` | input `checkboxSelection` | ☑ done (InputsSignOff.spec.ts: `false` with multiple, `true` with single) |
 | `isRowSelectable` | function input `isRowSelectable` | ☑ done (ServerGrouping.spec.ts) |
@@ -446,7 +447,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `close…` (1) | `close` | ☑ used by the UI |
 | `code…` (1) | `code` | ☑ used by the UI |
 | `collapse…` (2) | `collapseRow`, `collapseAll` | ☑ used by the UI |
-| `column…` (1) | `columnMenu` | ☑ used by the UI |
+| `column…` (2) | `columnMenu`, `columnName` | ☑ used by the UI |
 | `columns…` (1) | `columns` | ☑ used by the UI |
 | `copy…` (3) | `copySuffix`, `copy`, `copyWithHeaders` | ☑ used by the UI |
 | `default…` (1) | `defaultView` | ☑ used by the UI |
@@ -480,7 +481,7 @@ All Phase 4. `DataGrid implements DataGridRef<TData>`; getters read signals so a
 | `pin…` (3) | `pinLeft`, `pinRight`, `pin` | ☑ used by the UI |
 | `previous…` (1) | `previousPage` | ☑ used by the UI |
 | `redo…` (1) | `redo` | ☑ used by the UI |
-| `rename…` (1) | `renameView` | ☑ used by the UI |
+| `rename…` (2) | `renameView`, `renameColumn` | ☑ used by the UI |
 | `render…` (1) | `renderError` | ☑ used by the UI |
 | `reset…` (3) | `resetColumn`, `resetColumns`, `reset` | ☑ used by the UI |
 | `resize…` (1) | `resizeColumn` | ☑ used by the UI |
@@ -544,6 +545,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/ClassNames.test.tsx` | 2 | `projects/datagrid/tests/components/ClassNames.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `projects/datagrid/tests/components/ColumnColors.spec.ts` | 4a | ☑ done |
+| `tests/components/ColumnRename.test.tsx` | 16 | `projects/datagrid/tests/components/ColumnRename.spec.ts` | 5 | ☑ done |
 | `tests/components/DataGrid.test.tsx` | 5 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4a | ☑ done |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
@@ -579,6 +581,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `e2e/brand.spec.ts` | 7 | `e2e/brand.spec.ts` | 5 | ☑ done (5c; blocks `**/*.js`: Angular's bundles sit at the site root, not under `assets/`) |
 | `e2e/cell-menu.spec.ts` | 2 | `e2e/cell-menu.spec.ts` | 5 | ☑ done (5a; waits for the menu before Escape: Angular renders on the next frame) |
 | `e2e/column-colors.spec.ts` | 2 | `e2e/column-colors.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/column-renaming.spec.ts` | 3 | `e2e/column-renaming.spec.ts` | 5 | ☑ done |
 | `e2e/editing.spec.ts` | 5 | `e2e/editing.spec.ts` | 5 | ☑ done (5b; waits for the roving tabindex before keys; found the fast-typing bug, see DECISIONS) |
 | `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☑ done (5b; the 4d Angular-only test is now `e2e/fill-handle-pointer.spec.ts`) |
@@ -615,6 +618,7 @@ Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.s
 | `apps/docs/src/examples/CellMenu.tsx` | `projects/docs/src/app/examples/cell-menu.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/CellRange.tsx` | `projects/docs/src/app/examples/cell-range.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/ColumnColors.tsx` | `projects/docs/src/app/examples/column-colors.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/ColumnRenaming.tsx` | `projects/docs/src/app/examples/column-renaming.ts` | 5 | ☑ done |
 | `apps/docs/src/examples/ControlledConfig.tsx` | `projects/docs/src/app/examples/controlled-config.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/CustomEditor.tsx` | `projects/docs/src/app/examples/custom-editor.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/CustomTheme.tsx` | `projects/docs/src/app/examples/custom-theme.ts` | 5 | ☑ done (5b) |
@@ -692,6 +696,7 @@ Shared example helpers (`columns.ts`, `mockApi.ts`, `toolbar.ts`) are ported wit
 | `apps/docs/src/pages/features/alignment.mdx` | `projects/docs/src/pages/features/alignment.md` | 5 | ☑ done (5a) |
 | `apps/docs/src/pages/features/cell-range.mdx` | `projects/docs/src/pages/features/cell-range.md` | 5 | ☑ done (5a) |
 | `apps/docs/src/pages/features/column-colors.mdx` | `projects/docs/src/pages/features/column-colors.md` | 5 | ☑ done (5a) |
+| `apps/docs/src/pages/features/column-renaming.mdx` | `projects/docs/src/pages/features/column-renaming.md` | 5 | ☑ done |
 | `apps/docs/src/pages/features/drag-and-drop.mdx` | `projects/docs/src/pages/features/drag-and-drop.md` | 5 | ☑ done (5a) |
 | `apps/docs/src/pages/features/error-handling.mdx` | `projects/docs/src/pages/features/error-handling.md` | 5 | ☑ done (5a) |
 | `apps/docs/src/pages/features/export.mdx` | `projects/docs/src/pages/features/export.md` | 5 | ☑ done (5a; its table since 5b) |

@@ -43,6 +43,7 @@ export const PAGES: Record<string, () => Promise<string>> = remembered({
   'features/pinned-rows': () => import('../pages/features/pinned-rows.md').then((m) => m.default),
   'features/row-drag': () => import('../pages/features/row-drag.md').then((m) => m.default),
   'features/alignment': () => import('../pages/features/alignment.md').then((m) => m.default),
+  'features/column-renaming': () => import('../pages/features/column-renaming.md').then((m) => m.default),
   'features/column-colors': () => import('../pages/features/column-colors.md').then((m) => m.default),
   'features/sidebar': () => import('../pages/features/sidebar.md').then((m) => m.default),
   'features/toolbar': () => import('../pages/features/toolbar.md').then((m) => m.default),

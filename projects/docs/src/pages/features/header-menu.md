@@ -1,6 +1,6 @@
 # Header Menu
 
-Each header has a menu (the ⋮ button, <kbd>Shift</kbd>+<kbd>F10</kbd>, or the context-menu key) with sort, filter, pin, alignment, autosize, hide and reset. Items are hidden when the column's meta turns the feature off.
+Each header has a menu (the ⋮ button, <kbd>Shift</kbd>+<kbd>F10</kbd>, or the context-menu key) with sort, filter, pin, alignment, autosize, hide and reset, and rename with [`columnRenaming`](/features/column-renaming). Items are hidden when the column's meta turns the feature off.
 
 `getContextMenuItems` returns the menu to show. It receives the default items, so you can keep, reorder, remove or add to them.
 

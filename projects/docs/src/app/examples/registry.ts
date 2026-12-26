@@ -128,6 +128,10 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./alignment').then((m) => m.Alignment),
     source: () => text(import('./alignment', { with: { loader: 'text' } })),
   },
+  ColumnRenaming: {
+    load: () => import('./column-renaming').then((m) => m.ColumnRenaming),
+    source: () => text(import('./column-renaming', { with: { loader: 'text' } })),
+  },
   ColumnColors: {
     load: () => import('./column-colors').then((m) => m.ColumnColors),
     source: () => text(import('./column-colors', { with: { loader: 'text' } })),

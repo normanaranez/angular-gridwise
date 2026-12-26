@@ -336,6 +336,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   readonly width = input<DataGridProps<TData>['width']>();
   readonly fitColumns = input<DataGridProps<TData>['fitColumns']>();
   readonly defaultColumn = input<DataGridProps<TData>['defaultColumn']>();
+  readonly columnRenaming = input<DataGridProps<TData>['columnRenaming']>();
   readonly selectionMode = input<DataGridProps<TData>['selectionMode']>();
   readonly checkboxSelection = input<DataGridProps<TData>['checkboxSelection']>();
   readonly isRowSelectable = input<DataGridProps<TData>['isRowSelectable']>();
@@ -477,6 +478,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     width: this.width(),
     fitColumns: this.fitColumns(),
     defaultColumn: this.defaultColumn(),
+    columnRenaming: this.columnRenaming(),
     selectionMode: this.selectionMode(),
     checkboxSelection: this.checkboxSelection(),
     isRowSelectable: this.isRowSelectable(),
@@ -1036,6 +1038,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     const focusedNow = table.getFocusedCell();
     if (key === 'activate' || key === 'edit' || key === 'editEmpty' || key === 'escape') {
       if (!focusedNow) return;
+      // F2 on a header renames its column (HeaderCell), so it must not edit the cell focused before.
+      if (key === 'edit' && this.columnRenaming() && document.activeElement?.closest('[role="columnheader"]')) return;
       const { row, column } = focusedNow;
       if (key === 'activate' && grid.isGroupRow(row)) {
         toggleGroupRow(row);

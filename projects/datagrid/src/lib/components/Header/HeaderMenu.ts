@@ -5,8 +5,13 @@ import { injectGridUi, type GridUiContextValue } from '../GridContext';
 import { Menu, type MenuEntry } from '../Menu/Menu';
 import { getLeafIds, TREE_COLUMN_ID } from '@gridwise/core';
 
-/** Builds the header menu entries for a column, honouring its `meta` flags. Angular: React's `useHeaderMenuItems`. */
-export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TData>, column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {
+/** Builds the header menu entries for a column, honouring its `meta` flags. `onRename` adds **Rename column**. Angular: React's `useHeaderMenuItems`. */
+export function headerMenuItems<TData extends RowData>(
+  ui: GridUiContextValue<TData>,
+  column: GridColumn<TData>,
+  isGroup: boolean,
+  onRename?: () => void,
+): MenuEntry[] {
   const { grid, formatHotkey } = ui;
   const t = grid.locale;
   const meta = column.columnDef.meta ?? {};
@@ -41,6 +46,9 @@ export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TD
       { id: 'pinRight', label: t.pinRight, checked: pinSide === 'right', onSelect: () => grid.actions.pinColumn(id, 'right') },
       { id: 'unpin', label: t.unpin, disabled: !pinSide, onSelect: () => grid.actions.pinColumn(id, false) },
     );
+  }
+  if (onRename) {
+    items.push({ id: 'rename', label: t.renameColumn, shortcut: 'F2', separatorBefore: items.length > 0, onSelect: onRename });
   }
   const target = isGroup ? 'header' : 'cell';
   const current = isGroup ? align.headerAlign : align.align;
@@ -121,6 +129,8 @@ export class HeaderMenu<TData extends RowData> {
   readonly isGroup = input.required<boolean>();
   readonly anchor = input.required<HTMLElement | null | undefined>();
   readonly open = input.required<boolean>();
+  /** Starts renaming the column; left out when it can't be renamed. */
+  readonly rename = input<(() => void) | undefined>();
   readonly closed = output<void>();
-  protected readonly items = computed(() => headerMenuItems(this.ui, this.column(), this.isGroup()));
+  protected readonly items = computed(() => headerMenuItems(this.ui, this.column(), this.isGroup(), this.rename()));
 }
