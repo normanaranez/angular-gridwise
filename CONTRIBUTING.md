@@ -77,6 +77,22 @@ scripts/                      React drift check
 .github/                      CI, release, docs deploy, issue templates, labels
 ```
 
+## Shared logic: `@gridwise/core`
+
+Logic that needs no framework (filters, editing, export, clipboard, saved config, themes, the English
+locale) is in [`@gridwise/core`](https://github.com/normanaranez/core-gridwise), which all four GridWise
+grids use. Fix it there first; a new core release then reaches this package through its version range.
+
+To try a core change here before it is released, check out `core-gridwise` next to this repo and run, in
+`core-gridwise`:
+
+```sh
+node scripts/use-local-core.mjs ../angular-gridwise            # install your local core here
+node scripts/use-local-core.mjs ../angular-gridwise --restore  # undo
+```
+
+Don't commit what the first command changes (`pnpm-workspace.yaml` and `pnpm-lock.yaml`).
+
 ## Testing
 
 Every bug fix should come with a test that fails without the fix; every feature needs tests for
@@ -177,8 +193,8 @@ user-facing changes, and keep examples small and runnable. The inputs reference 
 ## Parity with `@gridwise/react`
 
 `@gridwise/angular` is a port of [`@gridwise/react`](https://github.com/normanaranez/react-gridwise).
-New features land in React first. Framework-free modules are copied from React and checked by
-`pnpm check:drift` against the React commit pinned in `scripts/core-drift.json`;
+New features land in React first. Shared framework-free logic is in `@gridwise/core`; the files still
+copied from React are checked by `pnpm check:drift` against the commit pinned in `scripts/core-drift.json`;
 `docs/FEATURE_PARITY.md` tracks every prop, method, test and page.
 
 ## Pull request checklist

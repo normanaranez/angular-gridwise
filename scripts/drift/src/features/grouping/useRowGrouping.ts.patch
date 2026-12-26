@@ -1,0 +1,12 @@
+diff --git a/react b/angular
+index 4d85dd5..57012e6 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,6 @@
+ import type { RowData } from '@tanstack/angular-table';
+ import type { GridColumn, GridRow } from '../../types';
+-import { aggregate } from './aggregations';
++import { aggregate } from '@gridwise/core';
+ 
+ /** Aggregated value of `column` over the leaf rows below a group row (or all rows). */
+ export function getAggregatedValue<TData extends RowData>(

@@ -2,8 +2,15 @@ import { computed, DestroyRef, effect, inject, signal, untracked, type Signal } 
 import type { RowData } from '@tanstack/angular-table';
 import type { AngularVirtualizer } from '@tanstack/angular-virtual';
 import type { GridRow, RowDropEvent } from '../../types';
-import type { GridLocale } from '../i18n/locales/en';
-import { blockedIds, isNoop, keyboardSlots, pointerPosition, type DropTarget, type SlotRow } from './dropSlots';
+import {
+  blockedIds,
+  isNoop,
+  keyboardSlots,
+  pointerPosition,
+  type DropTarget,
+  type GridLocale,
+  type SlotRow,
+} from '@gridwise/core';
 
 export interface RowDragState {
   rowId: string;

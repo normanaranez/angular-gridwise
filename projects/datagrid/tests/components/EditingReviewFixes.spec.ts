@@ -5,7 +5,7 @@ import { act, renderHook } from '../helpers/renderHook'; // Angular
 import { renderGrid as render } from '../helpers/renderGrid'; // Angular
 import type { CellEditParams, DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
 import type { EditingInternal } from '../../src/lib/features/editing/useCellEditing';
-import { createEditHistory } from '../../src/lib/features/editing/editHistory';
+import { createEditHistory } from '@gridwise/core';
 import { injectDataGrid } from '../../src/lib/core/useDataGrid'; // Angular
 
 interface Item {

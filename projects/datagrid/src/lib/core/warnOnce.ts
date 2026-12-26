@@ -1,30 +1,10 @@
 import { effect, untracked } from '@angular/core';
-
-const warned = new Set<string>();
-
-const isDev = (): boolean => {
-  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.NODE_ENV !== 'production';
-};
+import { warnOnce } from '@gridwise/core';
 
 /** Logs `message` once per page load while `condition` holds, in development only. */
 export function injectWarnOnce(condition: () => boolean, message: () => string): void {
   effect(() => {
     const text = message();
-    if (!condition() || warned.has(text) || !isDev()) return;
-    warned.add(text);
-    untracked(() => console.warn(text));
+    if (condition()) untracked(() => warnOnce(text));
   });
-}
-
-/** Outside an injection context: logs `message` once per page load, in development only. */
-export function warnOnce(message: string): void {
-  if (warned.has(message) || !isDev()) return;
-  warned.add(message);
-  console.warn(message);
-}
-
-/** Test helper: forget which warnings were logged. */
-export function resetWarnings(): void {
-  warned.clear();
 }

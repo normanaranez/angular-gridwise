@@ -7,7 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DataGrid } from '../../src/lib/DataGrid';
-import { memoryStorageAdapter } from '../../src/lib/features/persistence/storageAdapters';
+import { memoryStorageAdapter } from '@gridwise/core';
 import { defaultTheme, materialTheme } from '../../src/lib';
 import type { DataGridProps, FetchPage, GridConfig, GridColumnDef } from '../../src/lib/types';
 import { flatColumns, makePeople, type Person } from '../fixtures';

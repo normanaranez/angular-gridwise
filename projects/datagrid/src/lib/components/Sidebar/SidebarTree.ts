@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { Align, PinSide } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { Icon, type IconName } from '../Icons';
-import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+import { getLeafIds, type ColumnNode } from '@gridwise/core';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import { CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 

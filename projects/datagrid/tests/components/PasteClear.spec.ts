@@ -4,7 +4,7 @@ import { act } from '../helpers/renderHook'; // Angular
 import { renderGrid as render } from '../helpers/renderGrid'; // Angular
 import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
 import type { CellEditParams, DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
-import { resetWarnings } from '../../src/lib/core/warnOnce'; // Angular
+import { resetWarnings } from '@gridwise/core';
 
 interface Item {
   id: string;

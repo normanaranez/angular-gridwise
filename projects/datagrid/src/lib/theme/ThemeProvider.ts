@@ -1,6 +1,6 @@
 import { computed, Directive, ElementRef, inject, InjectionToken, input, signal, type Provider, type Signal } from '@angular/core';
 import type { ColorMode, Density } from '../types';
-import type { ThemeInput } from './tokens';
+import type { ThemeInput } from '@gridwise/core';
 
 export interface ThemeContextValue {
   theme?: ThemeInput;

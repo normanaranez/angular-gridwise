@@ -16,7 +16,7 @@ import { injectFormatForDisplay } from '@tanstack/angular-hotkeys';
 import type { RowData } from '@tanstack/angular-table';
 import type { GridHotkeyAction } from '../../types';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
-import { resolveHotkeys } from '../../features/hotkeys/useGridHotkeys';
+import { resolveHotkeys } from '@gridwise/core';
 import { injectGridUi } from '../GridContext';
 import { Icon } from '../Icons';
 

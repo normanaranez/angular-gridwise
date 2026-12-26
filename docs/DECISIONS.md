@@ -15,7 +15,7 @@ records what was decided or found while building it. The port follows React at t
 | `@tanstack/react-pacer` | `@tanstack/angular-pacer` ^0.27.0 | Official Angular adapter (no `*Callback` helpers; see Spike) |
 | `@tanstack/react-query` (optional peer) | `@tanstack/angular-query` (optional peer) | Official Angular adapter |
 | `@dnd-kit/core`, `sortable`, `modifiers`, `utilities` | `@angular/cdk/drag-drop` (peer `>=22`) | No Angular dnd-kit exists; CDK is Angular's official drag and drop |
-| `write-excel-file` | same | Framework-free |
+| `write-excel-file` | through `@gridwise/core` | Framework-free |
 | Testing Library React | `@testing-library/angular` + `@testing-library/user-event` | Official counterpart; same queries keep assertions identical |
 | MDX + React Router | Markdown (`ngx-markdown`) + Angular Router | Angular has no MDX; see Docs |
 
@@ -288,3 +288,13 @@ package.
 | Getting Started note | `<OtherFrameworks />` in MDX | `<gw-other-frameworks></gw-other-frameworks>` marker (`splitExamples`) | Pages are Markdown with markers |
 | e2e server | `vite preview` | `e2e/pages-server.mjs` serves `<path>.html` for an extensionless path, as GitHub Pages does; the smoke test now requires 200 for every page | Deep links no longer answer 404 |
 | Docs bundle warning | — | 618 → 629 kB (measured 627.07 kB: the switcher, icons, frameworks data, page descriptions and title strategy, ~11 kB JS) | Size rule |
+
+## Shared logic in `@gridwise/core` (2026-12-26)
+
+- **The framework-free modules moved to `@gridwise/core`**, which the React, Vue, Svelte and Angular packages depend on, so a fix is made once. Their tests moved too. The public API, the types and the built CSS are unchanged. What moved and why is in [`core-gridwise`](https://github.com/normanaranez/core-gridwise/blob/master/docs/DECISIONS.md).
+- **`types.ts` stays here.** Core has its own copy of the framework-free types; `coreTypes` checks that the two are identical.
+- **Files typed with TanStack Table stay here** (`core/columns.ts`, `core/features.ts`, `features/grouping/toggleGroup.ts`, …): the adapters pin `@tanstack/table-core` to different exact versions.
+- **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
+- **Moved files are `exempt` in `scripts/core-drift.json`**, since every React file at the pin must be listed.
+- **`fitColumns` still reads `clientWidth`.** Core has `innerWidth`, React's later fix, but using it would change behaviour; it is follow-up work, with the `width` prop.
+- **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`). `@gridwise/core` replaces it in `allowedNonPeerDependencies` and in the root `devDependencies`.

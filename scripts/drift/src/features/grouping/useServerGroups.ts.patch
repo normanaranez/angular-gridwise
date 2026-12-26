@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 1e20e66..028709e 100644
+index 1e20e66..92a2059 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,5 @@
+@@ -1,20 +1,21 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useReducer, useRef, type Dispatch, type SetStateAction } from 'react';
 +import { computed, DestroyRef, effect, inject, signal, untracked, type Signal, PLATFORM_ID } from '@angular/core';
@@ -10,7 +10,26 @@ index 1e20e66..028709e 100644
  import type { ExpandedState } from '@tanstack/angular-table';
  import type { FetchGroups, FetchPage, GroupResult } from '../../types';
  import type { DataQuery, InfiniteStatus } from '../infinite/useInfiniteRows';
-@@ -56,7 +56,8 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
+-import { sameCursor, stableStringify } from '../persistence/config';
+ import {
+   buildServerTree,
+   emptyCache,
+   groupPathKey,
+   isServerGroupOpen,
+   isServerNode,
++  sameCursor,
++  stableStringify,
++  TOP_LEVEL_KEY,
+   type PageState,
+   type ServerGroupCache,
+   type ServerNode,
+-  TOP_LEVEL_KEY,
+-} from './serverGroups';
++} from '@gridwise/core';
+ 
+ /** At most this many group/row requests run at once. */
+ export const MAX_IN_FLIGHT = 6;
+@@ -56,7 +57,8 @@ const requestKey = (r: Pick<Request, 'target' | 'path'>) => `${r.target}:${group
   * last-level group through `fetchPage` with its `groupKeys`. Requests are queued (6 at most in
   * flight, one per level); a query or grouping change aborts them all and ignores late responses.
   */
@@ -20,7 +39,7 @@ index 1e20e66..028709e 100644
    enabled: boolean;
    fetchGroups: FetchGroups | undefined;
    fetchPage: FetchPage<TData> | undefined;
-@@ -65,46 +66,55 @@ export function useServerGroups<TData>(options: {
+@@ -65,46 +67,55 @@ export function useServerGroups<TData>(options: {
    pageSize: number;
    defaultExpanded: number;
    expanded: ExpandedState;
@@ -96,7 +115,7 @@ index 1e20e66..028709e 100644
      setStateOf(req, {
        items: req.append ? (prev?.items ?? []) : [],
        nextCursor: prev?.nextCursor,
-@@ -136,11 +146,11 @@ export function useServerGroups<TData>(options: {
+@@ -136,11 +147,11 @@ export function useServerGroups<TData>(options: {
      promise
        .then(
          (res) => {
@@ -110,7 +129,7 @@ index 1e20e66..028709e 100644
              setStateOf(req, { ...(before ?? { items: [], nextCursor: undefined, hasMore: false }), status: 'error', error });
              return;
            }
-@@ -156,153 +166,156 @@ export function useServerGroups<TData>(options: {
+@@ -156,153 +167,156 @@ export function useServerGroups<TData>(options: {
            followUp = req.target === 'groups' && !req.path.length && !stateOf(req)!.items.length && stateOf(req)!.hasMore;
          },
          (error: unknown) => {
@@ -247,10 +266,7 @@ index 1e20e66..028709e 100644
 -    visit(tree.roots);
 -    if (any) setExpanded((prev) => (prev === true ? prev : { ...prev, ...open }));
 -  }, [enabled, defaultExpanded, grouping.length, tree, setExpanded]);
-+    visit(built.roots);
-+    if (any) untracked(() => latest().setExpanded((prev) => (prev === true ? prev : { ...prev, ...open })));
-+  });
- 
+-
 -  const loadMore = useCallback(
 -    (node: ServerNode) => {
 -      if (node.__dgServer !== 'more') return;
@@ -263,7 +279,10 @@ index 1e20e66..028709e 100644
 -    // eslint-disable-next-line react-hooks/exhaustive-deps
 -    [run],
 -  );
--
++    visit(built.roots);
++    if (any) untracked(() => latest().setExpanded((prev) => (prev === true ? prev : { ...prev, ...open })));
++  });
+ 
 -  const retry = useCallback(
 -    (node?: ServerNode) => {
 -      if (node) loadMore(node);

@@ -5,13 +5,13 @@ import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } fr
 import {
   createDefaultConfig,
   migrateConfig,
-  upgradeSchema,
   parseConfig,
   sanitizeConfig,
   stableStringify,
+  upgradeSchema,
   type ConfigDefaults,
   type MigrateFn,
-} from './config';
+} from '@gridwise/core';
 
 export interface UseGridConfigOptions {
   defaults: ConfigDefaults;

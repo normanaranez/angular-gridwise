@@ -4,7 +4,7 @@
 import { signal } from '@angular/core';
 import type { ExpandedState } from '@tanstack/angular-table';
 import { injectServerGroups } from '../../src/lib/features/grouping/useServerGroups';
-import { isServerNode, type ServerNode } from '../../src/lib/features/grouping/serverGroups';
+import { isServerNode, type ServerNode } from '@gridwise/core';
 import type { DataQuery } from '../../src/lib/features/infinite/useInfiniteRows';
 import type { FetchGroupsParams, FetchPageParams, GroupResult } from '../../src/lib';
 import { act, renderHook, waitFor } from '../helpers/renderHook';

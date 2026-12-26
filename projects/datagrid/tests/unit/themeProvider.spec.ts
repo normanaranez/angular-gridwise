@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { DataGridThemeProvider, injectThemeContext, provideDataGridTheme } from '../../src/lib/theme/ThemeProvider';
-import { themes } from '../../src/lib/theme/presets';
+import { themes } from '@gridwise/core';
 
 @Component({ selector: 'gw-theme-probe', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
 class Probe {

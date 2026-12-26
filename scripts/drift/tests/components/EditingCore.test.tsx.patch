@@ -1,16 +1,18 @@
 diff --git a/react b/angular
-index ea28921..9593560 100644
+index ea28921..d4594db 100644
 --- a/react
 +++ b/angular
-@@ -1,6 +1,6 @@
+@@ -1,7 +1,7 @@
 -import { act, renderHook } from '@testing-library/react';
 +import { act, renderHook } from '../helpers/renderHook';
  import { describe, expect, test, vi } from 'vitest';
 -import { useDataGrid, type UseDataGridOptions } from '../../src/lib/core/useDataGrid';
+-import { OVERLAY_ACCESSOR } from '../../src/lib/features/editing/overlay';
 +import { injectDataGrid, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid';
- import { OVERLAY_ACCESSOR } from '../../src/lib/features/editing/overlay';
++import { OVERLAY_ACCESSOR } from '@gridwise/core';
  import type { EditingInternal } from '../../src/lib/features/editing/useCellEditing';
  import type { CellEditParams, GridColumnDef } from '../../src/lib/types';
+ 
 @@ -25,10 +25,10 @@ const items: Item[] = [
    { id: 'c', name: 'Cy', price: 30, team: 'x' },
  ];

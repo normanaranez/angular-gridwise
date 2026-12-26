@@ -4,8 +4,7 @@ import { injectThrottler } from '@tanstack/angular-pacer';
 import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../GridContext';
 import { Row, SkeletonRow } from './Row';
-import { isNearEnd } from '../../features/infinite/useInfiniteRows';
-import { isServerNode, type ServerNode } from '../../features/grouping/serverGroups';
+import { isNearEnd, isServerNode, type ServerNode } from '@gridwise/core';
 import { GroupCells } from '../../features/grouping/GroupRow';
 import { GroupStatusRow } from '../../features/grouping/GroupStatusRow';
 

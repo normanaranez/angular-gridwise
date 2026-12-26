@@ -1,8 +1,7 @@
 import { signal } from '@angular/core'; // Angular
 import { act, renderHook, waitFor } from '../helpers/renderHook';
 import { injectGridConfig, type UseGridConfigOptions } from '../../src/lib/features/persistence/useGridConfig';
-import { SCHEMA, createDefaultConfig } from '../../src/lib/features/persistence/config';
-import { memoryStorageAdapter } from '../../src/lib/features/persistence/storageAdapters';
+import { createDefaultConfig, memoryStorageAdapter, SCHEMA } from '@gridwise/core';
 import type { ConfigChangeMeta, Density, GridConfig, StorageAdapter } from '../../src/lib';
 import { groupedLeafOrder, makeDefaults } from '../fixtures';
 

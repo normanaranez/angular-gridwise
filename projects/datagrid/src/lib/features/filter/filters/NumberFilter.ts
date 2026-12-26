@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { injectGridUi } from '../../../components/GridContext';
-import type { NumberFilterOp, NumberFilterValue } from '../filterFns';
+import type { NumberFilterOp, NumberFilterValue } from '@gridwise/core';
 import { Field, inputClass } from './shared';
 
 const toNum = (s: string): number | undefined => (s.trim() === '' ? undefined : Number(s));

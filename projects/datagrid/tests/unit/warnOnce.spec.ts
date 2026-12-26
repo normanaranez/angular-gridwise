@@ -1,6 +1,7 @@
 // Angular-only: React tests useWarnOnce only through the grid (e.g. ServerGrouping's "warns once").
 import { signal } from '@angular/core';
-import { injectWarnOnce, resetWarnings } from '../../src/lib/core/warnOnce';
+import { resetWarnings } from '@gridwise/core';
+import { injectWarnOnce } from '../../src/lib/core/warnOnce';
 import { act, renderHook } from '../helpers/renderHook';
 
 afterEach(() => {

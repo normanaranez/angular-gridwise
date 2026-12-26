@@ -3,9 +3,8 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { RowData } from '@tanstack/angular-table';
 import type { GridColumn } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
-import { formatValue } from '../../core/format';
+import { combineAggregates, formatValue } from '@gridwise/core';
 import { getAggregatedValue, leafRowsOf } from './useRowGrouping';
-import { combineAggregates } from './serverGroups';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 

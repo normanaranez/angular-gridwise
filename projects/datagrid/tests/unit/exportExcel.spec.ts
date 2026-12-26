@@ -1,8 +1,8 @@
 // Angular-only: React's export.test covers toExcelRows; this runs exportExcel itself, so the lazily imported
 // `write-excel-file/browser` must resolve and work under the Angular test runner's bundler.
 import { afterEach, vi } from 'vitest';
-import { exportExcel } from '../../src/lib/features/export/exportExcel';
-import type { ExportTable } from '../../src/lib/features/export/exportModel';
+import type { ExportTable } from '@gridwise/core';
+import { exportExcel } from '@gridwise/core/export-excel';
 
 const table: ExportTable = {
   headerRows: [[{ label: 'Name', span: 1 }, { label: 'Age', span: 1 }]],

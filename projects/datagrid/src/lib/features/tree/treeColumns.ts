@@ -3,11 +3,9 @@ import { ChangeDetectionStrategy, Component, computed, input, type TemplateRef }
 import { flexRenderComponent, type RowData } from '@tanstack/angular-table';
 import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
-import { aggregate } from '../grouping/aggregations';
+import { aggregate, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
 import { injectGridUi } from '../../components/GridContext';
 import { Icon } from '../../components/Icons';
-import { leafDescendantsOf, TREE_COLUMN_ID, type TreeModel } from './treeData';
-import { SET_LEAF_READER } from '../editing/overlay';
 
 /** Mutable holder so column accessors always read the latest tree. */
 export interface TreeRef<TData> {

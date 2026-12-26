@@ -3,8 +3,7 @@ import type { RowData } from '@tanstack/angular-table';
 import type { ContextMenuItem, GridColumn } from '../../types';
 import { injectGridUi, type GridUiContextValue } from '../GridContext';
 import { Menu, type MenuEntry } from '../Menu/Menu';
-import { getLeafIds } from '../../core/columnTree';
-import { TREE_COLUMN_ID } from '../../features/tree/treeData';
+import { getLeafIds, TREE_COLUMN_ID } from '@gridwise/core';
 
 /** Builds the header menu entries for a column, honouring its `meta` flags. Angular: React's `useHeaderMenuItems`. */
 export function headerMenuItems<TData extends RowData>(ui: GridUiContextValue<TData>, column: GridColumn<TData>, isGroup: boolean): MenuEntry[] {

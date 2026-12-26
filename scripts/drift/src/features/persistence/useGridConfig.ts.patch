@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 2e4efcd..dbc397d 100644
+index 2e4efcd..c3cdca3 100644
 --- a/react
 +++ b/angular
-@@ -1,6 +1,6 @@
+@@ -1,17 +1,17 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 -import { useDebouncedCallback } from '@tanstack/angular-pacer';
@@ -12,6 +12,19 @@ index 2e4efcd..dbc397d 100644
  import type { ConfigChangeMeta, GridConfig, GridConfigInput, StorageAdapter } from '../../types';
  import {
    createDefaultConfig,
+   migrateConfig,
+-  upgradeSchema,
+   parseConfig,
+   sanitizeConfig,
+   stableStringify,
++  upgradeSchema,
+   type ConfigDefaults,
+   type MigrateFn,
+-} from './config';
++} from '@gridwise/core';
+ 
+ export interface UseGridConfigOptions {
+   defaults: ConfigDefaults;
 @@ -70,185 +70,213 @@ export interface GridConfigInternal extends GridConfigApi {
  const CONFIG_KEY = 'config';
  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -53,7 +66,9 @@ index 2e4efcd..dbc397d 100644
 +    treeSignature();
 +    return untracked(() => createDefaultConfig(opts().defaults, opts().initialConfig));
 +  });
-+
+ 
+-  const past = useRef<GridConfig[]>([]);
+-  const future = useRef<GridConfig[]>([]);
 +  const internal = signal<GridConfig>(untracked(defaultConfig));
 +  const hydrated = signal(!untracked(storage));
 +  const current = computed(() => {
@@ -72,9 +87,7 @@ index 2e4efcd..dbc397d 100644
 +    }
 +    return latest;
 +  };
- 
--  const past = useRef<GridConfig[]>([]);
--  const future = useRef<GridConfig[]>([]);
++
 +  let past: GridConfig[] = [];
 +  let future: GridConfig[] = [];
    // Timeline positions, parallel to past/future.

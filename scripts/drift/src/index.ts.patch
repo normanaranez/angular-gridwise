@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 6677943..0a0e6a2 100644
+index 6677943..5cb1fc3 100644
 --- a/react
 +++ b/angular
-@@ -1,15 +1,18 @@
+@@ -1,42 +1,33 @@
  /**
 - * @gridwise/angular — an AG Grid-style data grid for React.
 + * @gridwise/angular — an AG Grid-style data grid for Angular.
@@ -18,15 +18,50 @@ index 6677943..0a0e6a2 100644
  export type * from './publicTypes';
  
 -export { DataGridThemeProvider } from './theme/ThemeProvider';
+-export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
+-export type { ThemeName } from './theme/presets';
+-export { defaultDensity } from './theme/tokens';
+-export type { GridTokens, DensityTokens, ThemeOverrides } from './theme/tokens';
 +export { DataGridThemeProvider, provideDataGridTheme } from './theme/ThemeProvider';
 +export type { ThemeContextValue } from './theme/ThemeProvider';
 +export { DataGridEmptyState, DataGridLoadingState, DataGridErrorState, DataGridToolbar, DataGridDetail } from './components/templates';
 +export type { DataGridErrorStateContext, DataGridToolbarContext, DataGridDetailContext } from './components/templates';
- export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from './theme/presets';
- export type { ThemeName } from './theme/presets';
- export { defaultDensity } from './theme/tokens';
-@@ -39,4 +42,3 @@ export { matchFilter } from './features/filter/filterFns';
- export { TREE_COLUMN_ID } from './features/tree/treeData';
++export { themes, defaultTheme, materialTheme, antdTheme, bootstrapTheme, chakraTheme, shadcnTheme } from '@gridwise/core';
++export type { ThemeName } from '@gridwise/core';
++export { defaultDensity } from '@gridwise/core';
++export type { GridTokens, DensityTokens, ThemeOverrides } from '@gridwise/core';
+ 
+-export { en } from './features/i18n/locales/en';
+-export { mergeLocale } from './features/i18n/LocaleProvider';
++export { en } from '@gridwise/core';
++export { mergeLocale } from '@gridwise/core';
+ 
+-export {
+-  localStorageAdapter,
+-  sessionStorageAdapter,
+-  noopStorageAdapter,
+-  memoryStorageAdapter,
+-} from './features/persistence/storageAdapters';
+-export { CONFIG_VERSION, configsEqual } from './features/persistence/config';
++export { localStorageAdapter, sessionStorageAdapter, noopStorageAdapter, memoryStorageAdapter } from '@gridwise/core';
++export { CONFIG_VERSION, configsEqual } from '@gridwise/core';
+ 
+-export { defaultHotkeys } from './features/hotkeys/useGridHotkeys';
+-export { aggregations } from './features/grouping/aggregations';
+-export type {
+-  TextFilterValue,
+-  NumberFilterValue,
+-  DateFilterValue,
+-  SetFilterValue,
+-  ColumnFilterValue,
+-} from './features/filter/filterFns';
+-export { matchFilter } from './features/filter/filterFns';
+-export { TREE_COLUMN_ID } from './features/tree/treeData';
++export { defaultHotkeys } from '@gridwise/core';
++export { aggregations } from '@gridwise/core';
++export type { TextFilterValue, NumberFilterValue, DateFilterValue, SetFilterValue, ColumnFilterValue } from '@gridwise/core';
++export { matchFilter } from '@gridwise/core';
++export { TREE_COLUMN_ID } from '@gridwise/core';
  
  export type * from './types';
 -

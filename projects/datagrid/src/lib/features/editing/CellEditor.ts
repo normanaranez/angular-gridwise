@@ -18,7 +18,7 @@ import type { RowData } from '@tanstack/angular-table';
 import type { EditMove, GridColumnMeta, GridRow } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
 import type { EditingInternal } from './useCellEditing';
-import type { EditorKind } from './parse';
+import type { EditorKind } from './editorKind';
 
 let nextId = 0;
 

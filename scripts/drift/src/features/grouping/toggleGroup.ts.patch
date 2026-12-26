@@ -1,0 +1,12 @@
+diff --git a/react b/angular
+index 0d7f1ed..1cf9d36 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,6 @@
+ import type { ExpandedState, RowData, TableFeature } from '@tanstack/angular-table';
+ import type { GridRow } from '../../types';
+-import { EXPAND_ALL_KEY, isServerNode } from './serverGroups';
++import { EXPAND_ALL_KEY, isServerNode } from '@gridwise/core';
+ 
+ /**
+  * Opens or closes a group row. TanStack's `row.toggleExpanded` treats `expanded === true` ("Expand all") as every row
