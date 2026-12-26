@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderGrid as render } from '../helpers/renderGrid'; // Angular
 import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
 import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
@@ -101,4 +101,28 @@ describe('size columns to fit', () => {
     await act(() => ref.current!.undo());
     expect([width('name'), width('email'), width('age')]).toEqual([100, 200, 100]);
   });
+});
+
+// At 150% display scale the grid's inner width is a fraction of a pixel, and `clientWidth` can round it up.
+describe('size columns to fit, with a fractional inner width', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ['fitColumns', true],
+    ['ref.sizeColumnsToFit()', false],
+  ])('%s fits the whole pixels that really fit, not the rounded-up clientWidth', async (_name, fitColumns) => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, WIDTH - 0.65, 20));
+    const { ref, act } = await renderGrid({ fitColumns });
+    if (!fitColumns) await act(() => ref.current!.sizeColumnsToFit());
+    await waitFor(() => expect(width('name') + width('email') + width('age')).toBe(WIDTH - 1));
+  });
+});
+
+// With classic scrollbars, a fit that follows the scrollbar coming and going can loop (e2e/fit-scrollbars.spec.ts).
+it('only a fitColumns grid keeps room for its vertical scrollbar', async () => {
+  const { fixture } = await render<Item>({ columns, data, getRowId: (r) => r.id, fitColumns: true });
+  expect(screen.getByRole('grid').style.scrollbarGutter).toBe('stable');
+  fixture.componentRef.setInput('fitColumns', false);
+  await fixture.whenStable();
+  expect(screen.getByRole('grid').style.scrollbarGutter).toBe('');
 });

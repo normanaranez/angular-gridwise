@@ -1,5 +1,5 @@
 {
-  "react": "ab7d19bcb3efa421c69c851327795efd0f2b1566",
+  "react": "e57b2a9c29baaacce33524c4b828ce6b925d1f27",
   "map": {
     "src/styles.css": "projects/datagrid/src/styles.css",
     "src/": "projects/datagrid/src/lib/",
@@ -8,7 +8,6 @@
   "same": [
     "src/components/layout.ts",
     "src/features/grouping/groupSelection.ts",
-    "src/styles.css",
     "tests/setup.ts",
     "tests/unit/columns.test.ts",
     "tests/unit/describeFilter.test.ts"
@@ -32,6 +31,7 @@
     "src/headless.ts",
     "src/index.ts",
     "src/publicTypes.ts",
+    "src/styles.css",
     "src/types.ts",
     "tests/components/ApiRenames.test.tsx",
     "tests/components/CellEditing.test.tsx",
