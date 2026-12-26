@@ -16,10 +16,11 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 | `projects/docs/` | Docs site (Angular + Router + Markdown), deployed to https://normanaranez.github.io/angular-gridwise/ |
 | `projects/repro-template/` | Minimal app for bug reports; builds against `dist/datagrid`, not source |
 | `e2e/` | Playwright specs (+ axe scans and visual snapshots) |
-| `scripts/check-core-drift.mjs` | Checks files copied from React against the pinned React commit |
+| `scripts/check-core-drift.mjs` | Checks files still copied from React against the pinned React commit (moved ones are `exempt`: they are in `@gridwise/core`) |
 | `docs/FEATURE_PARITY.md` | Every React prop, method, test, example and page, and its Angular status |
 | `docs/DECISIONS.md` | Every dependency choice and intentional difference from React, with the reason |
 | `docs/superpowers/{specs,plans}/` | Design specs and implementation plans |
+| `../core-gridwise` | `@gridwise/core`: the framework-free logic the React, Vue, Svelte and Angular grids share (filters, editing, export, clipboard, saved config, themes, English locale) |
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/angular`; the component class is `DataGrid`, selector `gw-data-grid`. Selector prefix `gw` everywhere.
 
@@ -37,6 +38,7 @@ Default branch: `master`. Releases come from Changesets via `.github/workflows/r
 8. **Run the full test suites for any feature a change touches**: `pnpm test` and the whole `pnpm test:e2e:docker` run, and read the output, before calling a step done.
 9. **Never modify `react-gridwise`.** Read it only at the commit pinned in `scripts/core-drift.json` (`git -C ../react-gridwise show <commit>:<path>`). Anything in React that looks like a bug is flagged in `docs/FEATURE_PARITY.md` and asked about, never silently fixed or copied.
 10. **Use the official Angular packages**: `@tanstack/angular-*` for every TanStack library, Angular CDK where React uses dnd-kit. Bridge gaps on top of the adapter; never swap in a core package to avoid one.
+11. **Framework-free logic belongs in `@gridwise/core`, not here.** Pure functions, stores without reactivity, constants, locale strings and themes go there; components, reactive code, drag and drop, and anything typed with TanStack Table stay. Change core first, test it here before its release with `node scripts/use-local-core.mjs ../angular-gridwise` (run in `../core-gridwise`; `--restore` undoes it), release it, then raise the `@gridwise/core` range. Never commit that override, a `file:` or `link:` dependency, or core's source. `types.ts` keeps the public types, and core has its own copy of the framework-free ones: change both (`coreTypes.spec.ts` fails when they differ). Core also has `innerWidth` (the `fitColumns` fixes of later React versions): don't use it here until those fixes are ported.
 
 ## Commands
 
