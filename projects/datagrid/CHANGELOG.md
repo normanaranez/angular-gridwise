@@ -1,5 +1,15 @@
 # @gridwise/angular
 
+## 1.2.0
+
+### Minor Changes
+
+- [#30](https://github.com/normanaranez/angular-gridwise/pull/30) [`1cabf14`](https://github.com/normanaranez/angular-gridwise/commit/1cabf14a983b86ada5f3e5a3fccb346604374291) Thanks [@normanaranez](https://github.com/normanaranez)! - Users can rename columns with `columnRenaming`: **Rename column** in the header menu, or `F2` on a header. The new title is saved with the layout (`config.columnLabels`) and used in menus, filters and exports, and the column's id doesn't change. Lock a column with `meta: { renamable: false }`, or rename from code with `grid.actions.renameColumn`.
+
+### Patch Changes
+
+- [#28](https://github.com/normanaranez/angular-gridwise/pull/28) [`a1e7f07`](https://github.com/normanaranez/angular-gridwise/commit/a1e7f0757454d0665d17107198ef2b706c6366a1) Thanks [@normanaranez](https://github.com/normanaranez)! - A layout change made less than 300 ms before the grid is destroyed is now saved. It used to be lost.
+
 ## 1.1.0
 
 ### Minor Changes
