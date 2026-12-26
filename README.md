@@ -21,8 +21,9 @@ An AG Grid-style data grid for Angular, built on [TanStack Table](https://tansta
 and `OnPush`; works with and without Zone.js, and with server-side rendering.
 
 It is the Angular member of the GridWise family, next to
-[`@gridwise/react`](https://github.com/normanaranez/react-gridwise) and
-[`@gridwise/vue`](https://github.com/normanaranez/vue-gridwise).
+[`@gridwise/react`](https://github.com/normanaranez/react-gridwise),
+[`@gridwise/vue`](https://github.com/normanaranez/vue-gridwise) and
+[`@gridwise/svelte`](https://github.com/normanaranez/svelte-gridwise).
 
 **Documentation and live demos: <https://normanaranez.github.io/angular-gridwise/>**
 

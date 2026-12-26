@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// GridWise ships for React, Vue and Angular, each with its own docs site and the same pages.
+// GridWise ships for React, Vue, Angular and Svelte, each with its own docs site and the same pages.
 
 test('the header switches to the same page in another framework', async ({ page }) => {
   await page.goto('features/sorting');
@@ -15,6 +15,7 @@ test('the header switches to the same page in another framework', async ({ page 
   await expect(switcher.getByRole('link', { name: /Angular/ })).toHaveAttribute('aria-current', 'page');
   await expect(switcher.getByRole('link', { name: /React/ })).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/features/sorting');
   await expect(switcher.getByRole('link', { name: /Vue/ })).toHaveAttribute('href', 'https://normanaranez.github.io/vue-gridwise/features/sorting');
+  await expect(switcher.getByRole('link', { name: /Svelte/ })).toHaveAttribute('href', 'https://normanaranez.github.io/svelte-gridwise/features/sorting');
 
   // Escape closes the list and gives focus back to the button.
   await page.keyboard.press('Escape');
@@ -48,12 +49,13 @@ test('the switcher is in the menu on small screens', async ({ page }) => {
 
 test('the overview lists every supported framework with its package and docs', async ({ page }) => {
   await page.goto('');
-  const section = page.getByRole('region', { name: 'One grid, three frameworks' });
+  const section = page.getByRole('region', { name: 'One grid, four frameworks' });
   await section.scrollIntoViewIfNeeded();
   for (const [name, pkg, docs] of [
     ['React', '@gridwise/react', 'https://normanaranez.github.io/react-gridwise/getting-started'],
     ['Vue', '@gridwise/vue', 'https://normanaranez.github.io/vue-gridwise/getting-started'],
     ['Angular', '@gridwise/angular', '/angular-gridwise/getting-started'],
+    ['Svelte', '@gridwise/svelte', 'https://normanaranez.github.io/svelte-gridwise/getting-started'],
   ]) {
     const card = section.getByRole('listitem').filter({ hasText: pkg });
     await expect(card.getByRole('heading', { name })).toBeVisible();
@@ -62,9 +64,10 @@ test('the overview lists every supported framework with its package and docs', a
   }
 });
 
-test('getting started points React and Vue users to their docs', async ({ page }) => {
+test('getting started points React, Vue and Svelte users to their docs', async ({ page }) => {
   await page.goto('getting-started');
   const main = page.getByRole('main');
   await expect(main.getByRole('link', { name: '@gridwise/react' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/react-gridwise/getting-started');
   await expect(main.getByRole('link', { name: '@gridwise/vue' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/vue-gridwise/getting-started');
+  await expect(main.getByRole('link', { name: '@gridwise/svelte' }).first()).toHaveAttribute('href', 'https://normanaranez.github.io/svelte-gridwise/getting-started');
 });
