@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import type { Align, PinSide } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { Icon, type IconName } from '../Icons';
-import { getLeafIds, type ColumnNode } from '@gridwise/core';
+import { getLeafIds, toSearchText, type ColumnNode } from '@gridwise/core';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import { CdkDrag, CdkDragHandle, CdkDragPreview, CdkDropList } from '@angular/cdk/drag-drop';
 
@@ -138,11 +138,11 @@ export class SidebarTree {
   protected readonly t = computed(() => this.ui.grid.locale);
   protected readonly aligns = ['left', 'center', 'right'] as const;
   protected readonly alignIcons = alignIcons;
-  private readonly query = computed(() => this.search().trim().toLowerCase());
+  private readonly query = computed(() => toSearchText(this.search().trim()));
   protected readonly nodes = computed(() => {
     const { grid } = this.ui;
     const q = this.query();
-    return q ? filterTree(grid.columnTree, (id) => grid.getLabel(id).toLowerCase().includes(q)) : grid.columnTree;
+    return q ? filterTree(grid.columnTree, (id) => toSearchText(grid.getLabel(id)).includes(q)) : grid.columnTree;
   });
 
   /** One row's state (React's TreeItem render). Read in the template, so it tracks the grid like a React render. */

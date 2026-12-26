@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index ececf00..c5bfa3b 100644
+index ececf00..63ed81f 100644
 --- a/react
 +++ b/angular
 @@ -1,4 +1,4 @@
@@ -26,7 +26,14 @@ index ececf00..c5bfa3b 100644
  
  /* -------------------------------------------------------------------------- */
  /* Primitive types                                                            */
-@@ -54,7 +52,7 @@ export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
+@@ -48,13 +46,13 @@ export type BivariantFn<TArgs extends unknown[], TReturn> = {
+ /** A value written to one cell of a CSV or Excel export. */
+ export type ExportCellValue = string | number | boolean | Date | null;
+ 
+-/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`. */
++/** A built-in aggregation for group rows and footer totals. Non-numeric values are ignored, except by `count`; `min` and `max` also take dates. */
+ export type AggregationKind = 'sum' | 'avg' | 'min' | 'max' | 'count';
+ 
  /** Where focus goes after an edit is committed: like Enter (`down`), Shift+Enter (`up`), Tab (`next`), Shift+Tab (`previous`), or nowhere. */
  export type EditMove = 'down' | 'up' | 'next' | 'previous' | 'none';
  
@@ -35,7 +42,7 @@ index ececf00..c5bfa3b 100644
  export interface CellEditorProps {
    /** The current draft value. */
    value: unknown;
-@@ -106,6 +104,11 @@ export interface GridColumnMeta {
+@@ -106,13 +104,18 @@ export interface GridColumnMeta {
    filterOptions?: ReadonlyArray<string>;
    /** Set to `false` to stop users hiding the column. @default true */
    hideable?: boolean;
@@ -47,6 +54,14 @@ index ececf00..c5bfa3b 100644
    /** Keeps the column at its position: it cannot be dragged and others cannot be dropped past it. */
    lockPosition?: boolean;
    /** Set to `false` to leave the column out of CSV/Excel exports and copied rows. @default true */
+   exportable?: boolean;
+   /** Formats the value for display, copy and export. */
+   valueFormatter?: BivariantFn<[value: unknown, row: unknown], string>;
+-  /** Overrides the value written to CSV/Excel. */
++  /** Overrides the value written to CSV/Excel and copied. */
+   exportValue?: BivariantFn<[value: unknown, row: unknown], ExportCellValue>;
+   /** Marks the value as numeric for default alignment, filters and Excel output. */
+   dataType?: 'text' | 'number' | 'date' | 'boolean';
 @@ -122,10 +125,10 @@ export interface GridColumnMeta {
     */
    editable?: boolean | BivariantFn<[row: unknown], boolean>;

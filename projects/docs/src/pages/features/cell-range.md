@@ -4,4 +4,4 @@ With `cellSelection`, drag across cells, or use <kbd>Shift</kbd>+arrow keys, to 
 
 <gw-example name="CellRange"></gw-example>
 
-Copied values use `meta.exportValue` if it's set, otherwise the formatted value.
+Copied values use `meta.exportValue` if it's set, otherwise the formatted value. Dates without a formatter are copied as `2026-03-15`.

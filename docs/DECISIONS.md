@@ -321,3 +321,9 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 - **A header that is the app's own component can't be renamed** unless `meta.renamable` is `true`, because the title replaces its content.
 - **`RenameInput.ts` takes focus after the next render**: the closing menu gives focus back to its button first, which would blur the text box and end the rename.
 - **The size limit for all features moved from 139 kB to 141 kB** (measured 139.98 kB, rounded up, plus 1 kB), and the docs' initial-bundle warning from 629 kB to 631 kB (measured 629.40 kB: overage rounded up + 1 kB).
+
+## Dates, copying and accents (user, 2026-12-26)
+
+- **The logic is in `@gridwise/core` 0.3.0** (its D16–D19): local dates in copies, CSV and Excel; copying follows `meta.exportValue`; `min` and `max` of dates.
+- **The three searches ignore accents** (quick search, set filter list, column list) through core's `toSearchText`. Column text filters still tell accents apart, because servers copy their semantics.
+- **The tree column's `exportValue` is marked `exportOnly`**, so a copied name doesn't get the indentation that exports have.

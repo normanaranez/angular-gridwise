@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, li
 import { injectGridUi } from '../../../components/GridContext';
 import type { SetFilterValue } from '@gridwise/core';
 import { inputClass } from './shared';
+import { toSearchText } from '@gridwise/core';
 
 /** Distinct values: an array (client data) or a loader (server data). */
 export type SetFilterOptions = string[] | ((signal: AbortSignal) => Promise<string[]> | string[]);
@@ -81,9 +82,9 @@ export class SetFilter {
   }
 
   protected readonly shown = computed(() => {
-    const q = this.search().trim().toLowerCase();
+    const q = toSearchText(this.search().trim());
     const all = this.all();
-    return q ? all.filter((v) => v.toLowerCase().includes(q)) : all;
+    return q ? all.filter((v) => toSearchText(v).includes(q)) : all;
   });
 
   // No filter value means everything is selected.
