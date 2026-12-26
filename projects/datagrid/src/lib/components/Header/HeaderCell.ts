@@ -6,11 +6,12 @@ import { ResizeHandle } from '../../features/resize/ResizeHandle';
 import { SortIndicator } from '../../features/sort/SortIndicator';
 import { Icon } from '../Icons';
 import { HeaderMenu } from './HeaderMenu';
+import { RenameInput } from './RenameInput';
 import { Popover } from '../Menu/Popover';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
 import { getLeafIds, type ColumnNode } from '@gridwise/core';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
-import { isSystemColumn } from '../../core/columns';
+import { isRenamable, isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;
 const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end' } as const;
@@ -20,7 +21,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
  */
 @Component({
   selector: '[gw-header-cell]',
-  imports: [FlexRender, ResizeHandle, SortIndicator, Icon, HeaderMenu, Popover, ColumnFilter],
+  imports: [FlexRender, ResizeHandle, SortIndicator, Icon, HeaderMenu, RenameInput, Popover, ColumnFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'columnheader',
@@ -53,11 +54,18 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
       <span aria-hidden="true" class="absolute inset-y-1 start-0 w-0.5 rounded bg-dg-accent"></span>
     }
     <div [class]="'flex min-w-0 flex-1 items-center gap-1 ' + justify[align().headerAlign]">
-      <span [class]="'truncate ' + textAlign[align().headerAlign]">
-        @if (!header().isPlaceholder) {
-          <ng-template [flexRender]="header().column.columnDef.header" [flexRenderProps]="context()" let-value>{{ value }}</ng-template>
-        }
-      </span>
+      @if (renaming()) {
+        <gw-rename-input [columnId]="id()" (closed)="renaming.set(false)" />
+      } @else {
+        <span [class]="'truncate ' + textAlign[align().headerAlign]">
+          @if (header().isPlaceholder) {
+          } @else if (renamed()) {
+            {{ label() }}
+          } @else {
+            <ng-template [flexRender]="header().column.columnDef.header" [flexRenderProps]="context()" let-value>{{ value }}</ng-template>
+          }
+        </span>
+      }
       <gw-sort-indicator [direction]="sorted()" [index]="header().column.getSortIndex()" [multi]="ui.grid.config.sorting.length > 1" />
     </div>
     @if (filtered()) {
@@ -65,7 +73,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
         <svg gwIcon="filter" [attr.fill]="'currentColor'" [width]="12" [height]="12"></svg>
       </span>
     }
-    @if (canFilter() || !isSystem()) {
+    @if (!renaming() && (canFilter() || !isSystem())) {
       <span
         [class]="'absolute inset-y-0 end-1.5 flex items-center gap-0.5 bg-dg-header ps-1 opacity-0 group-hover/header:opacity-100 focus-within:opacity-100 ' + (menuOpen() || filterOpen() ? 'opacity-100' : '')"
         [style.background-color]="headerBg() ?? null"
@@ -110,7 +118,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
       <div gw-resize-handle [header]="header()" [label]="ui.grid.locale.resizeColumn(label())" (autosize)="autosize()"></div>
     }
     @if (menuOpen()) {
-      <gw-header-menu [column]="header().column" [isGroup]="isGroup()" [anchor]="menuBtn()?.nativeElement" [open]="true" (closed)="menuOpen.set(false)" />
+      <gw-header-menu [column]="header().column" [isGroup]="isGroup()" [anchor]="menuBtn()?.nativeElement" [open]="true" [rename]="canRename() ? startRename : undefined" (closed)="menuOpen.set(false)" />
     }
     @if (filterOpen()) {
       <gw-popover [open]="true" [anchor]="filterBtn()?.nativeElement" [container]="ui.portal() ?? null" (closed)="ui.filterOpenFor.set(null)" [label]="ui.grid.locale.filter + ' ' + label()">
@@ -132,6 +140,8 @@ export class HeaderCell<TData extends RowData> {
   protected readonly justify = justify;
   protected readonly textAlign = textAlign;
   protected readonly menuOpen = signal(false);
+  protected readonly renaming = signal(false);
+  protected readonly startRename = () => this.renaming.set(true);
   protected readonly menuBtn = viewChild<ElementRef<HTMLButtonElement>>('menuBtn');
   protected readonly filterBtn = viewChild<ElementRef<HTMLButtonElement>>('filterBtn');
 
@@ -139,6 +149,9 @@ export class HeaderCell<TData extends RowData> {
   protected readonly isGroup = computed(() => this.header().subHeaders.length > 0 || this.header().column.columns.length > 0);
   protected readonly isSystem = computed(() => isSystemColumn(this.id()));
   protected readonly label = computed(() => this.ui.grid.getLabel(this.id()));
+  private readonly renamable = computed(() => isRenamable(this.ui.grid.getColumnInfo(this.id())));
+  protected readonly canRename = computed(() => !!this.ui.props().columnRenaming && this.renamable());
+  protected readonly renamed = computed(() => this.renamable() && !!this.ui.grid.config.columnLabels?.[this.id()]);
   protected readonly align = computed(() => this.ui.grid.actions.getAlign(this.id()));
   protected readonly headerBg = computed(() => this.header().column.columnDef.meta?.headerBgColor);
   protected readonly filterOpen = computed(() => this.ui.filterOpenFor() === this.id());
@@ -177,7 +190,10 @@ export class HeaderCell<TData extends RowData> {
     if (e.target !== e.currentTarget || e.defaultPrevented) return;
     // The keyboard drag (React: dnd-kit's keyboard sensor; Space picks the column up).
     if (this.draggable() && this.dnd?.keydown(e, this.id(), this.keyboardSiblings(), this.dragDisabled())) return;
-    if (e.key === 'Enter' && this.canSort()) {
+    if (e.key === 'F2' && this.canRename()) {
+      e.preventDefault();
+      this.startRename();
+    } else if (e.key === 'Enter' && this.canSort()) {
       e.preventDefault();
       this.header().column.toggleSorting(undefined, e.shiftKey);
     } else if (e.key === 'ArrowDown' && e.altKey && this.canFilter()) {

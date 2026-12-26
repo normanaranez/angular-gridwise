@@ -312,3 +312,12 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 ## Fixes shared by the four grids (user, 2026-12-26)
 
 - **A pending layout save is flushed on unmount.** The pacer cancels pending calls by default, so a change made in the last 300 ms was lost. The config save passes `onUnmount: (d) => d.flush()`; the other debounced calls (filters, search, sizing callbacks) still cancel.
+
+## Renaming columns (user, 2026-12-26)
+
+- **Users rename a column from the header menu or with `F2`, only with `columnRenaming`.** It is off by default, so existing grids don't change. There is no double-click: a click on a header already sorts.
+- **The title is layout: `config.columnLabels`**, so storage, saved views and undo work without more code. The column's id never changes. `getLabel` returns the new title, so menus, filters, exports and announcements use it.
+- **The rules are in `@gridwise/core`** (`setColumnLabel`, `mergeConfig`): a saved layout without `columnLabels` restores the original titles, and doesn't keep the current ones.
+- **A header that is the app's own component can't be renamed** unless `meta.renamable` is `true`, because the title replaces its content.
+- **`RenameInput.ts` takes focus after the next render**: the closing menu gives focus back to its button first, which would blur the text box and end the rename.
+- **The size limit for all features moved from 139 kB to 141 kB** (measured 139.98 kB, rounded up, plus 1 kB), and the docs' initial-bundle warning from 629 kB to 631 kB (measured 629.40 kB: overage rounded up + 1 kB).
