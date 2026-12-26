@@ -1,5 +1,17 @@
 # @gridwise/angular
 
+## 1.1.0
+
+### Minor Changes
+
+- [#26](https://github.com/normanaranez/angular-gridwise/pull/26) [`7bf5685`](https://github.com/normanaranez/angular-gridwise/commit/7bf568554672444df50f3f83c7b0c7da3ff63d60) Thanks [@normanaranez](https://github.com/normanaranez)! - New `width` input, next to `height`: a number in pixels or any CSS length. By default the grid fills its container even inside a flex row, where it used to shrink to its content (pass `width="auto"` for the old behaviour there). `height="100%"` now fills a container that has a height, without sizing `<gw-data-grid>` yourself; a class that sizes the element still wins. The grid's border now counts inside its size (`box-sizing: border-box`), so in an app without a CSS reset `[height]="480"` makes a grid exactly 480px tall (it was 482px).
+
+### Patch Changes
+
+- [#26](https://github.com/normanaranez/angular-gridwise/pull/26) [`7bf5685`](https://github.com/normanaranez/angular-gridwise/commit/7bf568554672444df50f3f83c7b0c7da3ff63d60) Thanks [@normanaranez](https://github.com/normanaranez)! - `fitColumns` grids no longer blink when their rows and columns both only just overflow. The grid now always keeps room for its vertical scrollbar while `fitColumns` is on, so the fitted widths don't change as the scrollbar comes and goes.
+
+- [#26](https://github.com/normanaranez/angular-gridwise/pull/26) [`7bf5685`](https://github.com/normanaranez/angular-gridwise/commit/7bf568554672444df50f3f83c7b0c7da3ff63d60) Thanks [@normanaranez](https://github.com/normanaranez)! - `fitColumns` and "Size columns to fit" no longer show a horizontal scrollbar on high-DPI displays. At 150% scale (for example 4K on Windows) the grid's inner width is a fraction of a pixel, which `clientWidth` rounds, sometimes up, so the fitted columns were up to a pixel too wide. The fit now measures the true width.
+
 ## 1.0.2
 
 ### Patch Changes
