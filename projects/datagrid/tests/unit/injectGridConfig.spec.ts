@@ -7,14 +7,14 @@ import { act, renderHook } from '../helpers/renderHook';
 
 afterEach(() => vi.useRealTimers());
 
-it('a storage write still pending at destroy is dropped, as in React (pacer cancels on unmount)', () => {
+it('stores a change still waiting to be saved when the grid is destroyed', () => {
   vi.useFakeTimers();
   const storage = memoryStorageAdapter();
   const { result, unmount } = renderHook(() => injectGridConfig(() => ({ defaults: makeDefaults(), storage })));
   act(() => result.current.update((c: GridConfig) => ({ ...c, density: 'compact' }), { type: 'density', density: 'compact' }));
   unmount();
+  expect((JSON.parse(storage.data.get('config') ?? '{}') as GridConfig).density).toBe('compact');
   expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
-  expect(storage.data.get('config')).toBeUndefined();
 });
 
 it('an async stored config that arrives after destroy is ignored', async () => {

@@ -308,3 +308,7 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 | How the element gets its size | — | A `:where(gw-data-grid)` rule in `styles.css` (now a drift `patch`), not an inline style | An app that sizes the element with a class keeps its size |
 | Default width | `100%` | The room left in the container (`stretch`, or its prefixed names, else `100%`) | A margin on the element would make `100%` overflow the container |
 | `innerWidth` | A function in `DataGrid.tsx` | From `@gridwise/core` | Shared by the four grids |
+
+## Fixes shared by the four grids (user, 2026-12-26)
+
+- **A pending layout save is flushed on unmount.** The pacer cancels pending calls by default, so a change made in the last 300 ms was lost. The config save passes `onUnmount: (d) => d.flush()`; the other debounced calls (filters, search, sizing callbacks) still cancel.

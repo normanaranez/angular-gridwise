@@ -135,7 +135,11 @@ export function injectGridConfig(options: () => UseGridConfigOptions): GridConfi
       if (!store) return;
       void store.set(untracked(key), JSON.stringify(next));
     },
-    { wait: untracked(opts).persistWait ?? 300 },
+    {
+      wait: untracked(opts).persistWait ?? 300,
+      // A change made just before the grid goes away is saved then, not dropped with the timer.
+      onUnmount: (debouncer) => debouncer.flush(),
+    },
   );
 
   const commit = (next: GridConfig, change: ConfigChangeMeta) => {
