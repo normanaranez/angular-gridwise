@@ -4,7 +4,7 @@ import { CURRENT_FRAMEWORK, FRAMEWORKS, frameworkCount, listNames } from '../bra
 import { FrameworkIcon } from '../site/framework-icon';
 import { Reveal } from './reveal';
 
-/** "One grid, three frameworks": a card per framework with its package, install command, docs and repo. */
+/** "One grid, four frameworks": a card per framework with its package, install command, docs and repo. */
 @Component({
   selector: 'gw-frameworks',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,7 +20,7 @@ import { Reveal } from './reveal';
             team can switch frameworks without learning a new grid.
           </p>
         </div>
-        <ul class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="mt-10 grid gap-4 sm:grid-cols-2">
           @for (f of frameworks; track f.id; let n = $index) {
             <li gwReveal [revealDelay]="n" class="flex flex-col gap-4 rounded-2xl border border-line bg-page p-6">
               <div class="flex items-center gap-3">
