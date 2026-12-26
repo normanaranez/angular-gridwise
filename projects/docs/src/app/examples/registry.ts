@@ -20,6 +20,10 @@ export const EXAMPLES: Record<string, ExampleEntry> = {
     load: () => import('./basic-grid').then((m) => m.BasicGrid),
     source: () => text(import('./basic-grid', { with: { loader: 'text' } })),
   },
+  GridSize: {
+    load: () => import('./grid-size').then((m) => m.GridSize),
+    source: () => text(import('./grid-size', { with: { loader: 'text' } })),
+  },
   MultiSort: {
     load: () => import('./multi-sort').then((m) => m.MultiSort),
     source: () => text(import('./multi-sort', { with: { loader: 'text' } })),

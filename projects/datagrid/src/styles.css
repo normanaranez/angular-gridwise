@@ -40,6 +40,24 @@
 }
 
 @layer components {
+  /*
+   * Percentage sizes, from the grid's `width` and `height`. No specificity, so any class of the app's wins.
+   * Without a `width` the element fills the room its container has left, in a flex row too: 100% less its own margins.
+   */
+  :where(gw-data-grid) {
+    --dg-host-fill: 100%;
+    width: var(--dg-host-width);
+    height: var(--dg-host-height);
+  }
+  @supports (width: -moz-available) {
+    :where(gw-data-grid) { --dg-host-fill: -moz-available; }
+  }
+  @supports (width: -webkit-fill-available) {
+    :where(gw-data-grid) { --dg-host-fill: -webkit-fill-available; }
+  }
+  @supports (width: stretch) {
+    :where(gw-data-grid) { --dg-host-fill: stretch; }
+  }
   .dg-root {
     font-family: var(--dg-font);
     font-size: var(--dg-font-size);

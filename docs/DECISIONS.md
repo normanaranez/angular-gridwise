@@ -3,7 +3,7 @@
 Every dependency choice and every intentional difference from `@gridwise/react`, with the reason. The design is
 [`superpowers/specs/2026-12-17-angular-port-design.md`](superpowers/specs/2026-12-17-angular-port-design.md); this file
 records what was decided or found while building it. The port follows React at the commit pinned in
-`scripts/core-drift.json` (`ab7d19b`, `@gridwise/react` 4.6.1).
+`scripts/core-drift.json` (`e57b2a9` since 2026-12-26; the port was built from `ab7d19b`, `@gridwise/react` 4.6.1).
 
 ## Dependencies
 
@@ -296,5 +296,15 @@ package.
 - **Files typed with TanStack Table stay here** (`core/columns.ts`, `core/features.ts`, `features/grouping/toggleGroup.ts`, …): the adapters pin `@tanstack/table-core` to different exact versions.
 - **The drift check covers only files still copied from React.** The pinned React commit didn't move; the regenerated patches add the changed imports.
 - **Moved files are `exempt` in `scripts/core-drift.json`**, since every React file at the pin must be listed.
-- **`fitColumns` still reads `clientWidth`.** Core has `innerWidth`, React's later fix, but using it would change behaviour; it is follow-up work, with the `width` prop.
 - **`write-excel-file` is now core's dependency**, still loaded on the first Excel export (`@gridwise/core/export-excel`). `@gridwise/core` replaces it in `allowedNonPeerDependencies` and in the root `devDependencies`.
+
+## Size and fit parity (2026-12-26)
+
+The pin moved to `e57b2a9`: React's #66, #68 and #70.
+
+| What | React | Angular | Why |
+| --- | --- | --- | --- |
+| `width` and percentage heights | Styles on the grid's root | The root, plus `--dg-host-width`/`--dg-host-height` on `<gw-data-grid>` for percentages; the root then fills the element | The element sits between the container and the root, so the root's percentages never reached the container |
+| How the element gets its size | — | A `:where(gw-data-grid)` rule in `styles.css` (now a drift `patch`), not an inline style | An app that sizes the element with a class keeps its size |
+| Default width | `100%` | The room left in the container (`stretch`, or its prefixed names, else `100%`) | A margin on the element would make `100%` overflow the container |
+| `innerWidth` | A function in `DataGrid.tsx` | From `@gridwise/core` | Shared by the four grids |

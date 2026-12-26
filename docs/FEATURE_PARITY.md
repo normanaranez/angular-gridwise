@@ -1,6 +1,6 @@
 # Feature parity: @gridwise/react → @gridwise/angular
 
-Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/normanaranez/react-gridwise/tree/ab7d19bcb3efa421c69c851327795efd0f2b1566) (4.6.1) and its Angular counterpart. The pinned commit is the one in `scripts/core-drift.json`; moving it means re-running this inventory and the drift check. API mapping rules: spec §5.3 (`docs/superpowers/specs/2026-12-17-angular-port-design.md`). Intentional differences: `docs/DECISIONS.md`.
+Every public piece of `@gridwise/react` at [`e57b2a9`](https://github.com/normanaranez/react-gridwise/tree/e57b2a9c29baaacce33524c4b828ce6b925d1f27) and its Angular counterpart. The pinned commit is the one in `scripts/core-drift.json`; moving it means re-running this inventory and the drift check. API mapping rules: spec §5.3 (`docs/superpowers/specs/2026-12-17-angular-port-design.md`). Intentional differences: `docs/DECISIONS.md`.
 
 **Status:** ☐ todo · ◐ in progress · ☑ done + tested · ⚠ needs decision. A row is ☑ only when its Angular twin exists and its tests (same names, same assertions) pass.
 
@@ -17,20 +17,20 @@ Every public piece of `@gridwise/react` at [`ab7d19b`](https://github.com/norman
 | `DataGridRef` members | 31 | ☑ all on the component (4a); `startEditing`'s editor renders since 4d |
 | Locale keys (`GridLocale`) | 164 | ☑ copied verbatim; 163 of 164 used by the UI, `apply` is unused in React too (Phase 6 check) |
 | Vitest files / `it`·`test` calls | 56 / 814 (812 tests at run time) | ☑ 56 of 56 twins (same names and counts, `patch` where Angular differs), plus Angular-only specs |
-| Playwright specs / tests | 22 / 89 (+ visual baselines) | ☑ 22 of 22 specs; 89 of 89 tests pass (the group drag since the cross-list bridge, 2026-12-19); plus Angular-only specs |
-| Docs examples | 61 | ☑ 61 of 61 (5a–5c) |
+| Playwright specs / tests | 24 / 93 (+ visual baselines) | ☑ 24 of 24 specs; 93 of 93 tests pass (the group drag since the cross-list bridge, 2026-12-19); plus Angular-only specs |
+| Docs examples | 62 | ☑ 62 of 62 (5a–5c; `GridSize` 2026-12-26) |
 | Docs pages | 46 | ☑ 46 of 46 (5a–5c) |
 
 ## React after the pin
 
-react-gridwise has moved on since `ab7d19b`. These commits are **not** part of the port until the pin moves (spec §5; ask the user first):
+The pin moved from `ab7d19b` (4.6.1) to `e57b2a9` on 2026-12-26 (the user asked for every missing feature), with the ports of `133280f` (#66, `fitColumns` keeps the scrollbar's room), `d78d309` (#68, `width`) and `e57b2a9` (#70, fit to the true width).
+
+react-gridwise has these commits after `e57b2a9`. None is left to port:
 
 - `f01f4a9` chore: version packages (#71)
-- `e57b2a9` fix(resize): fit columns to the true width on high-DPI displays (#70)
-- `d29c28a` chore: version packages (#69)
-- `d78d309` feat(grid): add width prop, defaulting to 100% (#68)
-- `b6e7453` chore: version packages (#67)
-- `133280f` fix(fit): keep the scrollbar's room so fitColumns can't loop (#66)
+- `aed373c` docs: page indexing and framework switcher (#72), ported in #22
+- `c5250f2` docs: Svelte in the framework switcher (#73), ported in #23
+- `2294671` refactor: use `@gridwise/core` (#74), done here in #25
 
 ## Findings in React
 
@@ -38,7 +38,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 
 | Where | What | Status |
 | --- | --- | --- |
-| `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ⚠ asked; copied as is |
+| `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ✅ fixed for every package in `@gridwise/core` 0.1.1 (2026-12-26) |
 | `src/features/detail/DetailRow.tsx` `aria-label` | The panel is named `detailPanel(headerRowCount + index + 1)`, but `Row`'s `aria-rowindex` also counts `pinnedTopRows` and the rows of earlier pages (`pageOffset`). With pinned top rows or on page 2+, "Details for row N" names a different number than the row a screen reader announces | ✅ fixed in Angular (approved 2026-12-19); `tests/components/ReactFindings.spec.ts` |
 | `src/DataGrid.tsx` `focusCell`, the focus effect, row drag `refocus`; `src/features/rowDrag/useRowDrag.ts` `targetAt` | Rows are found with `scrollRef.querySelector('[data-row-id="…"] …')` / `closest('[data-row-id]')`. A grid nested in a detail panel sits inside the outer scroll element, so when its row ids overlap the outer grid's (two tables with ids 1, 2, 3), the outer grid's keyboard focus, row-drag refocus and pointer drop targets land on the inner grid's rows (ArrowDown from outer row 1 focuses the inner row 2) | ✅ fixed in Angular (approved 2026-12-19); `tests/components/ReactFindings.spec.ts` |
 | `src/features/rowDrag/useRowDrag.ts` | Turning `rowDrag` off while a row is lifted by keyboard keeps the window key handler: every key is swallowed until Tab, Escape or a click | ✅ fixed in Angular (approved 2026-12-19); `tests/components/ReactFindings.spec.ts` |
@@ -326,6 +326,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `overscan` | input `overscan` | ☑ done (InputsSignOff.spec.ts) |
 | `columnOverscan` | input `columnOverscan` | ☑ done (InputsSignOff.spec.ts) |
 | `height` | input `height` | ☑ done (InputsSignOff.spec.ts) |
+| `width` | input `width` | ☑ done (DataGrid.spec.ts, `e2e/grid-size.spec.ts`) |
 | `fitColumns` | input `fitColumns` | ☑ done (FitColumns.spec.ts) |
 | `defaultColumn` | input `defaultColumn` | ☑ done (InputsSignOff.spec.ts) |
 | `selectionMode` | input `selectionMode` | ☑ done (SelectionColumn, RowGrouping specs) |
@@ -543,7 +544,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/CellMenu.test.tsx` | 11 | `projects/datagrid/tests/components/CellMenu.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/ClassNames.test.tsx` | 2 | `projects/datagrid/tests/components/ClassNames.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ColumnColors.test.tsx` | 5 | `projects/datagrid/tests/components/ColumnColors.spec.ts` | 4a | ☑ done |
-| `tests/components/DataGrid.test.tsx` | 3 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4a | ☑ done |
+| `tests/components/DataGrid.test.tsx` | 5 | `projects/datagrid/tests/components/DataGrid.spec.ts` | 4a | ☑ done |
 | `tests/components/DataGridBehaviour.test.tsx` | 25 | `projects/datagrid/tests/components/DataGridBehaviour.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/EditUndo.test.tsx` | 11 | `projects/datagrid/tests/components/EditUndo.spec.ts` | 4d | ☑ 11 of 11 (`patch`) |
 | `tests/components/EditingCore.test.tsx` | 19 | `projects/datagrid/tests/components/EditingCore.spec.ts` | 3 | ☑ done (`patch`: drives `injectDataGrid` through `renderHook`, as React drives `useDataGrid`) |
@@ -582,6 +583,8 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `e2e/external-controls.spec.ts` | 3 | `e2e/external-controls.spec.ts` | 5 | ☑ done (5a) |
 | `e2e/fill-handle.spec.ts` | 2 | `e2e/fill-handle.spec.ts` | 5 | ☑ done (5b; the 4d Angular-only test is now `e2e/fill-handle-pointer.spec.ts`) |
 | `e2e/fit-columns.spec.ts` | 1 | `e2e/fit-columns.spec.ts` | 5 | ☑ done (5a) |
+| `e2e/fit-scrollbars.spec.ts` | 3 | `e2e/fit-scrollbars.spec.ts` | 5 | ☑ done |
+| `e2e/grid-size.spec.ts` | 1 | `e2e/grid-size.spec.ts` | 5 | ☑ done (+2 Angular tests for the host element) |
 | `e2e/grid.spec.ts` | 17 | `e2e/grid.spec.ts` | 5 | ☑ 17 of 17 (`dragging a group moves all its children` passes since the cross-list bridge, DECISIONS) |
 | `e2e/grouping.spec.ts` | 7 | `e2e/grouping.spec.ts` | 5 | ☑ done (5b) |
 | `e2e/header.spec.ts` | 2 | `e2e/header.spec.ts` | 5 | ☑ done (5c; one npm request: `@gridwise/angular` has no old package name whose downloads React adds) |
@@ -624,6 +627,7 @@ Phase 1 adds Angular-only specs: `e2e/docs-shell.spec.ts`, `e2e/repro-template.s
 | `apps/docs/src/examples/FillHandle.tsx` | `projects/docs/src/app/examples/fill-handle.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/Filtering.tsx` | `projects/docs/src/app/examples/filtering.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/FitColumns.tsx` | `projects/docs/src/app/examples/fit-columns.ts` | 5 | ☑ done (5a) |
+| `apps/docs/src/examples/GridSize.tsx` | `projects/docs/src/app/examples/grid-size.ts` | 5 | ☑ done |
 | `apps/docs/src/examples/GroupPanelSizes.tsx` | `projects/docs/src/app/examples/group-panel-sizes.ts` | 5 | ☑ done (5b) |
 | `apps/docs/src/examples/GroupedColumns.tsx` | `projects/docs/src/app/examples/grouped-columns.ts` | 5 | ☑ done (5a) |
 | `apps/docs/src/examples/HeaderMenu.tsx` | `projects/docs/src/app/examples/header-menu.ts` | 5 | ☑ done (5a) |

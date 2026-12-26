@@ -52,6 +52,7 @@ import {
   getCopyValue,
   getExportValue,
   groupInsertIndex,
+  innerWidth,
   isServerNode,
   mergeBounds,
   parseConfig,
@@ -108,6 +109,14 @@ function sumSizes<TData extends RowData>(cols: GridColumn<TData>[]): number {
 }
 
 /**
+ * Angular: `<gw-data-grid>` is an element between the app's container and the grid's root. A percentage is relative to
+ * the container, so the element takes it and the root fills the element; any other size is the root's own.
+ */
+const isRelative = (size: number | string): size is string => typeof size === 'string' && size.includes('%');
+const hostSize = (size: number | string): string => (isRelative(size) ? size : 'auto');
+const rootSize = (size: number | string): string => (typeof size === 'number' ? `${size}px` : isRelative(size) ? '100%' : size);
+
+/**
  * Footer row count. In tree mode the visible rows (including folder rows and
  * excluding collapsed ones) don't compare with the data length, so count the
  * whole filtered tree against the whole tree instead.
@@ -147,6 +156,9 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
     // `aria-label` names the grid element inside; the host carries no label and no role.
     '[attr.aria-label]': 'null',
     style: 'display: block',
+    // Read by the rule for `gw-data-grid` in styles.css.
+    '[style.--dg-host-width]': 'width() == null ? "var(--dg-host-fill)" : hostSize(widthValue())',
+    '[style.--dg-host-height]': 'hostSize(heightValue())',
   },
   template: `
     <div
@@ -207,6 +219,7 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
           (focus)="onScrollFocus($event)"
           class="relative min-w-0 flex-1 overflow-auto outline-none"
           style="overflow-anchor: none"
+          [style.scrollbar-gutter]="fitColumns() ? 'stable' : null"
         >
           <ng-template #headerTpl><div gw-header></div></ng-template>
           @if (pinnedTopCount()) {
@@ -320,6 +333,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   readonly overscan = input<DataGridProps<TData>['overscan']>();
   readonly columnOverscan = input<DataGridProps<TData>['columnOverscan']>();
   readonly height = input<DataGridProps<TData>['height']>();
+  readonly width = input<DataGridProps<TData>['width']>();
   readonly fitColumns = input<DataGridProps<TData>['fitColumns']>();
   readonly defaultColumn = input<DataGridProps<TData>['defaultColumn']>();
   readonly selectionMode = input<DataGridProps<TData>['selectionMode']>();
@@ -460,6 +474,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     overscan: this.overscan(),
     columnOverscan: this.columnOverscan(),
     height: this.height(),
+    width: this.width(),
     fitColumns: this.fitColumns(),
     defaultColumn: this.defaultColumn(),
     selectionMode: this.selectionMode(),
@@ -517,7 +532,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   private readonly floatingFiltersValue = computed(() => this.floatingFilters() ?? false);
   private readonly copyHeadersValue = computed(() => this.copyHeaders() ?? false);
   protected readonly classNamesValue = computed(() => this.classNames() ?? {});
-  private readonly heightValue = computed(() => this.height() ?? 480);
+  protected readonly heightValue = computed(() => this.height() ?? 480);
+  protected readonly widthValue = computed(() => this.width() ?? '100%');
   private readonly isRtl = computed(() => this.dir() === 'rtl');
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
@@ -560,9 +576,10 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly rowHeightValue = computed(() => this.rowHeight() ?? this.resolvedTheme().density[this.density()].rowHeight);
   private readonly headerHeight = computed(() => this.resolvedTheme().density[this.density()].headerHeight);
   protected readonly rootStyle = computed(() => {
-    const h = this.heightValue();
-    return { ...this.cssVars(), height: typeof h === 'number' ? `${h}px` : h };
+    // border-box: the root has a border, and an app without a CSS reset would make '100%' overflow by 2px.
+    return { ...this.cssVars(), height: rootSize(this.heightValue()), width: rootSize(this.widthValue()), 'box-sizing': 'border-box' };
   });
+  protected readonly hostSize = hostSize;
 
   /* -------------------------------- layout ------------------------------- */
 
@@ -967,7 +984,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   // `record` adds an undo step (menu, ref); automatic fits (`fitColumns`) don't.
   private fitToWidth(record: boolean): void {
     const table = this.grid.table;
-    const width = this.scrollEl()?.clientWidth;
+    const el = this.scrollEl();
+    const width = el ? innerWidth(el) : 0;
     if (!width) return;
     let available = width;
     const fit: { id: string; size: number; minSize?: number; maxSize?: number }[] = [];
@@ -1598,6 +1616,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     });
 
     // Fit once the stored layout is read, then again when the grid's width or the visible columns change.
+    // The template keeps the vertical scrollbar's room while `fitColumns` is on (`scrollbar-gutter`): when rows and columns
+    // both only just overflow, each scrollbar would make the other appear and disappear, and refit the columns every frame.
     effect((onCleanup) => {
       const el = this.scrollEl();
       const fitColumns = !!this.fitColumns();
@@ -1605,10 +1625,11 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       this.visibleLeafKey();
       if (!fitColumns || !hydrated || !el || !this.browser) return;
       untracked(() => this.fitToWidth(false));
-      let last = el.clientWidth;
+      let last = innerWidth(el);
       const observer = new ResizeObserver(() => {
-        if (el.clientWidth === last) return;
-        last = el.clientWidth;
+        const width = innerWidth(el);
+        if (width === last) return;
+        last = width;
         this.fitToWidth(false);
       });
       observer.observe(el);
