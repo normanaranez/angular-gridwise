@@ -327,3 +327,9 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 - **The logic is in `@gridwise/core` 0.3.0** (its D16–D19): local dates in copies, CSV and Excel; copying follows `meta.exportValue`; `min` and `max` of dates.
 - **The three searches ignore accents** (quick search, set filter list, column list) through core's `toSearchText`. Column text filters still tell accents apart, because servers copy their semantics.
 - **The tree column's `exportValue` is marked `exportOnly`**, so a copied name doesn't get the indentation that exports have.
+
+## Continuing a series (user, 2026-12-26)
+
+- **`fillHandle` takes `'series'`**; `true` still copies, so nothing changes on upgrade. The rules are in `@gridwise/core` 0.4.0 (its D20).
+- **`Mod+D` always copies**, as in Excel.
+- **The headless size limit moved from 50 kB to 52 kB** (measured 50.27 kB, rounded up, plus 1 kB): the series rules come with cell editing.

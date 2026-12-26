@@ -553,7 +553,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/EditingDataModes.test.tsx` | 6 | `projects/datagrid/tests/components/EditingDataModes.spec.ts` | 4d | ☑ 6 of 6 (`patch`) |
 | `tests/components/EditingReviewFixes.test.tsx` | 9 | `projects/datagrid/tests/components/EditingReviewFixes.spec.ts` | 4d | ☑ 9 of 9 (`patch`) |
 | `tests/components/ExternalControls.test.tsx` | 8 | `projects/datagrid/tests/components/ExternalControls.spec.ts` | 4b | ☑ done (`patch`) |
-| `tests/components/FillHandle.test.tsx` | 18 | `projects/datagrid/tests/components/FillHandle.spec.ts` | 4d | ☑ 18 of 18 (`patch`). Angular-only: `e2e/fill-handle.spec.ts` (real pointer) |
+| `tests/components/FillHandle.test.tsx` | 25 | `projects/datagrid/tests/components/FillHandle.spec.ts` | 4d | ☑ 25 of 25 (`patch`). Angular-only: `e2e/fill-handle.spec.ts` (real pointer) |
 | `tests/components/FitColumns.test.tsx` | 7 | `projects/datagrid/tests/components/FitColumns.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/HeadlessHistory.test.tsx` | 3 | `projects/datagrid/tests/components/HeadlessHistory.spec.ts` | 4a | ☑ done |
 | `tests/components/InfiniteCursor.test.tsx` | 1 | `projects/datagrid/tests/components/InfiniteCursor.spec.ts` | 4a | ☑ done |

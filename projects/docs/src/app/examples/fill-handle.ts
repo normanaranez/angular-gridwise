@@ -26,13 +26,14 @@ const initial: Task[] = Array.from({ length: 14 }, (_, i) => ({
 }));
 
 // Select a cell (or a block), then drag the small square at its corner down or across to copy it.
+// 'series' makes numbers and dates go on: select the hours 2 and 3 and drag to get 4, 5, 6.
 // Ctrl/Cmd+D fills the selection down from its first row. Ctrl/Cmd+Z undoes a whole fill.
 @Component({
   selector: 'gw-ex-fill-handle',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `
-    <gw-data-grid [columns]="columns" [data]="rows()" [getRowId]="getRowId" [height]="420" [fillHandle]="true"
+    <gw-data-grid [columns]="columns" [data]="rows()" [getRowId]="getRowId" [height]="420" fillHandle="series"
       [onCellsEdit]="onCellsEdit" [toolbarControls]="toolbarControls" [sidebar]="sidebar" />
   `,
 })

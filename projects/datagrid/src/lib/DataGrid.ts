@@ -1436,7 +1436,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   private readonly fill = injectFillHandle<TData>(() => ({
     table: this.grid.table,
     editing: this.grid.editing as EditingInternal<TData>,
-    enabled: !!this.fillHandle(),
+    mode: this.fillHandle(),
   }));
   private readonly rowDragUi = injectRowDrag<TData>(() => {
     const grid = this.grid;
