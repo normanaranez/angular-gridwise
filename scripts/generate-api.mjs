@@ -12,13 +12,21 @@ import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const libSrc = resolve(root, 'projects/datagrid/src/lib');
-const TYPE_FILES = ['types.ts', 'theme/tokens.ts', 'core/useDataGrid.ts', 'features/i18n/locales/en.ts', 'features/filter/filterFns.ts'];
+// Shared logic lives in @gridwise/core; its published declarations keep the JSDoc.
+const coreTypes = resolve(root, 'projects/datagrid/node_modules/@gridwise/core/dist/types');
+const TYPE_FILES = [
+  resolve(libSrc, 'types.ts'),
+  resolve(coreTypes, 'theme/tokens.d.ts'),
+  resolve(libSrc, 'core/useDataGrid.ts'),
+  resolve(coreTypes, 'features/i18n/locales/en.d.ts'),
+  resolve(coreTypes, 'features/filter/filterFns.d.ts'),
+];
 export const API_JSON = resolve(root, 'projects/docs/src/generated/api.json');
 
 const print = (node, sf) => node.getText(sf).replace(/\s+/g, ' ');
 
 export function generateApi() {
-  const files = [...TYPE_FILES, 'DataGrid.ts'].map((f) => resolve(libSrc, f));
+  const files = [...TYPE_FILES, resolve(libSrc, 'DataGrid.ts')];
   const program = ts.createProgram(files, {
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.ESNext,

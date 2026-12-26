@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { injectGridUi } from '../../../components/GridContext';
-import type { TextFilterOp, TextFilterValue } from '../filterFns';
+import type { TextFilterOp, TextFilterValue } from '@gridwise/core';
 import { Field, inputClass } from './shared';
 
 @Component({

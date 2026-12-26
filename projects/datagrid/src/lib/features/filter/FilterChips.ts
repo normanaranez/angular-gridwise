@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { injectGridUi } from '../../components/GridContext';
 import { Icon } from '../../components/Icons';
-import { isColumnFilterValue, type ColumnFilterValue } from './filterFns';
-import type { GridLocale } from '../i18n/locales/en';
+import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
 
 export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
   switch (v.kind) {

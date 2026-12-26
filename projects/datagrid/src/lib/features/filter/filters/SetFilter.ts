@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, linkedSignal, output, PLATFORM_ID, signal, untracked } from '@angular/core';
 import { injectGridUi } from '../../../components/GridContext';
-import type { SetFilterValue } from '../filterFns';
+import type { SetFilterValue } from '@gridwise/core';
 import { inputClass } from './shared';
 
 /** Distinct values: an array (client data) or a loader (server data). */

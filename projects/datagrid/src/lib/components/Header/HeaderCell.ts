@@ -8,7 +8,7 @@ import { Icon } from '../Icons';
 import { HeaderMenu } from './HeaderMenu';
 import { Popover } from '../Menu/Popover';
 import { ColumnDndContext } from '../../features/dnd/HeaderDndContext';
-import { getLeafIds, type ColumnNode } from '../../core/columnTree';
+import { getLeafIds, type ColumnNode } from '@gridwise/core';
 import { ColumnFilter } from '../../features/filter/ColumnFilter';
 import { isSystemColumn } from '../../core/columns';
 

@@ -30,11 +30,11 @@
               }
             ],
             "allowedNonPeerDependencies": [
+              "@gridwise/core",
               "@tanstack/angular-hotkeys",
               "@tanstack/angular-pacer",
               "@tanstack/angular-table",
-              "@tanstack/angular-virtual",
-              "write-excel-file"
+              "@tanstack/angular-virtual"
             ]
           },
           "configurations": {

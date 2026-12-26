@@ -1,0 +1,13 @@
+diff --git a/react b/angular
+index 05e1891..c9c2229 100644
+--- a/react
++++ b/angular
+@@ -28,7 +28,7 @@ import {
+ } from '@tanstack/angular-table';
+ import type { GridColumnMeta } from '../types';
+ import { serverGroupExpandingFeature } from '../features/grouping/toggleGroup';
+-import { isColumnFilterValue, matchFilter, matchGlobal } from '../features/filter/filterFns';
++import { isColumnFilterValue, matchFilter, matchGlobal } from '@gridwise/core';
+ 
+ /**
+  * Value-agnostic filter function: the filter value carries its own `kind`, so

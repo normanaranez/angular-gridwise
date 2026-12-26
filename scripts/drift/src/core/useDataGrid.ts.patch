@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 1f69c01..5e14022 100644
+index 1f69c01..b0509ed 100644
 --- a/react
 +++ b/angular
 @@ -1,9 +1,9 @@
@@ -24,44 +24,73 @@ index 1f69c01..5e14022 100644
    type RowData,
    type SortingState,
    type Updater,
-@@ -49,27 +48,27 @@ import {
+@@ -39,37 +38,45 @@ import {
+   type ColumnInfo,
+ } from './columns';
+ import {
++  CONFIG_VERSION,
++  countSelected,
++  createOverlayStore,
+   getLeafIds,
+   getPinSide,
+   getRootId,
+   indexTree,
++  isFilterEmpty,
++  isServerGroupOpen,
++  isServerNode,
++  mergeBounds,
++  mergeLocale,
+   moveColumn as moveColumnInTree,
+   orderTree,
+   pinColumn as pinColumnInTree,
++  sanitizeConfig,
++  setRowsSelected,
++  setTreeRowSelected,
++  stableStringify,
++  treeCheckState,
++  valuesEqual,
++  type ColumnFilterValue,
    type ColumnNode,
- } from './columnTree';
- import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
+-} from './columnTree';
+-import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
 -import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 -import { useViews, type ViewsApi } from '../features/persistence/views';
 -import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
 -import { useRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
++  type ConfigDefaults,
++  type GridLocale,
++  type OverlayEntry,
++} from '@gridwise/core';
 +import { injectGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 +import { injectViews, type ViewsApi } from '../features/persistence/views';
 +import { injectInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
-+import { injectRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
++import { injectRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
  import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
 -import { useServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
-+import { injectServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
- import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
+-import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
 -import { useWarnOnce } from './warnOnce';
-+import { injectWarnOnce } from './warnOnce';
- import { mergeLocale } from '../features/i18n/LocaleProvider';
- import type { GridLocale } from '../features/i18n/locales/en';
- import { isFilterEmpty } from '../features/filter/filterFns';
+-import { mergeLocale } from '../features/i18n/LocaleProvider';
+-import type { GridLocale } from '../features/i18n/locales/en';
+-import { isFilterEmpty } from '../features/filter/filterFns';
 -import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData';
+-import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
++import { injectServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
++import { injectWarnOnce } from './warnOnce';
 +import { injectTreeColumns, injectTreeModel, type TreeState } from '../features/tree/useTreeData';
- import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
  import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
- import type { ColumnFilterValue } from '../features/filter/filterFns';
- import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
+-import type { ColumnFilterValue } from '../features/filter/filterFns';
+-import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 -import { useCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
+-import { mergeBounds } from '../features/range/useCellRange';
+-import { valuesEqual } from '../features/editing/parse';
 +import { injectCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
- import { mergeBounds } from '../features/range/useCellRange';
- import { valuesEqual } from '../features/editing/parse';
  
 -/** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
 +/** Props only the styled `<DataGrid>` reads: with `injectDataGrid` you render (and size, and wire up) your own markup. */
  export type DataGridUiProps =
    | 'theme'
    | 'colorMode'
-@@ -103,7 +102,7 @@ export type DataGridUiProps =
+@@ -103,7 +110,7 @@ export type DataGridUiProps =
    | 'detailExpandMode'
    | 'onDetailExpandedChange';
  
@@ -70,7 +99,7 @@ index 1f69c01..5e14022 100644
    /** Display-only columns prepended and pinned to the start (e.g. the checkbox column). */
    systemColumns?: GridColumnDef<TData>[];
  };
-@@ -173,10 +172,10 @@ export interface GridActions {
+@@ -173,10 +180,10 @@ export interface GridActions {
    resetColumns: () => void;
  }
  
@@ -83,7 +112,7 @@ index 1f69c01..5e14022 100644
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -227,188 +226,203 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -227,188 +234,203 @@ export interface DataGridInstance<TData extends RowData> {
    views: ViewsApi;
    /** The UI text in use: English merged with the `locale` option. */
    locale: GridLocale;
@@ -418,7 +447,7 @@ index 1f69c01..5e14022 100644
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -426,17 +440,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -426,17 +448,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -439,7 +468,7 @@ index 1f69c01..5e14022 100644
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,332 +458,339 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -444,332 +466,339 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -1042,7 +1071,7 @@ index 1f69c01..5e14022 100644
      const set = new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds);
      const has = (id: string) => (state.mode === 'all' ? !set.has(id) : set.has(id));
      const t = treeStateRef.current;
-@@ -779,12 +800,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -779,12 +808,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      const out: TData[] = [];
      for (const r of leafByIdRef.current.values()) if (has(r.id)) out.push(r.original);
      return out;
@@ -1059,7 +1088,7 @@ index 1f69c01..5e14022 100644
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,90 +812,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -792,90 +820,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1234,7 +1263,7 @@ index 1f69c01..5e14022 100644
      getRow: getAnyRow,
      getSourceRow: (id) => {
        const t = treeStateRef.current;
-@@ -885,21 +916,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -885,21 +924,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        }
        const server = serverGroupsRef.current;
        if (server) return { row: server.loadedRows().find((r, i) => getRowId(r, i) === id), gone: false };
@@ -1263,7 +1292,7 @@ index 1f69c01..5e14022 100644
        // Same column positions as copy: range indexes without the system columns.
        const ordered = Object.entries(table.getCellSelectionColumnIndexes()).sort((x, y) => x[1] - y[1]);
        const data = ordered.filter(([id]) => !isSystemColumn(id));
-@@ -922,306 +953,357 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -922,306 +961,357 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,

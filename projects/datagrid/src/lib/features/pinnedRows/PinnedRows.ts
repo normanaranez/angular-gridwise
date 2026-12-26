@@ -3,7 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FlexRender, injectTable, tableFeatures, type ColumnDef, type RowData } from '@tanstack/angular-table';
 import type { GridColumn } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
-import { formatValue } from '../../core/format';
+import { formatValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 
 const justify = { left: 'justify-start', center: 'justify-center', right: 'justify-end' } as const;

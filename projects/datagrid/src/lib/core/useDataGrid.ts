@@ -38,35 +38,43 @@ import {
   type ColumnInfo,
 } from './columns';
 import {
+  CONFIG_VERSION,
+  countSelected,
+  createOverlayStore,
   getLeafIds,
   getPinSide,
   getRootId,
   indexTree,
+  isFilterEmpty,
+  isServerGroupOpen,
+  isServerNode,
+  mergeBounds,
+  mergeLocale,
   moveColumn as moveColumnInTree,
   orderTree,
   pinColumn as pinColumnInTree,
+  sanitizeConfig,
+  setRowsSelected,
+  setTreeRowSelected,
+  stableStringify,
+  treeCheckState,
+  valuesEqual,
+  type ColumnFilterValue,
   type ColumnNode,
-} from './columnTree';
-import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
+  type ConfigDefaults,
+  type GridLocale,
+  type OverlayEntry,
+} from '@gridwise/core';
 import { injectGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 import { injectViews, type ViewsApi } from '../features/persistence/views';
 import { injectInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
-import { injectRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
+import { injectRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
 import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
 import { injectServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
-import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
 import { injectWarnOnce } from './warnOnce';
-import { mergeLocale } from '../features/i18n/LocaleProvider';
-import type { GridLocale } from '../features/i18n/locales/en';
-import { isFilterEmpty } from '../features/filter/filterFns';
 import { injectTreeColumns, injectTreeModel, type TreeState } from '../features/tree/useTreeData';
-import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
 import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
-import type { ColumnFilterValue } from '../features/filter/filterFns';
-import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 import { injectCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
-import { mergeBounds } from '../features/range/useCellRange';
-import { valuesEqual } from '../features/editing/parse';
 
 /** Props only the styled `<DataGrid>` reads: with `injectDataGrid` you render (and size, and wire up) your own markup. */
 export type DataGridUiProps =

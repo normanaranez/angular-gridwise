@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 4b6e337..d907602 100644
+index 4b6e337..c09b81c 100644
 --- a/react
 +++ b/angular
-@@ -1,10 +1,11 @@
+@@ -1,12 +1,11 @@
 -'use client';
 -import type { RowData } from '@tanstack/angular-table';
 +import { NgTemplateOutlet } from '@angular/common';
@@ -10,15 +10,18 @@ index 4b6e337..d907602 100644
 +import { flexRenderComponent, type RowData } from '@tanstack/angular-table';
  import type { GridColumnDef, GridRow, TreeDataCommonOptions } from '../../types';
  import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
- import { aggregate } from '../grouping/aggregations';
+-import { aggregate } from '../grouping/aggregations';
 -import { useGridUi } from '../../components/GridContext';
 -import { IconChevronDown, IconChevronRight } from '../../components/Icons';
+-import { leafDescendantsOf, TREE_COLUMN_ID, type TreeModel } from './treeData';
+-import { SET_LEAF_READER } from '../editing/overlay';
++import { aggregate, leafDescendantsOf, SET_LEAF_READER, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
 +import { injectGridUi } from '../../components/GridContext';
 +import { Icon } from '../../components/Icons';
- import { leafDescendantsOf, TREE_COLUMN_ID, type TreeModel } from './treeData';
- import { SET_LEAF_READER } from '../editing/overlay';
  
-@@ -63,46 +64,61 @@ export function wrapColumnsForTree<TData extends RowData>(
+ /** Mutable holder so column accessors always read the latest tree. */
+ export interface TreeRef<TData> {
+@@ -63,46 +62,61 @@ export function wrapColumnsForTree<TData extends RowData>(
    return defs.map((def) => wrap(asShape(def)) as unknown as GridColumnDef<TData>);
  }
  
@@ -115,7 +118,7 @@ index 4b6e337..d907602 100644
  }
  
  /** The automatic tree column: indentation, expand button and the row's label. */
-@@ -118,9 +134,8 @@ export function createTreeColumn<TData extends RowData>(
+@@ -118,9 +132,8 @@ export function createTreeColumn<TData extends RowData>(
      accessorFn: (row: TData) => labelOf(row),
      size: getOptions()?.size ?? 260,
      minSize: getOptions()?.minSize ?? 120,

@@ -1,10 +1,19 @@
 import { computed, effect, untracked, type Signal } from '@angular/core';
 import type { ExpandedState, RowData } from '@tanstack/angular-table';
 import type { FilterItem, GridColumnDef, TreeDataOptions } from '../../types';
-import type { GridLocale } from '../i18n/locales/en';
+import {
+  buildTree,
+  defaultExpandedIds,
+  filterTree,
+  isColumnFilterValue,
+  matchFilter,
+  matchGlobal,
+  type GridLocale,
+  type TreeModel,
+  type TreeSource,
+  type VisibleTree,
+} from '@gridwise/core';
 import { asShape, resolveColumnId, type ColumnDefShape } from '../../core/columns';
-import { isColumnFilterValue, matchFilter, matchGlobal } from '../filter/filterFns';
-import { buildTree, defaultExpandedIds, filterTree, type TreeModel, type TreeSource, type VisibleTree } from './treeData';
 import { createTreeColumn, wrapColumnsForTree, type TreeRef } from './treeColumns';
 
 type TreeKind = 'path' | 'children' | 'parentId';

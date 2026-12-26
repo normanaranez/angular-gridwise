@@ -7,9 +7,8 @@ import type { ExpandedState } from '@tanstack/angular-table';
 import { Icon } from '../../src/lib/components/Icons';
 import { GRID_UI, injectGridUi } from '../../src/lib/components/GridContext';
 import { createTreeColumn, TreeCell, wrapColumnsForTree, type TreeRef } from '../../src/lib/features/tree/treeColumns';
-import { buildTree, TREE_COLUMN_ID, type TreeModel } from '../../src/lib/features/tree/treeData';
+import { buildTree, en, TREE_COLUMN_ID, type TreeModel } from '@gridwise/core';
 import { injectTreeColumns, injectTreeModel } from '../../src/lib/features/tree/useTreeData';
-import { en } from '../../src/lib/features/i18n/locales/en';
 import type { GridColumnDef, GridRow, TreeDataOptions } from '../../src/lib';
 import { act, renderHook } from '../helpers/renderHook';
 

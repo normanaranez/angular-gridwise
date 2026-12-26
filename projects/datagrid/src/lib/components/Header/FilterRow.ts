@@ -4,7 +4,7 @@ import type { RowData } from '@tanstack/angular-table';
 import type { GridColumn } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter';
-import { isColumnFilterValue, type ColumnFilterValue } from '../../features/filter/filterFns';
+import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { Icon } from '../Icons';
 

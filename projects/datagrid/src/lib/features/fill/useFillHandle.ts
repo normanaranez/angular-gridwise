@@ -2,7 +2,7 @@ import { computed, DestroyRef, inject, signal, untracked, type Signal } from '@a
 import type { AngularTable, RowData } from '@tanstack/angular-table';
 import type { GridFeatures } from '../../core/features';
 import type { EditingInternal } from '../editing/useCellEditing';
-import { fillTarget, type FillBounds } from './planFill';
+import { fillTarget, type FillBounds } from '@gridwise/core';
 
 /**
  * The fill handle (React's `useFillHandle`).

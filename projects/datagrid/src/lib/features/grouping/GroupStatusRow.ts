@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, PLATFORM_ID, untracked } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import { injectGridUi } from '../../components/GridContext';
-import type { ServerNode } from './serverGroups';
+import type { ServerNode } from '@gridwise/core';
 
 /**
  * The last row of a server group level: loading skeleton, or an error with Retry. When it

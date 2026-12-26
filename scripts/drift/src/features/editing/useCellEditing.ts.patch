@@ -1,15 +1,46 @@
 diff --git a/react b/angular
-index f2fd2cf..88e823e 100644
+index f2fd2cf..93ddde4 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,4 @@
+@@ -1,18 +1,27 @@
 -'use client';
 -import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 +import { DestroyRef, effect, inject, signal, untracked } from '@angular/core';
  import type { RowData } from '@tanstack/angular-table';
  import type { CellEditParams, EditMove, GridEditingApi, GridRow } from '../../types';
  import type { ColumnInfo } from '../../core/columns';
-@@ -127,57 +126,63 @@ export interface UseCellEditingArgs<TData extends RowData> {
+ import { isSystemColumn } from '../../core/columns';
+-import type { GridLocale } from '../i18n/locales/en';
+-import { TREE_COLUMN_ID } from '../tree/treeData';
+-import type { OverlayStore, OverlayEntry } from './overlay';
+-import { createEditHistory, type EditHistoryEntry } from './editHistory';
+-import { planPaste } from './pastePlan';
+-import { planFill, type FillBounds } from '../fill/planFill';
+-import { parseTsv } from '../range/clipboard';
++import {
++  createEditHistory,
++  editorText,
++  emptyValue,
++  parseEditValue,
++  parseTsv,
++  planFill,
++  planPaste,
++  resolveEditor,
++  TREE_COLUMN_ID,
++  valuesEqual,
++  type EditHistoryEntry,
++  type FillBounds,
++  type GridLocale,
++  type OverlayEntry,
++  type OverlayStore,
++} from '@gridwise/core';
+ import type { CellSelectionBounds } from '@tanstack/angular-table';
+-import { editorText, emptyValue, parseEditValue, resolveEditor, valuesEqual, type EditorKind } from './parse';
++import type { EditorKind } from './editorKind';
+ 
+ type CellRef = { rowId: string; columnId: string };
+ export interface BatchResult<TData> {
+@@ -127,57 +136,63 @@ export interface UseCellEditingArgs<TData extends RowData> {
  }
  
  const HISTORY_LIMIT = 50;
@@ -101,7 +132,7 @@ index f2fd2cf..88e823e 100644
        const a = argsRef.current;
        const tokens = edits.map((e) => {
          const token = ++tokenCounter.current;
-@@ -230,7 +235,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -230,7 +245,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          }
          if (error === null) return;
          if (!isLatest) return;
@@ -110,7 +141,7 @@ index f2fd2cf..88e823e 100644
          setErrors((errors) => errors.set(key, message));
        };
        const markSaving = (i: number) => {
-@@ -253,7 +258,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -253,7 +268,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        const useBatch = !!a.onCellsEdit && (edits.length > 1 || edits[0]?.source !== 'editor');
        let announcedSaving = false;
        const saving = () => {
@@ -119,7 +150,7 @@ index f2fd2cf..88e823e 100644
          announcedSaving = true;
        };
  
-@@ -296,7 +301,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -296,7 +311,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        }
        if (failed.length) {
          const first = failed[0] as CellEditParams<TData>;
@@ -128,7 +159,7 @@ index f2fd2cf..88e823e 100644
        }
        if (step && failed.length) {
          if (saved.length) history.keepOnly(step.id, saved);
-@@ -305,12 +310,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -305,12 +320,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        const result = { saved, failed };
        batchListener.current?.(edits, result, recordHistory);
        return result;
@@ -143,7 +174,7 @@ index f2fd2cf..88e823e 100644
        const a = argsRef.current;
        const ordered = direction === 'undo' ? [...step.edits].reverse() : step.edits;
        const params = ordered.flatMap((e): CellEditParams<TData>[] => {
-@@ -323,17 +325,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -323,17 +335,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        void applyBatch(params, false).then((r) => {
          if (r.failed.length) history.restoreFailed(step, r.failed, direction, epoch);
        });
@@ -163,7 +194,7 @@ index f2fd2cf..88e823e 100644
        const isGone = (id: string) => {
          const a = argsRef.current;
          return !a.getRow(id) && !!a.getSourceRow?.(id).gone;
-@@ -348,12 +347,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -348,12 +357,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return { ...step, edits: live };
        }
        return undefined;
@@ -178,7 +209,7 @@ index f2fd2cf..88e823e 100644
      const config = argsRef.current.configHistory;
      for (;;) {
        const editSeq = history.peekUndoSeq();
-@@ -369,9 +366,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -369,9 +376,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -190,7 +221,7 @@ index f2fd2cf..88e823e 100644
      const config = argsRef.current.configHistory;
      for (;;) {
        const editSeq = history.peekRedoSeq();
-@@ -386,14 +383,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -386,14 +393,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          return;
        }
      }
@@ -207,7 +238,7 @@ index f2fd2cf..88e823e 100644
        rowId: string,
        columnId: string,
        source: CellEditParams<TData>['source'],
-@@ -405,7 +401,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -405,7 +411,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        const editor = resolveEditor(meta);
        const draft = stateRef.current.drafts.get(keyOf(rowId, columnId));
        const oldValue = row.getValue(columnId);
@@ -216,7 +247,7 @@ index f2fd2cf..88e823e 100644
        if (untouched) return null;
        const read = store.readers.get(columnId);
        const parsed = TEXTUAL.has(editor)
-@@ -414,42 +410,38 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -414,42 +420,38 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
              meta,
              row: row.original,
              source: read ? read(row.original, row.index) : undefined,
@@ -272,7 +303,7 @@ index f2fd2cf..88e823e 100644
          const cells = [...s.drafts.keys()].map((k) => k.split('\u0000') as [string, string]);
          const edits: CellEditParams<TData>[] = [];
          // Validate every cell, so the user sees all that's wrong at once, then focus the first.
-@@ -481,39 +473,30 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -481,39 +483,30 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          if (r) void applyBatch([r], true);
        }
        if (moveFocus) moveHandler.current?.(move, from);
@@ -322,7 +353,7 @@ index f2fd2cf..88e823e 100644
            setState((st) => ({ ...st, active: { rowId, columnId } }));
            return;
          }
-@@ -522,7 +505,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -522,7 +515,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          if (stateRef.current.active) return;
        }
        const drafts = new Map<string, unknown>();
@@ -331,7 +362,7 @@ index f2fd2cf..88e823e 100644
          for (const id of a.columnIds) if (isEditable(row, id)) drafts.set(keyOf(rowId, id), draftFor(row, id, id === columnId ? initialText : undefined));
        } else {
          drafts.set(keyOf(rowId, columnId), draftFor(row, columnId, initialText));
-@@ -530,14 +513,11 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -530,14 +523,11 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        setState((st) => {
          const errors = new Map(st.errors);
          for (const k of drafts.keys()) errors.delete(k);
@@ -349,7 +380,7 @@ index f2fd2cf..88e823e 100644
        setState((s) => {
          const key = keyOf(rowId, columnId);
          if (!s.drafts.has(key)) return s;
-@@ -545,12 +525,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -545,12 +535,9 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          const errors = new Map(s.errors);
          errors.delete(key);
          return { ...s, drafts, errors };
@@ -364,7 +395,7 @@ index f2fd2cf..88e823e 100644
        const a = argsRef.current;
        const row = a.getRow(rowId);
        if (!row || !isEditable(row, columnId)) return;
-@@ -565,17 +542,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -565,17 +552,14 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        const message = a.getColumnInfo(columnId)?.meta.validate?.(newValue, row.original);
        if (message) {
          setErrors((errors) => errors.set(key, message));
@@ -385,7 +416,7 @@ index f2fd2cf..88e823e 100644
        const meta = argsRef.current.getColumnInfo(columnId)?.meta ?? {};
        const read = store.readers.get(columnId);
        const parsed = parseEditValue(text, {
-@@ -583,16 +557,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -583,16 +567,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          meta,
          row: row.original,
          source: read ? read(row.original, row.index) : undefined,
@@ -405,7 +436,7 @@ index f2fd2cf..88e823e 100644
        const ctx = argsRef.current.getRangeContext?.();
        if (!ctx) return;
        const plan = planPaste({
-@@ -617,12 +588,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -617,12 +598,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
          edits.push({ row: row.original, rowId: row.id, columnId, oldValue, newValue: parsed.value, source: 'paste' });
        }
        if (edits.length) void applyBatch(edits, true);
@@ -421,7 +452,7 @@ index f2fd2cf..88e823e 100644
      const ctx = argsRef.current.getRangeContext?.();
      if (!ctx) return;
      const b = ctx.bounds ?? (ctx.focused && { minRowIndex: ctx.focused.rowIndex, maxRowIndex: ctx.focused.rowIndex, minColumnIndex: ctx.focused.columnIndex, maxColumnIndex: ctx.focused.columnIndex });
-@@ -642,11 +611,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -642,11 +621,10 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        }
      }
      if (edits.length) void applyBatch(edits, true);
@@ -436,7 +467,7 @@ index f2fd2cf..88e823e 100644
        const ctx = argsRef.current.getRangeContext?.();
        if (!ctx) return null;
        let skipped = 0;
-@@ -678,7 +646,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -678,7 +656,7 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
            newValue = value;
          } else {
            // Another column: through text, parsed by that column's editor, as paste does.
@@ -445,7 +476,7 @@ index f2fd2cf..88e823e 100644
            if (!parsed) {
              skipped++;
              continue;
-@@ -691,16 +659,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -691,16 +669,13 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
        }
        if (edits.length) {
          void applyBatch(edits, true);
@@ -466,7 +497,7 @@ index f2fd2cf..88e823e 100644
      const ctx = argsRef.current.getRangeContext?.();
      if (!ctx) return null;
      if (ctx.bounds && ctx.bounds.maxRowIndex > ctx.bounds.minRowIndex) {
-@@ -711,58 +676,77 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
+@@ -711,58 +686,77 @@ export function useCellEditing<TData extends RowData>(args: UseCellEditingArgs<T
      if (!f || f.rowIndex <= (ctx.firstRowIndex ?? 0)) return null;
      const above = { minRowIndex: f.rowIndex - 1, maxRowIndex: f.rowIndex - 1, minColumnIndex: f.columnIndex, maxColumnIndex: f.columnIndex };
      return fill(above, { ...above, maxRowIndex: f.rowIndex });

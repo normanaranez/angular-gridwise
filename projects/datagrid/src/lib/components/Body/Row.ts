@@ -5,7 +5,7 @@ import type { GridColumn, GridRow } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { Cell } from './Cell';
 import { DetailRow } from '../../features/detail/DetailRow';
-import { cellBgColor } from '../../core/format';
+import { cellBgColor } from '@gridwise/core';
 import type { EditingInternal } from '../../features/editing/useCellEditing';
 import { pageOffset } from '../rows';
 

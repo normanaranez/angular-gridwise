@@ -1,8 +1,7 @@
 // Angular-only: teardown behaviour React's useGridConfig.test doesn't pin (plan Review Focus 3).
 import { injectGridConfig } from '../../src/lib/features/persistence/useGridConfig';
-import { memoryStorageAdapter } from '../../src/lib/features/persistence/storageAdapters';
+import { createDefaultConfig, memoryStorageAdapter } from '@gridwise/core';
 import type { ConfigChangeMeta, GridConfig } from '../../src/lib';
-import { createDefaultConfig } from '../../src/lib/features/persistence/config';
 import { makeDefaults } from '../fixtures';
 import { act, renderHook } from '../helpers/renderHook';
 

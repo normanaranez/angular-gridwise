@@ -42,12 +42,33 @@ import type {
   SortItem,
 } from './types';
 import type { ViewsApi } from './features/persistence/views';
-import { parseConfig } from './features/persistence/config';
-import { resolveSidebarTabs } from './components/Sidebar/sidebarTabs';
+import {
+  buildExportHeaderRows,
+  countVisible,
+  defaultTheme,
+  exportCsv,
+  fitWidths,
+  formatValue,
+  getCopyValue,
+  getExportValue,
+  groupInsertIndex,
+  isServerNode,
+  mergeBounds,
+  parseConfig,
+  rangeToMatrix,
+  resolveHotkeys,
+  resolveSidebarTabs,
+  resolveTheme,
+  themeToCssVars,
+  toTsv,
+  TREE_COLUMN_ID,
+  writeClipboard,
+  type ExportTable,
+  type NavigationKey,
+} from '@gridwise/core';
 import type { TreeState } from './features/tree/useTreeData';
 import { injectDataGrid, type DataGridInstance } from './core/useDataGrid';
 import { isSystemColumn } from './core/columns';
-import { fitWidths } from './core/columnTree';
 import { GRID_UI, type GridUiContextValue } from './components/GridContext';
 import type { ColumnLayout } from './components/layout';
 import { ownElement } from './components/rows';
@@ -59,31 +80,19 @@ import { Toolbar } from './components/Toolbar/Toolbar';
 import { Pager } from './features/pagination/Pager';
 import { PinnedRows } from './features/pinnedRows/PinnedRows';
 import { GroupPanel } from './features/grouping/GroupPanel';
-import { groupInsertIndex } from './features/grouping/groupInsertIndex';
 import { ShortcutsDialog } from './components/Overlay/ShortcutsDialog';
 import { ColumnsSidebar } from './components/Sidebar/ColumnsSidebar';
 import { ColumnDndContext, GROUP_PANEL_ID, type DropRect } from './features/dnd/HeaderDndContext';
 import { CDK_DRAG_CONFIG, type DragDropConfig } from '@angular/cdk/drag-drop';
-import { countVisible } from './features/tree/treeData';
 import { injectGridVirtualizer } from './features/virtual/useGridVirtualizer';
-import { injectGridHotkeys, resolveHotkeys, type NavigationKey } from './features/hotkeys/useGridHotkeys';
+import { injectGridHotkeys } from './features/hotkeys/useGridHotkeys';
 import { toggleGroupRow } from './features/grouping/toggleGroup';
-import { TREE_COLUMN_ID } from './features/tree/treeData';
-import { mergeBounds, rangeToMatrix } from './features/range/useCellRange';
-import { toTsv, writeClipboard } from './features/range/clipboard';
-import { buildExportHeaderRows, getCopyValue, getExportValue } from './features/export/buildExportTable';
-import type { ExportTable } from './features/export/exportModel';
-import { exportCsv } from './features/export/exportCsv';
 import { injectThemeContext } from './theme/ThemeProvider';
-import { resolveTheme, themeToCssVars } from './theme/tokens';
-import { defaultTheme } from './theme/presets/default';
-import { isServerNode } from './features/grouping/serverGroups';
 import { injectRowDrag } from './features/rowDrag/useRowDrag';
 import { injectFillHandle } from './features/fill/useFillHandle';
 import { CellMenu, type CellMenuTarget } from './features/menu/CellMenu';
 import { createDragColumn } from './features/rowDrag/DragColumn';
 import { RowDragPreview } from './features/rowDrag/RowDragPreview';
-import { formatValue } from './core/format';
 import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
@@ -914,7 +923,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     const fileName = options.fileName ?? 'export';
     const includeHeaders = options.includeHeaders ?? true;
     if (options.format === 'xlsx') {
-      const { exportExcel } = await import('./features/export/exportExcel');
+      const { exportExcel } = await import('@gridwise/core/export-excel');
       await exportExcel(exportTable, fileName, includeHeaders);
     } else {
       exportCsv(exportTable, fileName, includeHeaders);

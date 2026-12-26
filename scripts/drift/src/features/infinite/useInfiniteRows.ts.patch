@@ -1,15 +1,18 @@
 diff --git a/react b/angular
-index 9124d5d..e0e71a4 100644
+index 9124d5d..0b0ae0e 100644
 --- a/react
 +++ b/angular
-@@ -1,5 +1,5 @@
+@@ -1,7 +1,7 @@
 -'use client';
 -import { useCallback, useEffect, useRef, useState } from 'react';
 +import { computed, effect, signal, untracked, inject, PLATFORM_ID } from '@angular/core';
 +import { isPlatformBrowser } from '@angular/common';
  import type { FetchPage, FilterItem, SortItem } from '../../types';
- import { sameCursor, stableStringify } from '../persistence/config';
+-import { sameCursor, stableStringify } from '../persistence/config';
++import { sameCursor, stableStringify } from '@gridwise/core';
  
+ export interface DataQuery {
+   sorting: SortItem[];
 @@ -36,7 +36,8 @@ export interface InfiniteRowsApi<TData> extends InfiniteRowsState<TData> {
   * time; when the query (sort/filter/search) changes the in-flight request is
   * aborted and loading restarts from the first page.
@@ -20,7 +23,7 @@ index 9124d5d..e0e71a4 100644
    fetchPage: FetchPage<TData> | undefined;
    pageSize: number;
    query: DataQuery;
-@@ -48,135 +49,146 @@ export function useInfiniteRows<TData>(options: {
+@@ -48,139 +49,145 @@ export function useInfiniteRows<TData>(options: {
    stuckCursorMessage: string;
    /** Pagination: load only this page, replacing the rows, instead of appending pages as the user scrolls. */
    paged?: { pageIndex: number };
@@ -277,4 +280,8 @@ index 9124d5d..e0e71a4 100644
 +    },
    };
  }
- 
+-
+-/** True when the last rendered row is within `threshold` rows of the end. */
+-export function isNearEnd(lastVisibleIndex: number, rowCount: number, threshold: number): boolean {
+-  return rowCount === 0 || lastVisibleIndex >= rowCount - 1 - threshold;
+-}

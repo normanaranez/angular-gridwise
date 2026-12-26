@@ -6,9 +6,15 @@ import { DateFilter } from './filters/DateFilter';
 import { NumberFilter } from './filters/NumberFilter';
 import { SetFilter, type SetFilterOptions } from './filters/SetFilter';
 import { TextFilter } from './filters/TextFilter';
-import type { ColumnFilterValue, DateFilterValue, NumberFilterValue, SetFilterValue, TextFilterValue } from './filterFns';
-import { isColumnFilterValue } from './filterFns';
-import { stableStringify } from '../persistence/config';
+import {
+  isColumnFilterValue,
+  stableStringify,
+  type ColumnFilterValue,
+  type DateFilterValue,
+  type NumberFilterValue,
+  type SetFilterValue,
+  type TextFilterValue,
+} from '@gridwise/core';
 
 export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
   if (meta?.filterType) return meta.filterType;

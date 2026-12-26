@@ -2,7 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, 
 import { FlexRender, type RowData } from '@tanstack/angular-table';
 import type { GridCell } from '../../types';
 import { injectGridUi } from '../GridContext';
-import { formatValue } from '../../core/format';
+import { formatValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { CellEditor } from '../../features/editing/CellEditor';
 import type { EditingInternal } from '../../features/editing/useCellEditing';

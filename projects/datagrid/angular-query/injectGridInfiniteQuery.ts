@@ -19,7 +19,7 @@ import type {
   SortItem,
 } from '../src/lib/types';
 import type { DataQuery } from '../src/lib/features/infinite/useInfiniteRows';
-import { stableStringify } from '../src/lib/features/persistence/config';
+import { stableStringify } from '@gridwise/core';
 
 /** Options for `injectGridInfiniteQuery`. */
 export interface InjectGridInfiniteQueryOptions<TData> {

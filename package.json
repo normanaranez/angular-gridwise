@@ -61,6 +61,7 @@
     "@size-limit/preset-small-lib": "^14.3.0",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/postcss": "^4.3.5",
+    "@gridwise/core": "^0.1.0",
     "@tanstack/angular-hotkeys": "^1.0.0",
     "@tanstack/angular-pacer": "^0.27.0",
     "@tanstack/angular-query": "^5.108.7",
@@ -86,7 +87,6 @@
     "typescript": "~6.0.2",
     "typescript-eslint": "8.72.2",
     "vitest": "^5.0.0",
-    "write-excel-file": "^4.1.17",
     "yaml": "^2.9.1",
     "zone.js": "^0.16.4"
   },

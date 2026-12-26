@@ -1,7 +1,7 @@
 import { act, renderHook } from '../helpers/renderHook';
 import { describe, expect, test, vi } from 'vitest';
 import { injectDataGrid, type InjectDataGridOptions } from '../../src/lib/core/useDataGrid';
-import { OVERLAY_ACCESSOR } from '../../src/lib/features/editing/overlay';
+import { OVERLAY_ACCESSOR } from '@gridwise/core';
 import type { EditingInternal } from '../../src/lib/features/editing/useCellEditing';
 import type { CellEditParams, GridColumnDef } from '../../src/lib/types';
 
