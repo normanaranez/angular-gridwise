@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 1.4.0
+
+### Minor Changes
+
+- [#33](https://github.com/normanaranez/angular-gridwise/pull/33) [`3da49da`](https://github.com/normanaranez/angular-gridwise/commit/3da49da18964a199cdac1c18af4221a7f5db9d19) Thanks [@normanaranez](https://github.com/normanaranez)! - `fillHandle="series"` continues a series of numbers or dates when the fill handle is dragged: `2, 3` gives `4, 5`. `fillHandle` on its own still copies.
+
 ## 1.3.0
 
 ### Minor Changes
