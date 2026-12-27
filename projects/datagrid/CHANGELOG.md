@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 1.6.0
+
+### Minor Changes
+
+- [#37](https://github.com/normanaranez/angular-gridwise/pull/37) [`1f99142`](https://github.com/normanaranez/angular-gridwise/commit/1f991423c043f6c6679fa7885c7793a60156d4fc) Thanks [@normanaranez](https://github.com/normanaranez)! - `showSelectionSummary` shows the average, count, minimum, maximum and sum of the selected cells below the grid, as in Excel. It is off by default.
+
 ## 1.5.0
 
 ### Minor Changes
