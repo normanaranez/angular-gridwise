@@ -18,7 +18,7 @@ export type { ThemeName } from '@gridwise/core';
 export { defaultDensity } from '@gridwise/core';
 export type { GridTokens, DensityTokens, ThemeOverrides } from '@gridwise/core';
 
-export { en } from '@gridwise/core';
+export { ar, de, en, es, fr, ja } from '@gridwise/core';
 export { mergeLocale } from '@gridwise/core';
 
 export { localStorageAdapter, sessionStorageAdapter, noopStorageAdapter, memoryStorageAdapter } from '@gridwise/core';

@@ -333,3 +333,10 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 - **`fillHandle` takes `'series'`**; `true` still copies, so nothing changes on upgrade. The rules are in `@gridwise/core` 0.4.0 (its D20).
 - **`Mod+D` always copies**, as in Excel.
 - **The headless size limit moved from 50 kB to 52 kB** (measured 50.27 kB, rounded up, plus 1 kB): the series rules come with cell editing.
+
+## Ready-made languages (user, 2026-12-27)
+
+- **`de`, `fr`, `es`, `ja` and `ar` are re-exported from `@gridwise/core` 0.5.0** (its D21), next to `en`, from the main and headless entries.
+- **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
+- **The sidebar's column grips say `sortable`** (`columnItemRoleDescription`), as in React; they said `draggable`.
+- **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.

@@ -42,7 +42,7 @@ const textAlign = { left: 'text-start', center: 'text-center', right: 'text-end'
     '[style.width.px]': 'header().getSize()',
     '[style.opacity]': 'keyboardDragging() ? 0.5 : 1',
     // dnd-kit's draggable attributes (React spreads them on every header but the system columns').
-    '[attr.aria-roledescription]': "draggable() ? 'sortable column header' : null",
+    '[attr.aria-roledescription]': "draggable() ? ui.grid.locale.columnHeaderRoleDescription : null",
     '[attr.aria-describedby]': 'draggable() ? dnd?.describedById : null',
     '[attr.aria-disabled]': 'draggable() ? dragDisabled() : null',
     '[style.font-weight]': "'var(--dg-header-font-weight)'",

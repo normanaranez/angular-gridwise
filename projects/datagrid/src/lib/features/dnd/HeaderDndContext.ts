@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import type { CdkDragDrop, CdkDragMove, CdkDragStart } from '@angular/cdk/drag-drop';
 import { GRID_UI } from '../../components/GridContext';
 import { isSystemColumn } from '../../core/columns';
+import type { GridLocale } from '@gridwise/core';
 
 /** What a drop list carries: the sibling ids it shows, in order. */
 export type ColumnDropData = string[];
@@ -59,9 +60,6 @@ export function injectDndRegion(instructionsText: () => string): { describedById
   return { describedById, announce: (text) => void (region.textContent = text) };
 }
 
-const INSTRUCTIONS =
-  'To pick up a column, press Space. Use the arrow keys to move it within its group, then press Space or Enter to drop it, or Escape to cancel.';
-
 /**
  * React's `ColumnDndContext` (dnd-kit) on Angular CDK: put `gwColumnDnd` on an `<ng-container>` around the header or
  * the sidebar tree. Draggable columns inject it.
@@ -86,7 +84,7 @@ export class ColumnDndContext {
   /** The keyboard drag in progress: the column picked up and the sibling it is over. */
   readonly keyboard = signal<{ id: string; over: string } | null>(null);
 
-  private readonly region = injectDndRegion(() => INSTRUCTIONS);
+  private readonly region = injectDndRegion(() => this.ui.grid.locale.columnDragInstructions);
   /** The id of the instructions element, for draggables' `aria-describedby`. */
   readonly describedById = this.region.describedById;
   /** Ends the Escape listener of the pointer drag in progress. */
@@ -112,6 +110,10 @@ export class ColumnDndContext {
     inject(DestroyRef).onDestroy(() => this.stopEscape?.());
   }
 
+  private get t(): GridLocale {
+    return untracked(() => this.ui.grid.locale);
+  }
+
   private label(id: string): string {
     return untracked(() => this.ui.grid.getLabel(id));
   }
@@ -123,7 +125,7 @@ export class ColumnDndContext {
   /* -------------------------------- pointer ------------------------------- */
 
   started(e: CdkDragStart): void {
-    this.announce(`Picked up column ${this.label(String(e.source.data))}.`);
+    this.announce(this.t.columnDragPickedUp(this.label(String(e.source.data))));
     const placeholder = e.source.getPlaceholderElement();
     this.startCenters = this.measureSiblings(String(e.source.data), placeholder);
     this.startScroll = [];
@@ -154,7 +156,7 @@ export class ColumnDndContext {
     const over = pointInside(untracked(this.panelEl), e.pointerPosition);
     if (over === untracked(this.overPanel)) return;
     this.overPanel.set(over);
-    if (over) this.announce(`Column ${this.label(String(e.source.data))} is over the group-by panel.`);
+    if (over) this.announce(this.t.columnDragOverGroupPanel(this.label(String(e.source.data))));
   }
 
   drop(e: CdkDragDrop<ColumnDropData>): void {
@@ -171,12 +173,12 @@ export class ColumnDndContext {
       // React's onDragEnd message, with the panel's id as its label (getLabel falls back to the id; flagged).
       // Angular: React says "at __group_panel__" (the panel has no label); the wording matches its drag-over message
       // (React finding, fixed with approval 2026-12-19).
-      this.announce(`Dropped column ${this.label(activeId)} on the group-by panel.`);
+      this.announce(this.t.columnDroppedOnGroupPanel(this.label(activeId)));
       untracked(() => this.onMove()(activeId, GROUP_PANEL_ID, rect));
       return;
     }
     if (cancelled) {
-      this.announce('Drop cancelled.');
+      this.announce(this.t.columnDropCancelled);
       return;
     }
     // Angular: CDK only sorts inside the column's own list (one per run of siblings per header row and pinned region).
@@ -185,16 +187,16 @@ export class ColumnDndContext {
     if (!e.isPointerOverContainer || e.container !== e.previousContainer) {
       const overId = this.closestSibling(activeId, e.distance);
       if (overId === null) {
-        this.announce('Drop cancelled.');
+        this.announce(this.t.columnDropCancelled);
         return;
       }
-      this.announce(`Dropped column ${this.label(activeId)} at ${this.label(overId)}.`);
+      this.announce(this.t.columnDropped(this.label(activeId), this.label(overId)));
       if (overId !== activeId) untracked(() => this.onMove()(activeId, overId, null));
       return;
     }
     const overId = e.container.data[e.currentIndex];
     if (overId === undefined) return;
-    this.announce(`Dropped column ${this.label(activeId)} at ${this.label(overId)}.`);
+    this.announce(this.t.columnDropped(this.label(activeId), this.label(overId)));
     if (overId === activeId) return;
     untracked(() => this.onMove()(activeId, overId, null));
   }
@@ -267,7 +269,7 @@ export class ColumnDndContext {
       if (disabled) return false;
       this.consume(e);
       this.keyboard.set({ id, over: id });
-      this.announce(`Picked up column ${this.label(id)}.`);
+      this.announce(this.t.columnDragPickedUp(this.label(id)));
       return true;
     }
     if (drag.id !== id) return false;
@@ -287,19 +289,19 @@ export class ColumnDndContext {
       // No sibling that way: the column stays over the last one it reached, as dnd-kit finds no droppable.
       if (over === undefined) return true;
       this.keyboard.set({ id, over });
-      this.announce(`Column ${this.label(id)} is over ${this.label(over)}.`);
+      this.announce(this.t.columnDragOver(this.label(id), this.label(over)));
       return true;
     }
     if (e.key === 'Escape') {
       this.consume(e);
       this.keyboard.set(null);
-      this.announce(`Moving column ${this.label(id)} was cancelled.`);
+      this.announce(this.t.columnDragCancelled(this.label(id)));
       return true;
     }
     if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
       this.consume(e);
       this.keyboard.set(null);
-      this.announce(`Dropped column ${this.label(id)} at ${this.label(drag.over)}.`);
+      this.announce(this.t.columnDropped(this.label(id), this.label(drag.over)));
       if (drag.over !== id) {
         const el = e.currentTarget as HTMLElement | null;
         untracked(() => this.onMove()(id, drag.over, null));
@@ -327,7 +329,7 @@ export class ColumnDndContext {
   cancel(id: string): void {
     if (untracked(this.keyboard)?.id !== id) return;
     this.keyboard.set(null);
-    this.announce(`Moving column ${this.label(id)} was cancelled.`);
+    this.announce(this.t.columnDragCancelled(this.label(id)));
   }
 
   private consume(e: KeyboardEvent): void {
