@@ -17,8 +17,9 @@ afterEach(() => vi.restoreAllMocks());
 
 it('exportExcel downloads an .xlsx workbook', async () => {
   let blob: Blob | undefined;
-  URL.createObjectURL = vi.fn((b: Blob) => ((blob = b), 'blob:x'));
-  URL.revokeObjectURL = vi.fn();
+  // Defined, not assigned: spec files share one environment, and another file's stub may be read-only.
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => ((blob = b), 'blob:x') });
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined });
   const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
     expect(this.download).toBe('people.xlsx');
   });
