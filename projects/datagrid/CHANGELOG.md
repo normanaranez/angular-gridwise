@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 1.8.0
+
+### Minor Changes
+
+- [#45](https://github.com/normanaranez/angular-gridwise/pull/45) [`44bcd93`](https://github.com/normanaranez/angular-gridwise/commit/44bcd93b8f0e6a554cfb57d3e24c9ceb45f0d504) Thanks [@normanaranez](https://github.com/normanaranez)! - `[dateFilterPresets]` chooses which presets date filters offer. Six are new: `yesterday`, `last30Days`, `lastMonth`, `thisQuarter`, `thisYear` and `lastYear`. Without it, users see the same three as before. On a server grid, offer only the presets the server knows. Also, chips and the floating filter row no longer show an old date after a preset was picked from the menu, and a date typed in the floating row now replaces a preset.
+
 ## 1.7.1
 
 ### Patch Changes
