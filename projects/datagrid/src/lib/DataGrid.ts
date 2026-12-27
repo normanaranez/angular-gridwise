@@ -347,6 +347,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   readonly cellSelection = input<DataGridProps<TData>['cellSelection']>();
   readonly copyHeaders = input<DataGridProps<TData>['copyHeaders']>();
   readonly floatingFilters = input<DataGridProps<TData>['floatingFilters']>();
+  readonly filterConditions = input<DataGridProps<TData>['filterConditions']>();
   readonly showToolbar = input<DataGridProps<TData>['showToolbar']>();
   readonly toolbarControls = input<DataGridProps<TData>['toolbarControls']>();
   readonly theme = input<DataGridProps<TData>['theme']>();
@@ -490,6 +491,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     cellSelection: this.cellSelection(),
     copyHeaders: this.copyHeaders(),
     floatingFilters: this.floatingFilters(),
+    filterConditions: this.filterConditions(),
     showToolbar: this.showToolbar(),
     toolbarControls: this.toolbarControls(),
     theme: this.theme(),

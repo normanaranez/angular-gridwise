@@ -1,5 +1,15 @@
 # @gridwise/angular
 
+## 1.7.0
+
+### Minor Changes
+
+- [#41](https://github.com/normanaranez/angular-gridwise/pull/41) [`d42952c`](https://github.com/normanaranez/angular-gridwise/commit/d42952c28984256c5c38fdf4be15f13e35ef0cca) Thanks [@normanaranez](https://github.com/normanaranez)! - `[filterConditions]="2"` lets users filter a text, number or date column by two conditions joined by "and" or "or", such as "greater than 30 and less than 50". Off by default. Filters keep the extra conditions in `join` and `more`; a server has to handle them before you turn this on for a server grid. The filter popup also stays inside the window when its content grows.
+
+### Patch Changes
+
+- [#40](https://github.com/normanaranez/angular-gridwise/pull/40) [`5e5d42e`](https://github.com/normanaranez/angular-gridwise/commit/5e5d42e87be4a9ef0826eadf58d06084949a1d1b) Thanks [@normanaranez](https://github.com/normanaranez)! - Filter editors keep a condition chosen before its value. The menu used to show the chosen condition while the grid filtered by the default one ("Equals" for "Greater than"). Sections in the sidebar's Filters tab also stay open when you empty their value; they open when a filter arrives, and after that only you close them.
+
 ## 1.6.0
 
 ### Minor Changes

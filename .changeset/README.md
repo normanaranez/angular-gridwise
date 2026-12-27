@@ -27,11 +27,7 @@ Changesets never sees them.
 
 ## Releasing
 
-On every push to `master` the [release workflow](../.github/workflows/release.yml)
-either updates the "Version Packages" pull request (`pnpm version-packages`) or,
-once that PR is merged, publishes to npm with provenance (`pnpm release`). If the
-repository doesn't let GitHub Actions open pull requests, the workflow still
-pushes the `changeset-release/master` branch; open the PR from it by hand.
-
-`@gridwise/angular` stays `"private": true` (never published) until a release is
-asked for.
+Changesets collect on `develop`. For a release, `pnpm version-packages` runs on `develop`, and one pull request
+takes it into `master` with the new version and changelog. Merging that pull request makes the
+[release workflow](../.github/workflows/release.yml) publish to npm with provenance (`pnpm release`).
+Nothing is published from `develop`.

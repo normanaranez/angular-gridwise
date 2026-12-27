@@ -46,7 +46,7 @@ import {
   getPinSide,
   getRootId,
   indexTree,
-  isFilterEmpty,
+  normalizeFilter,
   isServerGroupOpen,
   isServerNode,
   mergeBounds,
@@ -93,6 +93,7 @@ export type DataGridUiProps =
   | 'showFooterTotals'
   | 'showSelectionSummary'
   | 'floatingFilters'
+  | 'filterConditions'
   | 'checkboxSelection'
   | 'copyHeaders'
   | 'hotkeys'
@@ -520,8 +521,11 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
 
   const setFiltersConfig = (updater: Updater<ColumnFiltersState>) => {
     const prev = configRef.current.columnFilters;
-    // isFilterEmpty is true for anything that isn't a ColumnFilterValue, so what's left is a FilterItem.
-    const next = functionalUpdate(updater, prev).filter((f): f is FilterItem => !isFilterEmpty(f.value));
+    // normalizeFilter returns undefined for an unfinished filter and for anything that isn't a ColumnFilterValue.
+    const next = functionalUpdate(updater, prev).flatMap((f): FilterItem[] => {
+      const value = normalizeFilter(f.value as ColumnFilterValue);
+      return value ? [value === f.value ? (f as FilterItem) : { ...f, value }] : [];
+    });
     const changed =
       next.find((f) => prev.find((p) => p.id === f.id)?.value !== f.value) ??
       prev.find((p) => !next.some((f) => f.id === p.id));
@@ -1160,7 +1164,7 @@ export function injectDataGrid<TData extends RowData>(options: () => InjectDataG
     setColumnFilter: command((id: string, value: ColumnFilterValue | undefined) =>
       setFiltersConfig((prev) => {
         const rest = prev.filter((f) => f.id !== id);
-        return value === undefined || isFilterEmpty(value) ? rest : [...rest, { id, value }];
+        return value === undefined ? rest : [...rest, { id, value }];
       }),
     ),
     clearFilters: command(() => {

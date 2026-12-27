@@ -338,6 +338,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `cellSelection` | input `cellSelection` | ☑ done (ApiRenames.spec.ts) |
 | `copyHeaders` | input `copyHeaders` | ☑ done (InputsSignOff.spec.ts) |
 | `floatingFilters` | input `floatingFilters` | ☑ done (4b) |
+| `filterConditions` | input `filterConditions` | ☑ done (FilterConditions.spec.ts, e2e `filter-conditions.spec.ts`) |
 | `showToolbar` | input `showToolbar` | ☑ done (4b) |
 | `toolbarControls` | input `toolbarControls` | ☑ done (4b) |
 | `theme` | input `theme` | ☑ done (InputsSignOff.spec.ts; `e2e/visual.spec.ts` for every preset) |
@@ -522,7 +523,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/unit/columnTree.test.ts` | 58 | `projects/datagrid/tests/unit/columnTree.spec.ts` | 2 | ☑ done |
 | `tests/unit/columns.test.ts` | 21 | `projects/datagrid/tests/unit/columns.spec.ts` | 2 | ☑ done |
 | `tests/unit/config.test.ts` | 35 | `projects/datagrid/tests/unit/config.spec.ts` | 2 | ☑ done |
-| `tests/unit/describeFilter.test.ts` | 1 | `projects/datagrid/tests/unit/describeFilter.spec.ts` | 2 | ☑ done |
+| `tests/unit/describeFilter.test.ts` | 2 | `projects/datagrid/tests/unit/describeFilter.spec.ts` | 2 | ☑ done |
 | `tests/unit/dropSlots.test.ts` | 8 | `projects/datagrid/tests/unit/dropSlots.spec.ts` | 2 | ☑ done |
 | `tests/unit/editOverlay.test.ts` | 3 | `projects/datagrid/tests/unit/editOverlay.spec.ts` | 2 | ☑ done |
 | `tests/unit/editParse.test.ts` | 16 | `projects/datagrid/tests/unit/editParse.spec.ts` | 2 | ☑ done |
@@ -571,6 +572,8 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/RowGrouping.test.tsx` | 26 | `projects/datagrid/tests/components/RowGrouping.spec.ts` | 4c | ☑ done (`patch`) |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `projects/datagrid/tests/components/ServerGrouping.spec.ts` | 4c | ☑ 36 of 36 (`patch`; the edit-undo test runs since 4d) |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `projects/datagrid/tests/components/SidebarTabs.spec.ts` | 4b | ☑ done (`patch`) |
+| `tests/components/FilterDraft.test.tsx` | 15 | `projects/datagrid/tests/components/FilterDraft.spec.ts` | 4b | ☑ done (`patch`) |
+| `tests/components/FilterConditions.test.tsx` | 21 | `projects/datagrid/tests/components/FilterConditions.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `projects/datagrid/tests/components/ToolbarControls.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/TreeData.test.tsx` | 9 | `projects/datagrid/tests/components/TreeData.spec.ts` | 4c | ☑ done (`patch`) |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `projects/datagrid/tests/components/ViewsPanel.spec.ts` | 4b | ☑ done (`patch`) |

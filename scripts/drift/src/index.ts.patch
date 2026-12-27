@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 6677943..4bb79c7 100644
+index 6677943..c5ebe0c 100644
 --- a/react
 +++ b/angular
 @@ -1,42 +1,33 @@
@@ -59,7 +59,7 @@ index 6677943..4bb79c7 100644
 -export { TREE_COLUMN_ID } from './features/tree/treeData';
 +export { defaultHotkeys } from '@gridwise/core';
 +export { aggregations } from '@gridwise/core';
-+export type { TextFilterValue, NumberFilterValue, DateFilterValue, SetFilterValue, ColumnFilterValue } from '@gridwise/core';
++export type { TextFilterValue, NumberFilterValue, DateFilterValue, SetFilterValue, ColumnFilterValue, FilterJoin, TextFilterCondition, NumberFilterCondition, DateFilterCondition } from '@gridwise/core';
 +export { matchFilter } from '@gridwise/core';
 +export { TREE_COLUMN_ID } from '@gridwise/core';
  

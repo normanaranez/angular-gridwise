@@ -1,6 +1,6 @@
 {
   "name": "@gridwise/angular",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "AG Grid-style data grid for Angular built on TanStack Table, Virtual and Tailwind CSS",
   "keywords": [
     "angular",
@@ -68,7 +68,7 @@
     }
   },
   "dependencies": {
-    "@gridwise/core": "^0.6.0",
+    "@gridwise/core": "^0.7.0",
     "@tanstack/angular-hotkeys": "^1.0.0",
     "@tanstack/angular-pacer": "^0.27.0",
     "@tanstack/angular-table": "^9.3.2",

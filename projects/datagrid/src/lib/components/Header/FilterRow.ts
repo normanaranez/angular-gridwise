@@ -4,6 +4,7 @@ import type { RowData } from '@tanstack/angular-table';
 import type { GridColumn } from '../../types';
 import { injectGridUi } from '../GridContext';
 import { getFilterType } from '../../features/filter/ColumnFilter';
+import { describeFilter } from '../../features/filter/FilterChips';
 import { isColumnFilterValue, type ColumnFilterValue } from '@gridwise/core';
 import { isSystemColumn } from '../../core/columns';
 import { Icon } from '../Icons';
@@ -28,7 +29,7 @@ function toText(v: ColumnFilterValue | undefined): string {
   },
   template: `
     @if (active()) {
-      @if (type() === 'set') {
+      @if (type() === 'set' || several()) {
         <button
           type="button"
           class="flex h-6 w-full items-center gap-1 truncate rounded-dg border border-dg-input-border bg-dg-input px-1.5 text-start text-dg-muted"
@@ -59,7 +60,15 @@ export class FloatingFilter<TData extends RowData> {
     const raw = this.ui.grid.config.columnFilters.find((f) => f.id === this.column().id)?.value;
     return isColumnFilterValue(raw) ? raw : undefined;
   });
-  protected readonly valueText = computed(() => toText(this.value()));
+  /** The filter, when it has several conditions. An input holds one: typing would erase the others. */
+  protected readonly several = computed(() => {
+    const v = this.value();
+    return v && v.kind !== 'set' && v.more?.length ? v : undefined;
+  });
+  protected readonly valueText = computed(() => {
+    const several = this.several();
+    return several ? describeFilter(several, this.ui.grid.locale) : toText(this.value());
+  });
   protected readonly text = linkedSignal(() => toText(this.value()));
   protected readonly label = computed(() => `${this.ui.grid.locale.filter} ${this.ui.grid.getLabel(this.column().id)}`);
   protected readonly active = computed(() => !isSystemColumn(this.column().id) && this.column().getCanFilter());
@@ -72,6 +81,8 @@ export class FloatingFilter<TData extends RowData> {
   private readonly commit = injectDebouncer(
     (s: string) =>
       untracked(() => {
+        // Text typed before a filter with several conditions arrived would erase them.
+        if (this.several()) return;
         const { grid } = this.ui;
         const id = this.column().id;
         const type = this.type();

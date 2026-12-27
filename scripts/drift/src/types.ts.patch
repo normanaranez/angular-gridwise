@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index ececf00..1dda0ae 100644
+index ececf00..a02cb37 100644
 --- a/react
 +++ b/angular
 @@ -1,4 +1,4 @@
@@ -148,7 +148,19 @@ index ececf00..1dda0ae 100644
    /** Row selection: none, one row, or many rows. @default 'none' */
    selectionMode?: SelectionMode;
    /**
-@@ -791,9 +805,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -752,6 +766,11 @@ export interface DataGridProps<TData extends RowData> {
+   copyHeaders?: boolean;
+   /** Shows a row of filters under the column headers. @default false */
+   floatingFilters?: boolean;
++  /**
++   * How many conditions a column's text, number or date filter can hold, joined by "and" or "or". On a server grid,
++   * use `2` only when the server handles `join` and `more`; one that ignores them applies the first condition only. @default 1
++   */
++  filterConditions?: 1 | 2;
+   /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
+   showToolbar?: boolean;
+   /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */
+@@ -791,9 +810,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -160,7 +172,7 @@ index ececf00..1dda0ae 100644
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -828,13 +842,16 @@ export interface DataGridProps<TData extends RowData> {
+@@ -828,13 +847,16 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -183,7 +195,7 @@ index ececf00..1dda0ae 100644
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -852,7 +869,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -852,7 +874,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -192,7 +204,7 @@ index ececf00..1dda0ae 100644
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -869,6 +886,11 @@ export interface DataGridProps<TData extends RowData> {
+@@ -869,6 +891,11 @@ export interface DataGridProps<TData extends RowData> {
    groupPanelHeight?: number;
    /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
    showFooterTotals?: boolean;
@@ -204,7 +216,7 @@ index ececf00..1dda0ae 100644
    /**
     * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
     * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
-@@ -903,8 +925,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -903,8 +930,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      minSize?: number;
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
@@ -215,7 +227,7 @@ index ececf00..1dda0ae 100644
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -983,7 +1005,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1010,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;
