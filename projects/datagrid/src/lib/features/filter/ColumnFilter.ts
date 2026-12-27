@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, untracked } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import type { FilterType, GridColumn, GridColumnMeta } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
@@ -6,15 +6,14 @@ import { DateFilter } from './filters/DateFilter';
 import { NumberFilter } from './filters/NumberFilter';
 import { SetFilter, type SetFilterOptions } from './filters/SetFilter';
 import { TextFilter } from './filters/TextFilter';
+import { joinConditions, splitConditions, type ConditionFilter } from './conditions';
 import {
   isColumnFilterValue,
   isFilterEmpty,
+  normalizeFilter,
   stableStringify,
   type ColumnFilterValue,
-  type DateFilterValue,
-  type NumberFilterValue,
-  type SetFilterValue,
-  type TextFilterValue,
+  type FilterJoin,
 } from '@gridwise/core';
 
 export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
@@ -25,7 +24,16 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
 }
 
 /** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
-const filterKey = (v: ColumnFilterValue | undefined): string => (isFilterEmpty(v) ? '' : stableStringify(v));
+const filterKey = (v: ColumnFilterValue | undefined): string => stableStringify((v && normalizeFilter(v)) ?? '');
+
+const DEFAULT_CONDITION = {
+  text: { kind: 'text', op: 'contains' },
+  number: { kind: 'number', op: 'equals' },
+  date: { kind: 'date', op: 'on' },
+} as const satisfies Record<string, ConditionFilter>;
+
+// React's useId.
+let nextId = 0;
 
 interface Draft {
   value: ColumnFilterValue | undefined;
@@ -35,7 +43,7 @@ interface Draft {
 /**
  * The filter editor for one column, chosen by `meta.filterType`. The grid stores only finished filters, so the editor
  * keeps what the user entered (a condition without its value) as a draft. `active: false` (a collapsed sidebar
- * section) drops the draft.
+ * section) drops the draft. A filter with several conditions shows one block for each.
  */
 @Component({
   selector: 'gw-column-filter',
@@ -43,18 +51,40 @@ interface Draft {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex w-64 flex-col gap-2 p-2' },
   template: `
-    @switch (type()) {
-      @case ('text') {
-        <gw-text-filter [value]="$any(valueOf('text'))" (changed)="onEdit($event)" [label]="label()" />
-      }
-      @case ('number') {
-        <gw-number-filter [value]="$any(valueOf('number'))" (changed)="onEdit($event)" [label]="label()" />
-      }
-      @case ('date') {
-        <gw-date-filter [value]="$any(valueOf('date'))" (changed)="onEdit($event)" [label]="label()" />
-      }
-      @default {
-        <gw-set-filter [value]="$any(valueOf('set'))" (changed)="onChange($event)" [label]="label()" [options]="options()" />
+    @if (type() === 'set') {
+      <gw-set-filter [value]="$any(value())" (changed)="onChange($event)" [label]="label()" [options]="options()" />
+    } @else {
+      @for (condition of blocks(); track $index; let i = $index) {
+        @if (i === 1) {
+          <div role="radiogroup" [attr.aria-label]="label() + ' ' + ui.grid.locale.filterJoin" class="flex gap-2 text-xs">
+            @for (j of joins; track j) {
+              <label class="flex items-center gap-1">
+                <input type="radio" [name]="radioName" [checked]="join() === j" (change)="setJoin(j)" />
+                {{ j === 'and' ? ui.grid.locale.filterAnd : ui.grid.locale.filterOr }}
+              </label>
+            }
+          </div>
+        }
+        <div [attr.role]="i ? 'group' : null" [attr.aria-label]="i ? conditionLabel(i) : null" class="flex flex-col gap-2">
+          @switch (type()) {
+            @case ('text') {
+              <gw-text-filter [value]="$any(condition)" (changed)="setCondition(i, $event)" [label]="conditionLabel(i)" />
+            }
+            @case ('number') {
+              <gw-number-filter [value]="$any(condition)" (changed)="setCondition(i, $event)" [label]="conditionLabel(i)" />
+            }
+            @case ('date') {
+              <gw-date-filter [value]="$any(condition)" (changed)="setCondition(i, $event)" [label]="conditionLabel(i)" [showPresets]="i === 0" />
+            }
+          }
+          @if (i && condition) {
+            <div class="flex justify-end">
+              <button type="button" class="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover" (click)="removeCondition(i)">{{
+                ui.grid.locale.filterRemoveCondition
+              }}</button>
+            </div>
+          }
+        </div>
       }
     }
     <div class="flex justify-end">
@@ -86,10 +116,42 @@ export class ColumnFilter<TData extends RowData> {
     computation: (key, previous) => (previous?.value?.sent === key ? previous.value : null),
   });
 
-  protected valueOf(kind: ColumnFilterValue['kind']): TextFilterValue | NumberFilterValue | DateFilterValue | SetFilterValue | undefined {
-    const draft = kind === 'set' ? null : this.draft();
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly radioName = `dg-filter-join-${nextId++}`;
+  protected readonly joins = ['and', 'or'] as const;
+  private readonly joined = computed(() => {
+    const draft = this.draft();
     const v = draft ? draft.value : this.value();
-    return v?.kind === kind ? v : undefined;
+    return v && v.kind !== 'set' && v.kind === this.type() ? v : undefined;
+  });
+  protected readonly join = computed<FilterJoin>(() => (this.joined()?.join === 'or' ? 'or' : 'and'));
+  /** The conditions to show; undefined for one that isn't there yet. */
+  protected readonly blocks = computed<(ConditionFilter | undefined)[]>(() => {
+    const joined = this.joined();
+    const conditions = joined ? splitConditions(joined) : [];
+    // An app's own filterFn doesn't know a second condition. A server and tree data don't use it.
+    const customFn = this.column().columnDef.filterFn !== 'grid' && !this.ui.grid.table.options.manualFiltering;
+    const offered = this.ui.props().filterConditions === 2 && !customFn && conditions.length === 1 && !isFilterEmpty(conditions[0]);
+    return offered || !conditions.length ? [...conditions, undefined] : conditions;
+  });
+
+  protected conditionLabel(index: number): string {
+    return index ? `${this.label()} ${this.ui.grid.locale.filterConditionNumber(index + 1)}` : this.label();
+  }
+
+  protected setCondition(index: number, v: ConditionFilter | undefined): void {
+    this.onEdit(joinConditions(this.blocks().flatMap((c, i) => (i === index ? (v ?? []) : (c ?? []))), this.join()));
+  }
+
+  protected setJoin(next: FilterJoin): void {
+    const kind = this.type();
+    if (kind !== 'set') this.onEdit(joinConditions(this.blocks().map((c) => c ?? DEFAULT_CONDITION[kind]), next));
+  }
+
+  protected removeCondition(index: number): void {
+    // Every block has one menu.
+    this.host.querySelectorAll('select')[index - 1]?.focus();
+    this.setCondition(index, undefined);
   }
 
   protected onEdit(v: ColumnFilterValue | undefined): void {

@@ -11,16 +11,18 @@ const PRESETS: DateFilterOp[] = ['today', 'last7Days', 'thisMonth'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'flex flex-col gap-2' },
   template: `
-    <div class="flex flex-wrap gap-1" role="group" [attr.aria-label]="label()">
-      @for (p of presets; track p) {
-        <button
-          type="button"
-          [attr.aria-pressed]="op() === p"
-          (click)="changed.emit({ kind: 'date', op: p })"
-          [class]="'rounded-dg border px-2 py-0.5 text-xs ' + (op() === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border')"
-        >{{ labelOf(p) }}</button>
-      }
-    </div>
+    @if (showPresets()) {
+      <div class="flex flex-wrap gap-1" role="group" [attr.aria-label]="label()">
+        @for (p of presets; track p) {
+          <button
+            type="button"
+            [attr.aria-pressed]="op() === p"
+            (click)="changed.emit({ kind: 'date', op: p })"
+            [class]="'rounded-dg border px-2 py-0.5 text-xs ' + (op() === p ? 'border-dg-accent bg-dg-accent text-dg-accent-text' : 'border-dg-input-border')"
+          >{{ labelOf(p) }}</button>
+        }
+      </div>
+    }
     <label gw-filter-field [label]="t().filterOperator">
       <select [class]="inputClass" [value]="op()" [attr.aria-label]="label() + ' ' + t().filterOperator" (change)="set({ op: $any($event.target).value })">
         @for (o of ops(); track o[0]) {
@@ -56,6 +58,8 @@ export class DateFilter {
   private readonly ui = injectGridUi();
   readonly value = input<DateFilterValue | undefined>();
   readonly label = input.required<string>();
+  /** `false` leaves out the preset buttons; the menu still has them. */
+  readonly showPresets = input(true);
   readonly changed = output<DateFilterValue | undefined>();
   protected readonly inputClass = inputClass;
   protected readonly presets = PRESETS;

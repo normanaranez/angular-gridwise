@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 4849260..a5c57e4 100644
+index 4849260..4348031 100644
 --- a/react
 +++ b/angular
-@@ -1,8 +1,7 @@
+@@ -1,10 +1,14 @@
 -'use client';
 -import { useGridUi } from '../../components/GridContext';
 -import { IconClose } from '../../components/Icons';
@@ -12,10 +12,17 @@ index 4849260..a5c57e4 100644
 +import { injectGridUi } from '../../components/GridContext';
 +import { Icon } from '../../components/Icons';
 +import { isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
++import { splitConditions } from './conditions';
  
  export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
++  if (v.kind !== 'set' && v.more?.length) {
++    const join = (v.join === 'or' ? t.filterOr : t.filterAnd).toLowerCase();
++    return splitConditions(v).map((c) => describeFilter(c, t)).join(` ${join} `);
++  }
    switch (v.kind) {
-@@ -29,39 +28,53 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
+     case 'text': {
+       const ops = { contains: t.filterContains, notContains: t.filterNotContains, equals: t.filterEquals, startsWith: t.filterStartsWith, endsWith: t.filterEndsWith, blank: t.filterBlank, notBlank: t.filterNotBlank };
+@@ -29,39 +33,53 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
  }
  
  /** One chip per active filter with a remove button, plus "Clear all filters". */

@@ -18,6 +18,11 @@ test('reads exported interfaces with JSDoc, optionality and @default', () => {
   assert.ok('GridLocale' in api && 'GridTokens' in api && 'GridActions' in api && 'NumberFilterValue' in api);
 });
 
+test('an interface lists the members it inherits', () => {
+  const names = (name) => api[name].members.map((m) => m.name);
+  assert.deepEqual(names('NumberFilterValue'), ['op', 'value', 'valueTo', 'kind', 'join', 'more']);
+});
+
 test('lists DataGrid inputs under Angular names, described by the matching DataGridProps member', () => {
   const inputs = api.DataGridInputs.members;
   const columns = inputs.find((m) => m.name === 'columns');
