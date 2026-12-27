@@ -386,6 +386,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `groupPanelSize` | input `groupPanelSize` | ☑ done (4c) |
 | `groupPanelHeight` | input `groupPanelHeight` | ☑ done (4c) |
 | `showFooterTotals` | input `showFooterTotals` | ☑ done (ColumnColors, ServerGrouping specs) |
+| `showSelectionSummary` | input `showSelectionSummary` | ☑ done (SelectionSummary.spec.ts, e2e `sums up the selected cells`) |
 | `fetchGroups` | function input `fetchGroups` | ☑ done (ServerGrouping.spec.ts) |
 | `groupDefaultExpanded` | input `groupDefaultExpanded` | ☑ done (RowGrouping, ServerGrouping specs) |
 | `treeData` | input `treeData` | ☑ done (TreeData.spec.ts) |

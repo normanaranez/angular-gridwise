@@ -14,7 +14,7 @@ const data = people(500);
   imports: [DataGrid],
   template: `
     <gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" [height]="420" [cellSelection]="true"
-      [copyHeaders]="true" [toolbarControls]="toolbarControls" [sidebar]="sidebar" />
+      [copyHeaders]="true" [showSelectionSummary]="true" [toolbarControls]="toolbarControls" [sidebar]="sidebar" />
   `,
 })
 export class CellRange {

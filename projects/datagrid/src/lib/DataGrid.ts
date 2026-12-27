@@ -98,6 +98,7 @@ import { injectStickyStacks } from './features/pinnedRows/useStickyStacks';
 import { createSelectionColumn } from './features/selection/SelectionColumn';
 import { createExpandColumn, detailModeOf, detailToggleOf, setAllDetails, setDetail, type DetailTable } from './features/detail/useMasterDetail';
 import { FooterTotals } from './features/grouping/FooterTotals';
+import { SelectionSummary } from './features/selection/SelectionSummary';
 import { Announcer } from './components/Announcer';
 import { FilterChips } from './features/filter/FilterChips';
 import type { EditingInternal } from './features/editing/useCellEditing';
@@ -145,7 +146,7 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
  */
 @Component({
   selector: 'gw-data-grid',
-  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview, CellMenu],
+  imports: [Header, VirtualBody, Loading, Empty, ErrorState, FooterTotals, SelectionSummary, Announcer, FilterChips, Toolbar, ShortcutsDialog, ColumnsSidebar, NgTemplateOutlet, ColumnDndContext, Pager, PinnedRows, GroupPanel, RowDragPreview, CellMenu],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: GRID_UI, useFactory: () => inject(DataGrid).ui },
@@ -288,6 +289,9 @@ function isGridTarget(target: EventTarget | null, grid: HTMLElement): boolean {
       }
       <div class="flex items-center justify-between border-t border-dg-border px-2 py-1 text-xs text-dg-muted" aria-live="polite">
         <span>{{ footerText() }}</span>
+        @if (showSelectionSummary()) {
+          <gw-selection-summary style="margin-inline-start: auto" />
+        }
         <span>{{ grid.data.status === 'loadingMore' ? grid.locale.loadingMore : '' }}{{ grid.selection.count ? ' ' + grid.locale.rowsSelected(grid.selection.count) : '' }}</span>
       </div>
       @if (hasEditableColumns() || rowDrag()) {
@@ -378,6 +382,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   readonly groupPanelSize = input<DataGridProps<TData>['groupPanelSize']>();
   readonly groupPanelHeight = input<DataGridProps<TData>['groupPanelHeight']>();
   readonly showFooterTotals = input<DataGridProps<TData>['showFooterTotals']>();
+  readonly showSelectionSummary = input<DataGridProps<TData>['showSelectionSummary']>();
   readonly fetchGroups = input<DataGridProps<TData>['fetchGroups']>();
   readonly groupDefaultExpanded = input<DataGridProps<TData>['groupDefaultExpanded']>();
   readonly treeData = input<DataGridProps<TData>['treeData']>();
@@ -518,6 +523,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     groupPanelSize: this.groupPanelSize(),
     groupPanelHeight: this.groupPanelHeight(),
     showFooterTotals: this.showFooterTotals(),
+    showSelectionSummary: this.showSelectionSummary(),
     fetchGroups: this.fetchGroups(),
     groupDefaultExpanded: this.groupDefaultExpanded(),
     treeData: this.treeData(),
