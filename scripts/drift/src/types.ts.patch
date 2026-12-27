@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index ececf00..3fd1a41 100644
+index ececf00..1dda0ae 100644
 --- a/react
 +++ b/angular
 @@ -1,4 +1,4 @@
@@ -192,7 +192,19 @@ index ececf00..3fd1a41 100644
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -903,8 +920,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -869,6 +886,11 @@ export interface DataGridProps<TData extends RowData> {
+   groupPanelHeight?: number;
+   /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
+   showFooterTotals?: boolean;
++  /**
++   * Shows the average, count, minimum, maximum and sum of the selected cells below the grid, once more than one
++   * is selected. Blank cells and group rows aren't counted; text only adds to the count. Needs `cellSelection`.
++   */
++  showSelectionSummary?: boolean;
+   /**
+    * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
+    * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
+@@ -903,8 +925,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      minSize?: number;
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
@@ -203,7 +215,7 @@ index ececf00..3fd1a41 100644
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -983,7 +1000,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1005,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;

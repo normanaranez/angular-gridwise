@@ -340,3 +340,9 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 - **The texts for dragging columns are locale strings.** They were hard-coded in English; the English wording is the same.
 - **The sidebar's column grips say `sortable`** (`columnItemRoleDescription`), as in React; they said `draggable`.
 - **The sidebar's pin menu is at most 96 px wide.** Its German, French and Spanish texts left one or two letters of each column's name.
+
+## Selection summary (user, 2026-12-27)
+
+- **`showSelectionSummary` is off by default**, so nothing changes on upgrade. What counts and how it is worded are in `@gridwise/core` 0.6.0 (its D22).
+- **It isn't a live region** (`aria-live="off"` inside the status bar): it changes with every cell a range grows by, which a screen reader would read out each time. The text can still be read by moving to it.
+- **The size limit for all features moved from 141 kB to 143 kB** (measured 141.66 kB, rounded up, plus 1 kB).
