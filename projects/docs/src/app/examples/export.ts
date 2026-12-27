@@ -8,7 +8,7 @@ const data = people(1000);
 
 // Exports use the current column order, visibility, sorting and filters.
 // Grouped headers become merged cells in Excel. Use the toolbar's Export menu
-// or call `exportData` on the grid.
+// or call `exportData` on the grid. `[exportDefaults]` names the file and the sheet for both.
 @Component({
   selector: 'gw-ex-export',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,11 +16,12 @@ const data = people(1000);
   template: `
     <div>
       <div class="mb-2 flex gap-2">
-        <button type="button" [class]="button" (click)="grid().exportData({ format: 'csv', fileName: 'people' })">Download CSV</button>
-        <button type="button" [class]="button" (click)="grid().exportData({ format: 'xlsx', fileName: 'people' })">Download Excel</button>
+        <button type="button" [class]="button" (click)="grid().exportData({ format: 'csv' })">Download CSV</button>
+        <button type="button" [class]="button" (click)="grid().exportData({ format: 'xlsx' })">Download Excel</button>
+        <button type="button" [class]="button" (click)="grid().exportData({ format: 'csv', columns: ['lastName', 'salary'], csvDelimiter: ';', csvDecimal: ',' })">Download names and salaries</button>
       </div>
       <gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" [height]="400" selectionMode="multiple"
-        [toolbarControls]="toolbarControls" [sidebar]="sidebar" />
+        [toolbarControls]="toolbarControls" [sidebar]="sidebar" [exportDefaults]="exportDefaults" />
     </div>
   `,
 })
@@ -33,4 +34,5 @@ export class Export {
   protected readonly getRowId = (r: Person) => r.id;
   protected readonly toolbarControls = allToolbarControls;
   protected readonly sidebar = allSidebarTabs;
+  protected readonly exportDefaults = { fileName: 'people', sheetName: 'People' };
 }

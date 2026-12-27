@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index ececf00..3c2fdd7 100644
+index ececf00..cd379e7 100644
 --- a/react
 +++ b/angular
 @@ -1,4 +1,4 @@
@@ -112,7 +112,22 @@ index ececf00..3c2fdd7 100644
  }
  
  /** One entry of a column menu, as `getContextMenuItems` receives and returns it. */
-@@ -650,7 +656,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -487,6 +493,14 @@ export interface ExportOptions {
+   fileName?: string;
+   /** Whether the file starts with the column headers. @default true */
+   includeHeaders?: boolean;
++  /** Ids of the columns to export, in this order, hidden ones too. Default: the columns on screen. */
++  columns?: string[];
++  /** What separates the fields of a CSV file. Excel expects `';'` where the decimal separator is a comma. @default ',' */
++  csvDelimiter?: ',' | ';' | '\t';
++  /** Decimal separator of the numbers in a CSV file. @default '.' */
++  csvDecimal?: '.' | ',';
++  /** Name of the sheet in an Excel file. Characters Excel doesn't accept become spaces, and it is cut at 31. @default 'Sheet1' */
++  sheetName?: string;
+ }
+ 
+ /** Where a dragged row was dropped, as `onRowDrop` and `canDropRow` receive it. */
+@@ -650,11 +664,12 @@ export interface DataGridProps<TData extends RowData> {
    data?: ReadonlyArray<TData>;
    /** Server-side infinite loading. */
    fetchPage?: FetchPage<TData>;
@@ -120,8 +135,15 @@ index ececf00..3c2fdd7 100644
 +  /** Rows loaded by an external loader such as TanStack Angular Query. */
    dataSource?: ExternalDataSource<TData>;
    /**
-    * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
-@@ -700,9 +706,10 @@ export interface DataGridProps<TData extends RowData> {
+-   * Server data: loads every row matching the current sort and filters for an `'all'` export. Without it, an `'all'`
+-   * export of server data includes only the loaded rows.
++   * Server data: loads every row matching the current sort and filters for an `'all'` export, and for a `'selected'` one
++   * after "select all" across pages (not with row grouping or tree data). Without it, those exports include only the
++   * loaded rows.
+    */
+   fetchAllForExport?: (params: FetchAllParams) => Promise<TData[]>;
+   /**
+@@ -700,9 +715,10 @@ export interface DataGridProps<TData extends RowData> {
    canDropRow?: BivariantFn<[event: RowDropEvent<TData>], boolean>;
    /**
     * Shows a fill handle at the corner of the selected cells: drag it to copy their values into neighbouring cells, like
@@ -134,7 +156,7 @@ index ececf00..3c2fdd7 100644
    /** Infinite loading: how many rows before the end the next page is requested. @default 10 */
    loadMoreThreshold?: number;
    /** Returns a stable, unique id for a row. Selection, expansion and edits are kept by this id. */
-@@ -737,6 +744,13 @@ export interface DataGridProps<TData extends RowData> {
+@@ -737,6 +753,13 @@ export interface DataGridProps<TData extends RowData> {
    /** Options applied to every column; each column's own definition overrides them. */
    defaultColumn?: Partial<GridColumnDef<TData>>;
  
@@ -148,7 +170,7 @@ index ececf00..3c2fdd7 100644
    /** Row selection: none, one row, or many rows. @default 'none' */
    selectionMode?: SelectionMode;
    /**
-@@ -752,6 +766,16 @@ export interface DataGridProps<TData extends RowData> {
+@@ -752,6 +775,21 @@ export interface DataGridProps<TData extends RowData> {
    copyHeaders?: boolean;
    /** Shows a row of filters under the column headers. @default false */
    floatingFilters?: boolean;
@@ -162,10 +184,15 @@ index ececf00..3c2fdd7 100644
 +   * that already uses another preset still works. @default ['today', 'last7Days', 'thisMonth']
 +   */
 +  dateFilterPresets?: DateFilterPreset[];
++  /**
++   * Options for every export: from the toolbar, the cell menu and `exportData`, whose own options win. `format` and
++   * `scope` only choose what the export menu starts with.
++   */
++  exportDefaults?: Partial<ExportOptions>;
    /** Shows the toolbar above the grid. Choose its controls with `toolbarControls`. @default true */
    showToolbar?: boolean;
    /** Which built-in toolbar controls show. Only search is on by default; the saved-views button follows `views`, `storage` and the sidebar's Views tab. @default { search: true } */
-@@ -791,9 +815,9 @@ export interface DataGridProps<TData extends RowData> {
+@@ -791,9 +829,9 @@ export interface DataGridProps<TData extends RowData> {
    hotkeys?: HotkeysOptions;
  
    /** Called when a row is clicked. */
@@ -177,7 +204,7 @@ index ececf00..3c2fdd7 100644
    /** Called when a cell is clicked. */
    onCellClick?: (params: CellEventParams<TData>) => void;
    /** Called when a cell is right-clicked. When set, the browser's own context menu is suppressed. */
-@@ -828,13 +852,16 @@ export interface DataGridProps<TData extends RowData> {
+@@ -828,13 +866,16 @@ export interface DataGridProps<TData extends RowData> {
    /** Changes the items of a column's header menu. Gets the built-in items and returns the items to show. */
    getContextMenuItems?: (params: ContextMenuParams<TData>) => ContextMenuItem[];
    /** Shown when there are no rows to display. */
@@ -200,7 +227,7 @@ index ececf00..3c2fdd7 100644
  
    /**
     * Called once per changed cell. Return a Promise to show a saving state; reject to undo the change in the grid and
-@@ -852,7 +879,7 @@ export interface DataGridProps<TData extends RowData> {
+@@ -852,7 +893,7 @@ export interface DataGridProps<TData extends RowData> {
     * Renders a detail panel under a row when it's expanded (master-detail). Adds an expand column. Ignored with
     * `treeData`, and turns row grouping off.
     */
@@ -209,7 +236,7 @@ index ececf00..3c2fdd7 100644
    /** Which rows have a detail panel. Other rows get no expand arrow and can't be expanded. Default: every row. */
    hasDetail?: BivariantFn<[row: TData], boolean>;
    /** Detail panel height: `'auto'` fits the content; a number fixes the height and the panel scrolls. @default 'auto' */
-@@ -869,6 +896,11 @@ export interface DataGridProps<TData extends RowData> {
+@@ -869,6 +910,11 @@ export interface DataGridProps<TData extends RowData> {
    groupPanelHeight?: number;
    /** Shows a footer row with each column's `meta.aggregation` total over the loaded, filtered rows. */
    showFooterTotals?: boolean;
@@ -221,7 +248,7 @@ index ececf00..3c2fdd7 100644
    /**
     * Server grouping: loads groups level by level. With `fetchPage`, opened last-level groups load their rows
     * through `fetchPage` with `groupKeys`. Without it, grouping a server grid groups only the loaded rows.
-@@ -903,8 +935,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
+@@ -903,8 +949,8 @@ export interface TreeDataCommonOptions<TData extends RowData> {
      minSize?: number;
      /** Show the number of children after a parent's label. */
      showChildCount?: boolean;
@@ -232,7 +259,7 @@ index ececf00..3c2fdd7 100644
    };
    /** How many levels start expanded: 0 = none (default), 1 = top level, -1 = all. */
    defaultExpanded?: number;
-@@ -983,7 +1015,7 @@ export interface DataGridRef<TData extends RowData> {
+@@ -983,7 +1029,7 @@ export interface DataGridRef<TData extends RowData> {
    undo: () => void;
    /** Redoes the latest undone step. */
    redo: () => void;

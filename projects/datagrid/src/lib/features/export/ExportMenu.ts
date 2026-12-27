@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { ExportFormat, ExportScope } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
 import { Popover } from '../../components/Menu/Popover';
@@ -16,7 +16,7 @@ import { Popover } from '../../components/Menu/Popover';
           <legend class="mb-1 text-xs text-dg-muted">{{ t().export }}</legend>
           @for (f of formats; track f) {
             <label class="flex items-center gap-2">
-              <input type="radio" name="dg-export-format" [checked]="format() === f" (change)="format.set(f)" />
+              <input type="radio" name="dg-export-format" [checked]="format() === f" (change)="pickedFormat.set(f)" />
               {{ f === 'csv' ? t().exportCsv : t().exportExcel }}
             </label>
           }
@@ -25,7 +25,7 @@ import { Popover } from '../../components/Menu/Popover';
           <legend class="mb-1 text-xs text-dg-muted">{{ t().exportScope }}</legend>
           @for (s of scopes(); track s[0]) {
             <label class="flex items-center gap-2">
-              <input type="radio" name="dg-export-scope" [checked]="scope() === s[0]" (change)="scope.set(s[0])" />
+              <input type="radio" name="dg-export-scope" [checked]="scope() === s[0]" (change)="pickedScope.set(s[0])" />
               {{ s[1] }}
             </label>
           }
@@ -58,9 +58,9 @@ export class ExportMenu {
   readonly closed = output<void>();
   protected readonly t = computed(() => this.ui.grid.locale);
   protected readonly formats = ['csv', 'xlsx'] as const;
-  protected readonly format = signal<ExportFormat>('csv');
-  // React's useState initial value: read once.
-  protected readonly scope = signal<ExportScope>(untracked(() => (this.ui.grid.data.isServer ? 'loaded' : 'all')));
+  private readonly defaults = computed(() => this.ui.props().exportDefaults);
+  protected readonly pickedFormat = signal<ExportFormat | undefined>(undefined);
+  protected readonly format = computed(() => this.pickedFormat() ?? this.defaults()?.format ?? 'csv');
   protected readonly scopes = computed(() => {
     const { grid } = this.ui;
     const sel = grid.selection.state;
@@ -74,6 +74,13 @@ export class ExportMenu {
         ['all', t.exportScopeAll, canAll],
       ] as const
     ).filter(([, , show]) => show);
+  });
+  protected readonly pickedScope = signal<ExportScope | undefined>(undefined);
+  // What the user picked, else `exportDefaults`, else the usual rows, as long as the menu offers it.
+  protected readonly scope = computed<ExportScope>(() => {
+    const offered = this.scopes();
+    const chosen = [this.pickedScope(), this.defaults()?.scope].find((s) => offered.some(([id]) => id === s));
+    return chosen ?? (this.ui.grid.data.isServer ? 'loaded' : 'all');
   });
 
   protected run(): void {

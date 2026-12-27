@@ -340,6 +340,7 @@ All Phase 4. React's names and defaults are kept; notification callbacks become 
 | `floatingFilters` | input `floatingFilters` | ☑ done (4b) |
 | `filterConditions` | input `filterConditions` | ☑ done (FilterConditions.spec.ts, e2e `filter-conditions.spec.ts`) |
 | `dateFilterPresets` | input `dateFilterPresets` | ☑ done (DatePresets.spec.ts, e2e `date-presets.spec.ts`) |
+| `exportDefaults` | input `exportDefaults` | ☑ done (ExportOptions.spec.ts, e2e `export-options.spec.ts`) |
 | `showToolbar` | input `showToolbar` | ☑ done (4b) |
 | `toolbarControls` | input `toolbarControls` | ☑ done (4b) |
 | `theme` | input `theme` | ☑ done (InputsSignOff.spec.ts; `e2e/visual.spec.ts` for every preset) |

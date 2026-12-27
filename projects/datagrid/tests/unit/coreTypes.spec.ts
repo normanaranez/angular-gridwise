@@ -16,6 +16,9 @@ const same: {
   SelectionMode: Same<Core.SelectionMode, Grid.SelectionMode>;
   SidebarTab: Same<Core.SidebarTab, Grid.SidebarTab>;
   ExportCellValue: Same<Core.ExportCellValue, Grid.ExportCellValue>;
+  ExportFormat: Same<Core.ExportFormat, Grid.ExportFormat>;
+  ExportScope: Same<Core.ExportScope, Grid.ExportScope>;
+  ExportOptions: Same<Core.ExportOptions, Grid.ExportOptions>;
   AggregationKind: Same<Core.AggregationKind, Grid.AggregationKind>;
   SortItem: Same<Core.SortItem, Grid.SortItem>;
   FilterItem: Same<Core.FilterItem, Grid.FilterItem>;
@@ -39,6 +42,9 @@ const same: {
   SelectionMode: true,
   SidebarTab: true,
   ExportCellValue: true,
+  ExportFormat: true,
+  ExportScope: true,
+  ExportOptions: true,
   AggregationKind: true,
   SortItem: true,
   FilterItem: true,
