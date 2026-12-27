@@ -257,6 +257,52 @@ describe('the floating filter row', () => {
     await removeSecond();
     expect(screen.getByRole('spinbutton', { name: 'Filter Age' })).toHaveValue(10);
   });
+
+  it('drops text still waiting to be applied when a filter with several conditions arrives', async () => {
+    await renderGrid({ floatingFilters: true });
+    fireEvent.input(screen.getByRole('spinbutton', { name: 'Filter Age' }), { target: { value: '7' } }); // no settle(): it would wait for the pending text
+    await setFilters(between);
+    await new Promise((r) => setTimeout(r, 400));
+    expect(stored()).toEqual(between);
+  });
+});
+
+describe('the popup', () => {
+  it('opens where ResizeObserver is missing', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      renderGrid();
+      await openPopup('Age');
+      expect(field('Age Value')).toBeInTheDocument();
+      // An error in an effect goes to Angular's ErrorHandler, not to the test.
+      expect(error).not.toHaveBeenCalled();
+    } finally {
+      error.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('stays on its side of the header while it fits there', async () => {
+    let height = 300;
+    const size = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => height);
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 600, 50, 20));
+    try {
+      renderGrid();
+      await openPopup('Age');
+      await new Promise((r) => requestAnimationFrame(r));
+      const top = () => screen.getByRole('dialog', { name: 'Filter Age' }).style.top;
+      // No room below the header (620 + 300 > 768), so it opens above.
+      await waitFor(() => expect(top()).toBe('296px'));
+      height = 100;
+      fireEvent(window, new Event('resize'));
+      await settle();
+      await waitFor(() => expect(top()).toBe('496px'));
+    } finally {
+      size.mockRestore();
+      rect.mockRestore();
+    }
+  });
 });
 
 describe('a column with its own filterFn', () => {

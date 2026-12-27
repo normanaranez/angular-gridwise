@@ -9,8 +9,7 @@
     "src/components/layout.ts",
     "src/features/grouping/groupSelection.ts",
     "tests/setup.ts",
-    "tests/unit/columns.test.ts",
-    "tests/unit/describeFilter.test.ts"
+    "tests/unit/columns.test.ts"
   ],
   "patch": [
     "src/core/useDataGrid.ts",
@@ -63,6 +62,7 @@
     "tests/components/ToolbarControls.test.tsx",
     "tests/components/TreeData.test.tsx",
     "tests/components/ViewsPanel.test.tsx",
+    "tests/unit/describeFilter.test.ts",
     "tests/unit/publicSurface.test.ts",
     "tests/unit/publicTypes.test.ts",
     "tests/unit/selection.test.ts",
@@ -77,10 +77,10 @@
     "src/features/grouping/useRowGrouping.ts"
   ],
   "exempt": {
-    "src/DataGrid.tsx": "rewritten for Angular: standalone component DataGrid (DataGrid.ts), inputs/outputs per spec \u00a75.3",
+    "src/DataGrid.tsx": "rewritten for Angular: standalone component DataGrid (DataGrid.ts), inputs/outputs per spec §5.3",
     "src/components/Announcer.tsx": "rewritten for Angular (components/Announcer.ts)",
     "src/components/Body/Cell.tsx": "rewritten for Angular (components/Body/Cell.ts)",
-    "src/components/Body/CellErrorBoundary.tsx": "Angular has no error boundaries: Cell catches render errors (spec \u00a75.4)",
+    "src/components/Body/CellErrorBoundary.tsx": "Angular has no error boundaries: Cell catches render errors (spec §5.4)",
     "src/components/Body/Row.tsx": "rewritten for Angular (components/Body/Row.ts)",
     "src/components/Body/VirtualBody.tsx": "rewritten for Angular (components/Body/VirtualBody.ts)",
     "src/components/GridContext.tsx": "rewritten for Angular: GRID_UI injection token (components/GridContext.ts); members grow with Phase 4",

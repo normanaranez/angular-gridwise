@@ -81,6 +81,8 @@ export class FloatingFilter<TData extends RowData> {
   private readonly commit = injectDebouncer(
     (s: string) =>
       untracked(() => {
+        // Text typed before a filter with several conditions arrived would erase them.
+        if (this.several()) return;
         const { grid } = this.ui;
         const id = this.column().id;
         const type = this.type();
