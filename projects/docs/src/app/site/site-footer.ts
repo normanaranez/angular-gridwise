@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BMC_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../brand/links';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, NPM_URL, SPONSOR_URL } from '../brand/links';
 import { hasPage } from '../pages';
 import { LIB_VERSION } from '../version';
 import { BrandLogo } from './brand-logo';
@@ -36,6 +36,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: 'Support',
     links: [
+      { label: 'Priority support', href: CONTACT_URL },
       { label: 'Sponsor on GitHub', href: SPONSOR_URL },
       { label: 'Buy me a coffee', href: BMC_URL },
       { label: 'npm package', href: NPM_URL },
@@ -72,7 +73,7 @@ const iconLink = 'flex size-9 items-center justify-center rounded-[var(--radius-
                   @if (l.to) {
                     <a [routerLink]="l.to" class="text-sm text-fg-muted transition-colors hover:text-heading">{{ l.label }}</a>
                   } @else {
-                    <a [href]="l.href" target="_blank" rel="noreferrer" class="text-sm text-fg-muted transition-colors hover:text-heading">{{ l.label }}</a>
+                    <a [href]="l.href" [attr.target]="l.href?.startsWith('mailto:') ? null : '_blank'" rel="noreferrer" class="text-sm text-fg-muted transition-colors hover:text-heading">{{ l.label }}</a>
                   }
                 </li>
               }

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BMC_URL, GITHUB_URL, SPONSOR_URL } from '../brand/links';
+import { BMC_URL, CONTACT_URL, GITHUB_URL, SPONSOR_URL } from '../brand/links';
 import { Icon } from '../site/icon';
 import { Reveal } from './reveal';
 
@@ -36,6 +36,13 @@ import { Reveal } from './reveal';
               </a>
             </div>
           </div>
+          <div class="relative mt-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line pt-8">
+            <div>
+              <p class="font-bold text-heading">Need priority support or a custom feature?</p>
+              <p class="mt-1 text-sm break-words text-fg-muted">Tell me what you need and by when.</p>
+            </div>
+            <a [href]="contactUrl" class="ov-btn ov-btn-secondary"><gw-icon name="mail" /> Contact me</a>
+          </div>
         </div>
       </div>
     </section>
@@ -45,4 +52,5 @@ export class Community {
   protected readonly githubUrl = GITHUB_URL;
   protected readonly sponsorUrl = SPONSOR_URL;
   protected readonly bmcUrl = BMC_URL;
+  protected readonly contactUrl = CONTACT_URL;
 }
