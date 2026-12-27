@@ -571,6 +571,7 @@ Angular-only specs (no React twin): `tests/components/DataGridShell.spec.ts`, `S
 | `tests/components/RowGrouping.test.tsx` | 26 | `projects/datagrid/tests/components/RowGrouping.spec.ts` | 4c | ☑ done (`patch`) |
 | `tests/components/ServerGrouping.test.tsx` | 36 | `projects/datagrid/tests/components/ServerGrouping.spec.ts` | 4c | ☑ 36 of 36 (`patch`; the edit-undo test runs since 4d) |
 | `tests/components/SidebarTabs.test.tsx` | 18 | `projects/datagrid/tests/components/SidebarTabs.spec.ts` | 4b | ☑ done (`patch`) |
+| `tests/components/FilterDraft.test.tsx` | 15 | `projects/datagrid/tests/components/FilterDraft.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/ToolbarControls.test.tsx` | 5 | `projects/datagrid/tests/components/ToolbarControls.spec.ts` | 4b | ☑ done (`patch`) |
 | `tests/components/TreeData.test.tsx` | 9 | `projects/datagrid/tests/components/TreeData.spec.ts` | 4c | ☑ done (`patch`) |
 | `tests/components/ViewsPanel.test.tsx` | 8 | `projects/datagrid/tests/components/ViewsPanel.spec.ts` | 4b | ☑ done (`patch`) |
