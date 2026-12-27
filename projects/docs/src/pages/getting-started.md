@@ -10,9 +10,9 @@ ng add @gridwise/angular
 
 <gw-install-tabs></gw-install-tabs>
 
-<gw-other-frameworks></gw-other-frameworks>
-
 Angular 22 or newer is required. `@tanstack/angular-query` is an optional peer dependency, needed only for the Angular Query adapter.
+
+<gw-other-frameworks></gw-other-frameworks>
 
 ## Import the styles
 
@@ -56,11 +56,13 @@ The grid is 480px tall and as wide as its container. Set either with `height` an
 
 ## Server data
 
-Replace `data` with `fetchPage` to load pages as the user scrolls.
+Replace `data` with `fetchPage` to load pages as the user scrolls. See [Infinite Scroll](/features/infinite-scroll).
 
-## SSR
+## Server-side rendering
 
-The grid renders a skeleton on the server and measures itself after hydration. Browser-only work runs in `afterNextRender`, and storage adapters do nothing on the server.
+The grid renders a skeleton on the server and measures itself after hydration. With `fetchPage`, nothing is fetched on the server: the first page loads in the browser. Storage adapters do nothing on the server.
+
+With Angular SSR there is nothing to set up: the grid's browser-only work runs in `afterNextRender`.
 
 ## Entry points
 
