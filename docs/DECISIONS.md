@@ -346,3 +346,10 @@ The pin moved to `e57b2a9`: React's #66, #68 and #70.
 - **`showSelectionSummary` is off by default**, so nothing changes on upgrade. What counts and how it is worded are in `@gridwise/core` 0.6.0 (its D22).
 - **It isn't a live region** (`aria-live="off"` inside the status bar): it changes with every cell a range grows by, which a screen reader would read out each time. The text can still be read by moving to it.
 - **The size limit for all features moved from 141 kB to 143 kB** (measured 141.66 kB, rounded up, plus 1 kB).
+
+## Filter editor draft (user, 2026-12-27)
+
+From the approved design for two-condition filters in `core-gridwise` (step 1).
+
+- **The filter editor keeps a draft.** The grid stores only finished filters, so a condition chosen before its value was lost: the menu showed it while the grid filtered by the default one. `ColumnFilter` now holds what the user entered and sends the grid only a changed filter. The draft goes when the filter changes from elsewhere, when the popup closes and when its sidebar section is collapsed.
+- **Sidebar filter sections no longer follow the filter both ways.** A section opens when its column gets a filter; after that only the user closes it. Before, emptying the value closed the section in the middle of an edit.

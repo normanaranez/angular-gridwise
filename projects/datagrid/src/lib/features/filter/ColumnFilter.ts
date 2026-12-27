@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, untracked } from '@angular/core';
 import type { RowData } from '@tanstack/angular-table';
 import type { FilterType, GridColumn, GridColumnMeta } from '../../types';
 import { injectGridUi } from '../../components/GridContext';
@@ -8,6 +8,7 @@ import { SetFilter, type SetFilterOptions } from './filters/SetFilter';
 import { TextFilter } from './filters/TextFilter';
 import {
   isColumnFilterValue,
+  isFilterEmpty,
   stableStringify,
   type ColumnFilterValue,
   type DateFilterValue,
@@ -23,7 +24,19 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
   return 'text';
 }
 
-/** The filter editor for one column, chosen by `meta.filterType`. */
+/** What the grid stores for a filter, as a key; the same for no filter and an unfinished one. */
+const filterKey = (v: ColumnFilterValue | undefined): string => (isFilterEmpty(v) ? '' : stableStringify(v));
+
+interface Draft {
+  value: ColumnFilterValue | undefined;
+  sent: string;
+}
+
+/**
+ * The filter editor for one column, chosen by `meta.filterType`. The grid stores only finished filters, so the editor
+ * keeps what the user entered (a condition without its value) as a draft. `active: false` (a collapsed sidebar
+ * section) drops the draft.
+ */
 @Component({
   selector: 'gw-column-filter',
   imports: [TextFilter, NumberFilter, DateFilter, SetFilter],
@@ -32,13 +45,13 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
   template: `
     @switch (type()) {
       @case ('text') {
-        <gw-text-filter [value]="$any(valueOf('text'))" (changed)="onChange($event)" [label]="label()" />
+        <gw-text-filter [value]="$any(valueOf('text'))" (changed)="onEdit($event)" [label]="label()" />
       }
       @case ('number') {
-        <gw-number-filter [value]="$any(valueOf('number'))" (changed)="onChange($event)" [label]="label()" />
+        <gw-number-filter [value]="$any(valueOf('number'))" (changed)="onEdit($event)" [label]="label()" />
       }
       @case ('date') {
-        <gw-date-filter [value]="$any(valueOf('date'))" (changed)="onChange($event)" [label]="label()" />
+        <gw-date-filter [value]="$any(valueOf('date'))" (changed)="onEdit($event)" [label]="label()" />
       }
       @default {
         <gw-set-filter [value]="$any(valueOf('set'))" (changed)="onChange($event)" [label]="label()" [options]="options()" />
@@ -49,7 +62,7 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
         type="button"
         class="rounded-dg px-2 py-1 text-xs text-dg-accent hover:bg-dg-hover disabled:opacity-40"
         [disabled]="!value()"
-        (click)="onChange(undefined)"
+        (click)="onClear()"
       >{{ ui.grid.locale.clearFilter }}</button>
     </div>
   `,
@@ -57,6 +70,7 @@ export function getFilterType(meta: GridColumnMeta | undefined): FilterType {
 export class ColumnFilter<TData extends RowData> {
   protected readonly ui = injectGridUi<TData>();
   readonly column = input.required<GridColumn<TData>>();
+  readonly active = input(true);
 
   protected readonly type = computed(() => getFilterType(this.column().columnDef.meta));
   protected readonly label = computed(() => this.ui.grid.getLabel(this.column().id));
@@ -65,9 +79,30 @@ export class ColumnFilter<TData extends RowData> {
     return isColumnFilterValue(raw) ? raw : undefined;
   });
 
+  private readonly key = computed(() => filterKey(this.value()));
+  // Recomputed when the filter changes, not on every render: an app may apply its `config` input later.
+  private readonly draft = linkedSignal<string | null, Draft | null>({
+    source: () => (this.active() ? this.key() : null),
+    computation: (key, previous) => (previous?.value?.sent === key ? previous.value : null),
+  });
+
   protected valueOf(kind: ColumnFilterValue['kind']): TextFilterValue | NumberFilterValue | DateFilterValue | SetFilterValue | undefined {
-    const v = this.value();
+    const draft = kind === 'set' ? null : this.draft();
+    const v = draft ? draft.value : this.value();
     return v?.kind === kind ? v : undefined;
+  }
+
+  protected onEdit(v: ColumnFilterValue | undefined): void {
+    const sent = filterKey(v);
+    // Compared with what was sent last: the app may not have applied it yet.
+    const last = untracked(() => this.draft()?.sent ?? this.key());
+    this.draft.set({ value: v, sent });
+    if (sent !== last) this.onChange(v);
+  }
+
+  protected onClear(): void {
+    this.draft.set(null);
+    this.onChange(undefined);
   }
 
   protected onChange(v: ColumnFilterValue | undefined): void {
