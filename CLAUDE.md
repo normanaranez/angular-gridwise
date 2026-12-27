@@ -24,27 +24,19 @@ How to work in this repo. Read it at the start of every session. `CONTRIBUTING.m
 
 Naming: the product is **GridWise**; the npm package is `@gridwise/angular`; the component class is `DataGrid`, selector `gw-data-grid`. Selector prefix `gw` everywhere.
 
-Default branch: `master`; work happens on `develop`. Releases come from Changesets via `.github/workflows/release.yml`, on `master` only (see [Branches and releases](#branches-and-releases)).
+Default branch: `master`. Releases come from Changesets via `.github/workflows/release.yml`.
 
 ## Branches and releases
 
-Features and fixes collect on `develop`. `master` is what is released: every push to it can publish to npm, and deploys the docs site (user, 2026-12-27).
-
-- **Branch from `develop`** for every feature and fix, and open the PR into `develop`.
-- **Never open a PR into `master`, or merge or push to `master`, unless the user explicitly says "release" in their current message.** "Done", "merge it" and "looks good" do not mean release.
-- **When the user says "release"**, open one PR from `develop` into `master`:
-  1. On an up-to-date `develop` with green CI, run `GITHUB_TOKEN=$(gh auth token) pnpm version-packages` and commit the result as `chore: version packages`. It uses up the changesets, so that merging the PR publishes at once. Merged with changesets still pending, `release.yml` would only prepare another PR into `master`.
-  2. The PR lists all unreleased changes and the expected next version.
-  3. Don't merge it: the user does, **with a merge commit, not a squash**, so that the individual commits are kept.
-  4. Until it is merged, merge nothing else into `develop`. If something must go in, run step 1 again and update the PR.
-- **After the release**, check that npm has the new version and the docs are deployed, then merge `master` back into `develop` and push, so that they stay in sync.
+- **Branch from `master` and open the PR into `master`.** There is no `develop` step (user, 2026-12-27).
+- **Before a PR is merged, everything has been tested:** every check in the definition of done and the browser tests ran on the final code, and CI is green. A failure is fixed or explained to the user first, never waved through.
 
 ## Rules (always)
 
 1. **Ask before changing the public API.** That is anything exported from the package: `types.ts`, `DataGrid` inputs, outputs and templates, `DataGridRef` methods, column `meta`, `GridConfig` (a stored-shape change bumps `SCHEMA.version` and must stay byte-compatible with React's), locale keys, CSS variables, `classNames` slots and default hotkeys. Show the TypeScript signature and a usage example, and wait for a yes.
 2. **After each step, run the app and the tests before moving on.** "Tests pass" means the commands below were run in this session and their output was read.
 3. **Never add Claude attribution** (`Co-Authored-By: Claude`, "Generated with Claude Code") to commits or PRs.
-4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`) from `develop`, never directly on `master`.
+4. **Never commit, push, merge, tag or publish without being asked.** Work on a feature branch (`feat/<name>`), never directly on `master`.
 5. **Never paste, store or use secrets** (npm tokens and the like). If one shows up in chat, tell the user to revoke it.
 6. **Write tests first.** Write the test, watch it fail for the right reason, then implement. Every bug fix ships with a test that fails without the fix.
 7. **Record what you learn.** When something surprising costs you time, add a dated line to [Lessons learned](#lessons-learned) in the same change.
