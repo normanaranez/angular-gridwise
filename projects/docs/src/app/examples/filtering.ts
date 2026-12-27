@@ -7,14 +7,15 @@ import { allSidebarTabs, allToolbarControls } from './toolbar';
 const data = people(2000);
 
 // Text, number, date and set filters are picked from `meta.filterType`
-// or `meta.dataType`. Floating filters add a quick-filter row under the headers.
+// or `meta.dataType`. Floating filters add a quick-filter row under the headers,
+// and `[filterConditions]="2"` lets a column filter by two conditions.
 @Component({
   selector: 'gw-ex-filtering',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DataGrid],
   template: `
     <gw-data-grid [toolbarControls]="toolbarControls" [sidebar]="sidebar" [columns]="columns" [data]="data"
-      [getRowId]="getRowId" [height]="460" [floatingFilters]="true" [initialConfig]="initialConfig" />
+      [getRowId]="getRowId" [height]="460" [floatingFilters]="true" [filterConditions]="2" [initialConfig]="initialConfig" />
   `,
 })
 export class Filtering {

@@ -26,7 +26,7 @@ export { CONFIG_VERSION, configsEqual } from '@gridwise/core';
 
 export { defaultHotkeys } from '@gridwise/core';
 export { aggregations } from '@gridwise/core';
-export type { TextFilterValue, NumberFilterValue, DateFilterValue, SetFilterValue, ColumnFilterValue } from '@gridwise/core';
+export type { TextFilterValue, NumberFilterValue, DateFilterValue, SetFilterValue, ColumnFilterValue, FilterJoin, TextFilterCondition, NumberFilterCondition, DateFilterCondition } from '@gridwise/core';
 export { matchFilter } from '@gridwise/core';
 export { TREE_COLUMN_ID } from '@gridwise/core';
 

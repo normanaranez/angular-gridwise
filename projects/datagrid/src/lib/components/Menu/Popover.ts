@@ -104,10 +104,15 @@ export class Popover {
       };
       place();
       const raf = requestAnimationFrame(place);
+      // The content can grow while it is open (a second filter condition).
+      const resize = new ResizeObserver(place);
+      const panel = this.panel()?.nativeElement;
+      if (panel) resize.observe(panel);
       window.addEventListener('resize', place);
       window.addEventListener('scroll', place, true);
       onCleanup(() => {
         cancelAnimationFrame(raf);
+        resize.disconnect();
         window.removeEventListener('resize', place);
         window.removeEventListener('scroll', place, true);
       });
