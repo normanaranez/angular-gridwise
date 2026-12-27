@@ -90,6 +90,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `DensityTokens` | type | `src/theme/tokens.ts` | `DensityTokens` | 2 | ☑ done |
 | `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☑ done |
 | `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☑ done |
+| `de`, `fr`, `es`, `ja`, `ar` | value | `@gridwise/core` | same names | 2 | ☑ done (`Locales.spec.ts`) |
 | `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☑ done |
 | `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☑ done |
 | `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☑ done |
@@ -198,6 +199,7 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | `Density` | type | `src/types.ts` | `Density` | 2 | ☑ done |
 | `EditMove` | type | `src/types.ts` | `EditMove` | 2 | ☑ done |
 | `en` | value | `src/features/i18n/locales/en.ts` | `en` | 2 | ☑ done |
+| `de`, `fr`, `es`, `ja`, `ar` | value | `@gridwise/core` | same names | 2 | ☑ done (`Locales.spec.ts`) |
 | `ExportCellValue` | type | `src/types.ts` | `ExportCellValue` | 2 | ☑ done |
 | `ExportFormat` | type | `src/types.ts` | `ExportFormat` | 2 | ☑ done |
 | `ExportOptions` | type | `src/types.ts` | `ExportOptions` | 2 | ☑ done |

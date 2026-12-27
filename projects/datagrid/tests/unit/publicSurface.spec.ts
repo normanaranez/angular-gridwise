@@ -25,7 +25,7 @@ test('the main entry exports the documented runtime API', () => {
   expect(Object.keys(main).sort()).toEqual(
     [
       'CONFIG_VERSION', 'DataGrid', 'DataGridThemeProvider', 'TREE_COLUMN_ID', 'aggregations', 'antdTheme', 'bootstrapTheme',
-      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'en', 'localStorageAdapter',
+      'chakraTheme', 'configsEqual', 'defaultDensity', 'defaultHotkeys', 'defaultTheme', 'ar', 'de', 'en', 'es', 'fr', 'ja', 'localStorageAdapter',
       'materialTheme', 'matchFilter', 'memoryStorageAdapter', 'mergeLocale', 'noopStorageAdapter', 'sessionStorageAdapter',
       'shadcnTheme', 'themes', 'injectDataGrid', // Angular: React's useDataGrid
       'provideDataGridTheme', 'DataGridEmptyState', 'DataGridLoadingState', 'DataGridErrorState', 'DataGridToolbar', 'DataGridDetail', // Angular-only

@@ -63,7 +63,7 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
                 class="cursor-grab rounded p-0.5 text-dg-muted disabled:cursor-default disabled:opacity-30"
                 [attr.aria-label]="t().dragColumn(info.label)"
                 [disabled]="info.dragDisabled"
-                aria-roledescription="draggable"
+                [attr.aria-roledescription]="t().columnItemRoleDescription"
                 [attr.aria-describedby]="dnd.describedById"
                 [attr.aria-disabled]="info.dragDisabled"
                 [attr.aria-pressed]="dragging || null"
@@ -84,9 +84,11 @@ function filterTree(nodes: ColumnNode[], match: (id: string) => boolean): Column
               />
               <span [class]="'flex-1 truncate ' + (info.isGroup ? 'font-semibold' : '')">{{ info.label }}</span>
               @if (node.parentId === null && info.pinnable) {
+                <!-- Longer texts in other languages would squeeze the column's name out. -->
                 <select
                   [attr.aria-label]="t().pin + ' ' + info.label"
                   class="h-6 rounded-dg border border-dg-input-border bg-dg-input px-1 text-xs"
+                  style="max-width: 96px"
                   (change)="pin(node.id, $any($event.target).value)"
                 >
                   <option value="" [selected]="!info.pinSide">{{ t().unpin }}</option>
