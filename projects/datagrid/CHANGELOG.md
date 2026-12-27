@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 1.7.1
+
+### Patch Changes
+
+- [#43](https://github.com/normanaranez/angular-gridwise/pull/43) [`d1a3942`](https://github.com/normanaranez/angular-gridwise/commit/d1a39420b439d02ef8f6d10d8247a4a784410b26) Thanks [@normanaranez](https://github.com/normanaranez)! - Chips for a filter with two conditions read correctly in Spanish ("u Hoy") and Arabic ("and" written together with the next word).
+
 ## 1.7.0
 
 ### Minor Changes
