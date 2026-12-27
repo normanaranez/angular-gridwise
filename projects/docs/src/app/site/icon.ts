@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'search' | 'arrow-right' | 'npm' | 'github' | 'star';
+export type IconName = 'heart' | 'coffee' | 'mail' | 'sun' | 'moon' | 'monitor' | 'menu' | 'close' | 'search' | 'arrow-right' | 'npm' | 'github' | 'star';
 
 /** The docs site's 16 px icons (same paths as React's `components/site/Icons.tsx` and `RepoLinks.tsx`). */
 @Component({
@@ -19,6 +19,12 @@ export type IconName = 'heart' | 'coffee' | 'sun' | 'moon' | 'monitor' | 'menu' 
           <path d="M2.5 6h9v4.5a3.5 3.5 0 0 1-3.5 3.5H6a3.5 3.5 0 0 1-3.5-3.5z" />
           <path d="M11.5 7h1a2 2 0 0 1 0 4h-1" />
           <path d="M5 1.5v2M8 1.5v2" />
+        </svg>
+      }
+      @case ('mail') {
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 3.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" />
+          <path d="m2 4.5 6 4.5 6-4.5" />
         </svg>
       }
       @case ('sun') {
