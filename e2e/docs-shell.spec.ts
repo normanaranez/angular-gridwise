@@ -39,6 +39,9 @@ test('every same-origin request and URL stays under the base path', async ({ pag
     const url = new URL(r.url());
     if (url.origin === origin && !url.pathname.startsWith(new URL(baseURL!).pathname)) outside.push(url.pathname);
   });
+  // The header's live counts, answered offline: when GitHub doesn't answer, the network never goes idle.
+  await page.route('https://api.npmjs.org/**', (route) => route.fulfill({ json: { downloads: 10 } }));
+  await page.route('https://api.github.com/**', (route) => route.fulfill({ json: { stargazers_count: 3 } }));
   await page.goto('getting-started');
   await expect(page.getByRole('heading', { level: 2, name: 'Entry points' })).toBeVisible();
   await page.waitForLoadState('networkidle');
