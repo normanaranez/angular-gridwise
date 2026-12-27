@@ -1,8 +1,8 @@
 diff --git a/react b/angular
-index 3d34c4e..dd7eba6 100644
+index 3d34c4e..a8dc25a 100644
 --- a/react
 +++ b/angular
-@@ -1,30 +1,36 @@
+@@ -1,30 +1,37 @@
  /**
 - * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `useDataGrid`, and use the
 + * Headless entry: all of the grid's logic with no markup or styles. Render your own UI with `injectDataGrid`, and use the
@@ -39,6 +39,7 @@ index 3d34c4e..dd7eba6 100644
 +  ColumnFilterValue,
 +  DateFilterCondition,
 +  DateFilterOp,
++  DateFilterPreset,
 +  DateFilterValue,
 +  FilterJoin,
 +  isColumnFilterValue,
