@@ -1,5 +1,13 @@
 # @gridwise/angular
 
+## 1.5.0
+
+### Minor Changes
+
+- [#35](https://github.com/normanaranez/angular-gridwise/pull/35) [`79b6dbd`](https://github.com/normanaranez/angular-gridwise/commit/79b6dbdddc76e256ad68c6a514d366e009fc26e8) Thanks [@normanaranez](https://github.com/normanaranez)! - Ready-made languages: import `de`, `fr`, `es`, `ja` or `ar` and pass it as `locale`. The screen-reader texts for dragging columns, which were always English, are now locale strings too.
+
+  The pin menu in the columns sidebar has a maximum width, so long texts no longer squeeze out the column names.
+
 ## 1.4.0
 
 ### Minor Changes
