@@ -95,6 +95,7 @@ export type DataGridUiProps =
   | 'floatingFilters'
   | 'filterConditions'
   | 'dateFilterPresets'
+  | 'exportDefaults'
   | 'checkboxSelection'
   | 'copyHeaders'
   | 'hotkeys'

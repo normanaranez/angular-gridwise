@@ -47,6 +47,7 @@ import {
   countVisible,
   defaultTheme,
   exportCsv,
+  filterSelected,
   fitWidths,
   formatValue,
   getCopyValue,
@@ -55,7 +56,9 @@ import {
   innerWidth,
   isServerNode,
   mergeBounds,
+  mergeExportOptions,
   parseConfig,
+  pickExportColumns,
   rangeToMatrix,
   resolveHotkeys,
   resolveSidebarTabs,
@@ -349,6 +352,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   readonly floatingFilters = input<DataGridProps<TData>['floatingFilters']>();
   readonly filterConditions = input<DataGridProps<TData>['filterConditions']>();
   readonly dateFilterPresets = input<DataGridProps<TData>['dateFilterPresets']>();
+  readonly exportDefaults = input<DataGridProps<TData>['exportDefaults']>();
   readonly showToolbar = input<DataGridProps<TData>['showToolbar']>();
   readonly toolbarControls = input<DataGridProps<TData>['toolbarControls']>();
   readonly theme = input<DataGridProps<TData>['theme']>();
@@ -494,6 +498,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     floatingFilters: this.floatingFilters(),
     filterConditions: this.filterConditions(),
     dateFilterPresets: this.dateFilterPresets(),
+    exportDefaults: this.exportDefaults(),
     showToolbar: this.showToolbar(),
     toolbarControls: this.toolbarControls(),
     theme: this.theme(),
@@ -893,13 +898,14 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly cellMenu = signal<CellMenuTarget | null>(null);
   private exportAbort: AbortController | null = null;
 
-  private async exportFile(options: ExportOptions): Promise<void> {
+  private async exportFile(given: ExportOptions): Promise<void> {
     const grid = this.grid;
     const data = grid.data;
     const props = untracked(this.props);
     const config = grid.config;
+    const options = mergeExportOptions(given, props.exportDefaults);
     const scope = options.scope ?? (data.isServer ? 'loaded' : 'all');
-    const cols = untracked(this.navColumns).filter((c) => c.columnDef.meta?.exportable !== false);
+    const cols = pickExportColumns(untracked(this.navColumns), grid.table.getAllLeafColumns().filter((c) => !isSystemColumn(c.id)), options.columns);
     const leaves = cols.map((c) => {
       const node = grid.columnIndex.get(c.id);
       const path: { id: string; label: string }[] = [];
@@ -914,7 +920,12 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
       getExportValue(col.accessorFn ? col.accessorFn(original, index) : undefined, original, col.columnDef.meta);
 
     let originals: TData[];
-    if (scope === 'all' && data.isServer && props.fetchAllForExport) {
+    // "Select all" across pages: the selected rows include ones that are not loaded. A group's or a tree's are not fetched:
+    // the selection can't tell which of them were unticked with their group or parent.
+    const selection = grid.selection.state;
+    const allSelected = scope === 'selected' && selection.mode === 'all';
+    const fetchSelected = allSelected && !grid.serverGroups && !grid.tree;
+    if ((scope === 'all' || fetchSelected) && data.isServer && props.fetchAllForExport) {
       const controller = new AbortController();
       this.exportAbort = controller;
       this.exportProgress.set({ loaded: 0 });
@@ -931,10 +942,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
         this.exportAbort = null;
       }
       if (controller.signal.aborted) return;
-      if (grid.selection.state.mode === 'all' && options.scope === 'selected') {
-        const excluded = new Set(grid.selection.state.excludedIds);
-        originals = originals.filter((o, i) => !excluded.has(props.getRowId(o, i)));
-      }
+      if (allSelected) originals = filterSelected(originals, selection, props.getRowId);
     } else if (grid.serverGroups) {
       // Server grouping: loaded rows, whether their group is open or not.
       originals = scope === 'selected' ? grid.selection.selectedRows() : grid.serverGroups.loadedRows();
@@ -943,6 +951,8 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     } else {
       originals = this.dataRowsInOrder().map((r) => r.original);
     }
+    const selectable = props.isRowSelectable;
+    if (allSelected && selectable) originals = originals.filter((o) => selectable(o));
 
     const exportTable: ExportTable = {
       headerRows: buildExportHeaderRows(leaves),
@@ -953,9 +963,9 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
     const includeHeaders = options.includeHeaders ?? true;
     if (options.format === 'xlsx') {
       const { exportExcel } = await import('@gridwise/core/export-excel');
-      await exportExcel(exportTable, fileName, includeHeaders);
+      await exportExcel(exportTable, fileName, includeHeaders, options.sheetName);
     } else {
-      exportCsv(exportTable, fileName, includeHeaders);
+      exportCsv(exportTable, fileName, includeHeaders, { delimiter: options.csvDelimiter, decimal: options.csvDecimal });
     }
     props.onExport?.({ ...options, scope });
   }
