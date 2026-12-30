@@ -37,6 +37,7 @@ describe('FrameworkSwitcher', () => {
       'Vue@gridwise/vue',
       'Angular@gridwise/angular',
       'Svelte@gridwise/svelte',
+      'Solid@gridwise/solid',
     ]);
     expect(within(nav).getByRole('link', { name: /React/ }).getAttribute('href')).toBe('https://normanaranez.github.io/react-gridwise/features/sorting#multi');
     expect(within(nav).getByRole('link', { name: /Svelte/ }).getAttribute('href')).toBe('https://normanaranez.github.io/svelte-gridwise/features/sorting#multi');
