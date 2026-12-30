@@ -573,7 +573,7 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected get grid(): DataGridInstance<TData> {
     this.gridInstance ??= untracked(() =>
       runInInjectionContext(this.injector, () =>
-        injectDataGrid<TData>(() => ({ ...this.props(), selectionMode: this.selectionModeValue(), systemColumns: this.systemColumns() })),
+        injectDataGrid<TData>(() => ({ ...this.props(), initialConfig: this.startingConfig(), selectionMode: this.selectionModeValue(), systemColumns: this.systemColumns() })),
       ),
     );
     return this.gridInstance;
@@ -586,9 +586,14 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   /* -------------------------------- theme -------------------------------- */
 
   private readonly themeCtx = injectThemeContext();
+  /** The provider's density is what a grid starts with; its own `initialConfig`, a saved layout and the user come first. */
+  private readonly startingConfig = computed(() => {
+    const { density } = this.themeCtx();
+    return density ? { density, ...this.initialConfig() } : this.initialConfig();
+  });
   protected readonly resolvedTheme = computed(() => resolveTheme(this.theme() ?? this.themeCtx().theme, defaultTheme));
   protected readonly resolvedColorMode = computed(() => this.colorMode() ?? this.themeCtx().colorMode ?? 'light');
-  protected readonly density = computed(() => this.grid.config.density ?? this.themeCtx().density ?? 'standard');
+  protected readonly density = computed(() => this.grid.config.density);
   private readonly cssVars = computed(() => themeToCssVars(this.resolvedTheme(), this.resolvedColorMode(), this.density()));
   protected readonly rowHeightValue = computed(() => this.rowHeight() ?? this.resolvedTheme().density[this.density()].rowHeight);
   private readonly headerHeight = computed(() => this.resolvedTheme().density[this.density()].headerHeight);
