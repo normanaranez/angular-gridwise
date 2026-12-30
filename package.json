@@ -14,6 +14,7 @@
     "lint": "ng lint",
     "size": "size-limit",
     "check:drift": "node scripts/check-core-drift.mjs",
+    "check:twins": "node scripts/check-test-twins.mjs",
     "report:visual-parity": "node scripts/visual-parity.mjs",
     "check:pack": "node scripts/check-pack.mjs",
     "test:scripts": "node --test scripts/*.test.mjs",
