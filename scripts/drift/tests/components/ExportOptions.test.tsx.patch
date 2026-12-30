@@ -1,0 +1,227 @@
+diff --git a/react b/angular
+index 81deb15..249d2bc 100644
+--- a/react
++++ b/angular
+@@ -1,7 +1,8 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
+ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+-import { DataGrid, type DataGridProps, type DataGridRef, type ExportOptions, type GridColumnDef } from '../../src/lib';
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { DataGridProps, ExportOptions, GridColumnDef } from '../../src/lib/types'; // Angular
+ import { inflateRawSync } from 'node:zlib';
+ 
+ interface Item {
+@@ -26,8 +27,8 @@ let files: { name: string; blob: Blob }[] = [];
+ beforeEach(() => {
+   files = [];
+   const blobs: Blob[] = [];
+-  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
+-  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: () => undefined });
++  Object.defineProperty(URL, 'createObjectURL', { configurable: true, writable: true, value: (b: Blob) => (blobs.push(b), 'blob:test') });
++  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, writable: true, value: () => undefined });
+   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+     files.push({ name: this.download, blob: blobs.at(-1)! });
+   });
+@@ -52,21 +53,27 @@ async function zipText(blob: Blob, name: string): Promise<string> {
+   throw new Error(`${name} is not in the file`);
+ }
+ 
+-let ref = createRef<DataGridRef<Item>>();
++let ref: { current: DataGrid<Item> | null } = { current: null };
++let current: { whenStable: () => Promise<unknown> } | null = null;
++const settle = () => current!.whenStable(); // Angular: act()
+ const onExport = vi.fn();
+ beforeEach(() => {
+-  ref = createRef();
++  ref = { current: null };
+   onExport.mockClear();
+ });
+-const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={data} initialConfig={initialConfig} getRowId={(r) => r.id} height={300} onExport={onExport} {...props} />);
++const renderGrid = async (props: Partial<DataGridProps<Item>> = {}) => {
++  const r = await render<Item>({ columns, data, initialConfig, getRowId: (r) => r.id, height: 300, onExport, ...props }, { ref });
++  current = r.fixture;
++};
+ 
+ const exportData = async (options: ExportOptions) => {
+-  await act(async () => ref.current!.exportData(options));
++  await ref.current!.exportData(options);
++  await settle();
+ };
+ const radio = (name: string) => screen.getByRole('radio', { name }) as HTMLInputElement;
+ const openMenu = async () => {
+   fireEvent.click(screen.getByRole('button', { name: 'Export' }));
++  await settle();
+   await screen.findByRole('radio', { name: 'Export CSV' });
+ };
+ /** A server grid that has loaded rows 1 and 2 of 4. */
+@@ -82,32 +89,34 @@ const everything = [...data, item('3', 'Cleo', 3), item('4', 'Dan', 4)];
+ /** Selects every row across pages, then unticks Bob. */
+ const selectAllButBob = async () => {
+   await screen.findByText('Bob');
+-  await act(async () => ref.current!.selectAll({ acrossPages: true }));
++  await ref.current!.selectAll({ acrossPages: true });
++  await settle();
+   fireEvent.click(within(document.querySelector<HTMLElement>('[role="row"][data-row-id="2"]')!).getByRole('checkbox'));
++  await settle();
+   expect(ref.current!.getSelectionState()).toEqual({ mode: 'all', excludedIds: ['2'] });
+ };
+ 
+ describe('exportData options', () => {
+   it('writes the chosen columns in their order, hidden ones too', async () => {
+-    renderGrid();
++    await renderGrid();
+     await exportData({ format: 'csv', columns: ['note', 'name'] });
+     expect(await csv()).toEqual(['Note,Name', 'n1,Ada', 'n2,Bob']);
+   });
+ 
+   it('skips unknown columns and never writes one with exportable: false', async () => {
+-    renderGrid();
++    await renderGrid();
+     await exportData({ format: 'csv', columns: ['secret', 'gone', 'name'] });
+     expect(await csv()).toEqual(['Name', 'Ada', 'Bob']);
+   });
+ 
+   it('writes a CSV with semicolons and decimal commas', async () => {
+-    renderGrid();
++    await renderGrid();
+     await exportData({ format: 'csv', csvDelimiter: ';', csvDecimal: ',' });
+     expect(await csv()).toEqual(['Name;Net', 'Ada;1234,5', 'Bob;7']);
+   });
+ 
+   it('names the Excel sheet', async () => {
+-    renderGrid();
++    await renderGrid();
+     await exportData({ format: 'xlsx', sheetName: 'Orders/2026' });
+     expect(files.at(-1)!.name).toBe('export.xlsx');
+     expect(await zipText(files.at(-1)!.blob, 'xl/workbook.xml')).toContain('name="Orders 2026"');
+@@ -118,7 +127,7 @@ describe('exportDefaults', () => {
+   const exportDefaults: Partial<ExportOptions> = { fileName: 'orders', csvDelimiter: ';', columns: ['net', 'name'], format: 'xlsx', scope: 'selected' };
+ 
+   it('apply to exportData, where the options given win', async () => {
+-    renderGrid({ exportDefaults });
++    await renderGrid({ exportDefaults });
+     await exportData({ format: 'csv', columns: ['name', 'net'] });
+     expect(files.at(-1)!.name).toBe('orders.csv');
+     expect(await csv()).toEqual(['Name;Net', 'Ada;1234.5', 'Bob;7']);
+@@ -126,28 +135,33 @@ describe('exportDefaults', () => {
+   });
+ 
+   it('apply to the cell menu, which keeps its own format and rows', async () => {
+-    renderGrid({ exportDefaults, cellContextMenu: true });
++    await renderGrid({ exportDefaults, cellContextMenu: true });
+     fireEvent.contextMenu(screen.getByText('Ada'));
++    await settle();
+     fireEvent.click(await screen.findByRole('menuitem', { name: /Export CSV/ }));
++    await settle();
+     await waitFor(() => expect(files).toHaveLength(1));
+     expect(files[0]!.name).toBe('orders.csv');
+     expect(await csv()).toEqual(['Net;Name', '1234.5;Ada', '7;Bob']);
+   });
+ 
+   it('preselect the format and the rows in the export menu, which can still be changed', async () => {
+-    renderGrid({ exportDefaults, toolbarControls: { export: true }, selectionMode: 'multiple' });
++    await renderGrid({ exportDefaults, toolbarControls: { export: true }, selectionMode: 'multiple' });
+     fireEvent.click(screen.getByText('Ada'));
++    await settle();
+     await openMenu();
+     expect(radio('Export Excel (.xlsx)').checked).toBe(true);
+     expect(radio('Selected rows').checked).toBe(true);
+     fireEvent.click(radio('Export CSV'));
++    await settle();
+     fireEvent.click(within(screen.getByRole('dialog', { name: 'Export' })).getByRole('button', { name: 'Export' }));
++    await settle();
+     await waitFor(() => expect(files).toHaveLength(1));
+     expect(await csv()).toEqual(['Net;Name', '1234.5;Ada']);
+   });
+ 
+   it('preselect the usual rows when the menu does not offer the default ones', async () => {
+-    renderGrid({ exportDefaults, toolbarControls: { export: true }, selectionMode: 'multiple' });
++    await renderGrid({ exportDefaults, toolbarControls: { export: true }, selectionMode: 'multiple' });
+     await openMenu();
+     expect(screen.queryByRole('radio', { name: 'Selected rows' })).toBeNull();
+     expect(radio('All rows').checked).toBe(true);
+@@ -157,7 +171,7 @@ describe('exportDefaults', () => {
+ describe('exporting the selected rows after selecting all across pages', () => {
+   it('fetches every row and leaves out the unticked ones', async () => {
+     const fetchAllForExport = vi.fn(async () => everything);
+-    renderGrid(server({ fetchAllForExport }));
++    await renderGrid(server({ fetchAllForExport }));
+     await selectAllButBob();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(fetchAllForExport).toHaveBeenCalledTimes(1);
+@@ -165,7 +179,7 @@ describe('exporting the selected rows after selecting all across pages', () => {
+   });
+ 
+   it('writes the loaded ones without fetchAllForExport', async () => {
+-    renderGrid(server());
++    await renderGrid(server());
+     await selectAllButBob();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(await csv()).toEqual(['Name,Net', 'Ada,1234.5']);
+@@ -173,9 +187,10 @@ describe('exporting the selected rows after selecting all across pages', () => {
+ 
+   it('does not fetch when only some rows are selected', async () => {
+     const fetchAllForExport = vi.fn(async () => everything);
+-    renderGrid(server({ fetchAllForExport }));
++    await renderGrid(server({ fetchAllForExport }));
+     await screen.findByText('Bob');
+     fireEvent.click(within(document.querySelector<HTMLElement>('[role="row"][data-row-id="2"]')!).getByRole('checkbox'));
++    await settle();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(fetchAllForExport).not.toHaveBeenCalled();
+     expect(await csv()).toEqual(['Name,Net', 'Bob,7']);
+@@ -184,16 +199,17 @@ describe('exporting the selected rows after selecting all across pages', () => {
+   it('leaves out rows that cannot be selected, fetched or loaded', async () => {
+     const isRowSelectable = (r: Item) => r.id !== '1' && r.id !== '4';
+     const fetchAllForExport = vi.fn(async () => everything);
+-    renderGrid(server({ fetchAllForExport, isRowSelectable }));
++    await renderGrid(server({ fetchAllForExport, isRowSelectable }));
+     await selectAllButBob();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(await csv()).toEqual(['Name,Net', 'Cleo,3']);
+   });
+ 
+   it('leaves out loaded rows that cannot be selected without fetchAllForExport too', async () => {
+-    renderGrid(server({ isRowSelectable: (r) => r.id !== '1' }));
++    await renderGrid(server({ isRowSelectable: (r) => r.id !== '1' }));
+     await screen.findByText('Bob');
+-    await act(async () => ref.current!.selectAll({ acrossPages: true }));
++    await ref.current!.selectAll({ acrossPages: true });
++  await settle();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(await csv()).toEqual(['Name,Net', 'Bob,7']);
+   });
+@@ -201,7 +217,7 @@ describe('exporting the selected rows after selecting all across pages', () => {
+   // The selection can't say "this group is unticked" for rows that aren't loaded, so fetching would write them.
+   it('writes the loaded rows of a grouped server grid', async () => {
+     const fetchAllForExport = vi.fn(async () => everything);
+-    renderGrid(
++    await renderGrid(
+       server({
+         fetchAllForExport,
+         initialConfig: { ...initialConfig, grouping: ['note'] },
+@@ -212,6 +228,7 @@ describe('exporting the selected rows after selecting all across pages', () => {
+     );
+     for (const name of ['Ada', 'Bob']) {
+       fireEvent.click((await screen.findAllByRole('button', { name: 'Expand row' }))[0]!);
++      await settle();
+       await screen.findByText(name);
+     }
+     await selectAllButBob();
+@@ -223,9 +240,10 @@ describe('exporting the selected rows after selecting all across pages', () => {
+   it('writes the loaded rows of a tree, children included', async () => {
+     const child = item('1a', 'Amy', 5);
+     const fetchAllForExport = vi.fn(async () => everything);
+-    renderGrid(server({ fetchAllForExport, treeData: { getLabel: (r) => r.name, getChildren: (r) => (r.id === '1' ? [child] : undefined), defaultExpanded: -1 } }));
++    await renderGrid(server({ fetchAllForExport, treeData: { getLabel: (r) => r.name, getChildren: (r) => (r.id === '1' ? [child] : undefined), defaultExpanded: -1 } }));
+     await screen.findAllByText('Amy');
+-    await act(async () => ref.current!.selectAll({ acrossPages: true }));
++    await ref.current!.selectAll({ acrossPages: true });
++  await settle();
+     await exportData({ format: 'csv', scope: 'selected' });
+     expect(fetchAllForExport).not.toHaveBeenCalled();
+     const text = (await csv()).join();

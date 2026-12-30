@@ -1,0 +1,266 @@
+diff --git a/react b/angular
+index 6d30af8..8a58838 100644
+--- a/react
++++ b/angular
+@@ -1,8 +1,9 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
+-import { buildColumnTree, createDefaultConfig } from '@gridwise/core';
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom'; // Angular
++import { buildColumnTree, createDefaultConfig, type GridConfig } from '@gridwise/core';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+-import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef, type GridConfig } from '../../src/lib';
++import { renderGrid as render } from '../helpers/renderGrid'; // Angular
++import type { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { DataGridProps, GridColumnDef } from '../../src/lib/types'; // Angular
+ import { col } from '../fixtures';
+ 
+ interface Item {
+@@ -22,26 +23,40 @@ const columns: GridColumnDef<Item>[] = [
+   { accessorKey: 'joined', header: 'Joined', meta: { dataType: 'date' } },
+ ];
+ 
+-let ref = createRef<DataGridRef<Item>>();
++let ref: { current: DataGrid<Item> | null } = { current: null };
++let current: { whenStable: () => Promise<unknown> } | null = null;
++const settle = () => current!.whenStable(); // Angular: act()
+ const onFilterChange = vi.fn();
+ beforeEach(() => {
+-  ref = createRef();
++  ref = { current: null };
+   onFilterChange.mockClear();
+ });
+-const renderGrid = (props: Partial<DataGridProps<Item>> = {}) =>
+-  render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={300} onFilterChange={onFilterChange} {...props} />);
++const renderGrid = async (props: Partial<DataGridProps<Item>> = {}) => {
++  const r = await render<Item>({ columns, data, getRowId: (r) => r.id, height: 300, onFilterChange, ...props }, { ref });
++  current = r.fixture;
++};
+ const renderSidebar = (props: Partial<DataGridProps<Item>> = {}) =>
+   renderGrid({ sidebar: { columns: false, filters: true }, initialConfig: { sidebarOpen: true }, ...props });
+ 
+ const rows = () => [...document.querySelectorAll('[role="row"][data-row-id]')].map((r) => r.getAttribute('data-row-id'));
+ const openPopup = async (label: string) => {
+   fireEvent.click(screen.getByRole('button', { name: `Filter ${label}` }));
++  await settle();
+   await screen.findByLabelText(`${label} Condition`);
+ };
+ const condition = (label: string) => screen.getByLabelText(`${label} Condition`);
+-const choose = (label: string, op: string) => fireEvent.change(condition(label), { target: { value: op } });
+-const type = (label: string, value: string) => fireEvent.input(screen.getByLabelText(`${label} Value`), { target: { value } });
+-const setFilters = (columnFilters: GridConfig['columnFilters']) => act(() => ref.current!.setConfig({ columnFilters }));
++const choose = async (label: string, op: string) => {
++  fireEvent.change(condition(label), { target: { value: op } });
++  await settle();
++};
++const type = async (label: string, value: string) => {
++  fireEvent.input(screen.getByLabelText(`${label} Value`), { target: { value } });
++  await settle();
++};
++const setFilters = async (columnFilters: GridConfig['columnFilters']) => {
++  ref.current!.setConfig({ columnFilters });
++  await settle();
++};
+ 
+ const section = (label: string) =>
+   within(screen.getByRole('complementary')).getByText(label, { selector: 'summary' }).closest('details') as HTMLDetailsElement;
+@@ -49,9 +64,11 @@ const section = (label: string) =>
+ const toggle = async (label: string) => {
+   const open = !section(label).open;
+   fireEvent.click(section(label).querySelector('summary')!);
++  await settle();
+   await waitFor(() => expect(section(label).open).toBe(open));
+   // `toggle` is fired in a later task.
+-  await act(() => new Promise((r) => setTimeout(r, 20)));
++  await new Promise((r) => setTimeout(r, 20));
++  await settle();
+   expect(section(label).open).toBe(open);
+ };
+ 
+@@ -61,76 +78,79 @@ describe('the filter editor keeps what is not finished', () => {
+     ['Name', 'startsWith', 'B', { kind: 'text', op: 'startsWith', value: 'B' }, ['b']],
+     ['Joined', 'before', '2024-02-02', { kind: 'date', op: 'before', value: '2024-02-02' }, ['a']],
+   ])('keeps a condition chosen before its value: %s', async (label, op, value, filter, shown) => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup(label);
+-    choose(label, op);
++    await choose(label, op);
+     expect(condition(label)).toHaveValue(op);
+     expect(onFilterChange).not.toHaveBeenCalled();
+-    type(label, value);
++    await type(label, value);
+     expect(onFilterChange.mock.calls).toEqual([[[{ id: label.toLowerCase(), value: filter }], '']]);
+     expect(condition(label)).toHaveValue(op);
+     expect(rows()).toEqual(shown);
+   });
+ 
+   it('keeps the condition when the value is emptied', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    type('Age', '20');
+-    choose('Age', 'greaterThan');
+-    type('Age', '');
++    await type('Age', '20');
++    await choose('Age', 'greaterThan');
++    await type('Age', '');
+     expect(condition('Age')).toHaveValue('greaterThan');
+     expect(rows()).toEqual(['a', 'b', 'c']);
+-    type('Age', '30');
++    await type('Age', '30');
+     expect(rows()).toEqual(['c']);
+   });
+ 
+   it('shows the filter set from elsewhere instead of the draft', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    choose('Age', 'greaterThan');
+-    setFilters([{ id: 'age', value: { kind: 'number', op: 'lessThan', value: 25 } }]);
++    await choose('Age', 'greaterThan');
++    await setFilters([{ id: 'age', value: { kind: 'number', op: 'lessThan', value: 25 } }]);
+     expect(condition('Age')).toHaveValue('lessThan');
+     expect(screen.getByLabelText('Age Value')).toHaveValue(25);
+-    setFilters([]);
++    await setFilters([]);
+     expect(condition('Age')).toHaveValue('equals');
+   });
+ 
+   it('keeps the draft when another column is filtered', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    choose('Age', 'greaterThan');
+-    setFilters([{ id: 'name', value: { kind: 'text', op: 'contains', value: 'b' } }]);
++    await choose('Age', 'greaterThan');
++    await setFilters([{ id: 'name', value: { kind: 'text', op: 'contains', value: 'b' } }]);
+     expect(condition('Age')).toHaveValue('greaterThan');
+   });
+ 
+   it('undo replaces the draft', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    type('Age', '30');
+-    choose('Age', 'greaterThan');
++    await type('Age', '30');
++    await choose('Age', 'greaterThan');
+     expect(rows()).toEqual(['c']);
+-    act(() => ref.current!.undo());
++    ref.current!.undo();
++    await settle();
+     expect(rows()).toEqual(['b']);
+     expect(condition('Age')).toHaveValue('equals');
+   });
+ 
+   it('Clear filter puts the editor back to its start', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    type('Age', '20');
+-    choose('Age', 'greaterThan');
++    await type('Age', '20');
++    await choose('Age', 'greaterThan');
+     fireEvent.click(screen.getByRole('button', { name: 'Clear filter' }));
++    await settle();
+     expect(condition('Age')).toHaveValue('equals');
+     expect(screen.getByLabelText('Age Value')).toHaveValue(null);
+   });
+ 
+   it('between without an end value filters from its start, and the end value completes it', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    choose('Age', 'between');
+-    type('Age', '30');
++    await choose('Age', 'between');
++    await type('Age', '30');
+     expect(rows()).toEqual(['b', 'c']);
+     fireEvent.input(screen.getByLabelText('Age To'), { target: { value: '35' } });
++    await settle();
+     expect(rows()).toEqual(['b']);
+   });
+ 
+@@ -147,19 +167,20 @@ describe('the filter editor keeps what is not finished', () => {
+       },
+       { columnFilters: [{ id: 'age', value: { kind: 'number', op: 'equals', value: 20 } }] },
+     );
+-    renderGrid({ config });
++    await renderGrid({ config });
+     await openPopup('Age');
+-    type('Age', '200');
++    await type('Age', '200');
+     expect(screen.getByLabelText('Age Value')).toHaveValue(200);
+-    type('Age', '20');
++    await type('Age', '20');
+     expect(onFilterChange.mock.calls.map(([filters]) => filters[0].value.value)).toEqual([200, 20]);
+   });
+ 
+   it('closing the popup drops an unfinished condition', async () => {
+-    renderGrid();
++    await renderGrid();
+     await openPopup('Age');
+-    choose('Age', 'greaterThan');
++    await choose('Age', 'greaterThan');
+     fireEvent.keyDown(condition('Age'), { key: 'Escape' });
++    await settle();
+     await waitFor(() => expect(screen.queryByLabelText('Age Condition')).not.toBeInTheDocument());
+     await openPopup('Age');
+     expect(condition('Age')).toHaveValue('equals');
+@@ -170,19 +191,19 @@ describe('sidebar filter sections', () => {
+   const ageFilter: GridConfig['columnFilters'] = [{ id: 'age', value: { kind: 'number', op: 'greaterThan', value: 20 } }];
+ 
+   it('a section stays open when its value is emptied', async () => {
+-    renderSidebar({ initialConfig: { sidebarOpen: true, columnFilters: ageFilter } });
++    await renderSidebar({ initialConfig: { sidebarOpen: true, columnFilters: ageFilter } });
+     expect(section('Age').open).toBe(true);
+     expect(section('Name').open).toBe(false);
+-    type('Age', '');
++    await type('Age', '');
+     expect(rows()).toEqual(['a', 'b', 'c']);
+     expect(section('Age').open).toBe(true);
+     expect(condition('Age')).toHaveValue('greaterThan');
+   });
+ 
+   it('collapsing a section drops its unfinished condition', async () => {
+-    renderSidebar();
++    await renderSidebar();
+     await toggle('Age');
+-    choose('Age', 'greaterThan');
++    await choose('Age', 'greaterThan');
+     expect(condition('Age')).toHaveValue('greaterThan');
+     await toggle('Age');
+     await toggle('Age');
+@@ -190,23 +211,25 @@ describe('sidebar filter sections', () => {
+   });
+ 
+   it('leaving the Filters tab drops an unfinished condition', async () => {
+-    renderSidebar({ sidebar: { columns: true, filters: true, defaultTab: 'filters' } });
++    await renderSidebar({ sidebar: { columns: true, filters: true, defaultTab: 'filters' } });
+     await toggle('Age');
+-    choose('Age', 'greaterThan');
++    await choose('Age', 'greaterThan');
+     fireEvent.click(screen.getByRole('tab', { name: 'Columns' }));
++    await settle();
+     fireEvent.click(screen.getByRole('tab', { name: 'Filters' }));
++    await settle();
+     expect(condition('Age')).toHaveValue('equals');
+   });
+ 
+   it('a section opens when a filter arrives, and then only the user closes it', async () => {
+-    renderSidebar();
+-    setFilters(ageFilter);
++    await renderSidebar();
++    await setFilters(ageFilter);
+     expect(section('Age').open).toBe(true);
+     await toggle('Age');
+-    setFilters([...ageFilter, { id: 'name', value: { kind: 'text', op: 'contains', value: 'b' } }]);
++    await setFilters([...ageFilter, { id: 'name', value: { kind: 'text', op: 'contains', value: 'b' } }]);
+     expect(section('Age').open).toBe(false);
+     expect(section('Name').open).toBe(true);
+-    setFilters([]);
++    await setFilters([]);
+     expect(section('Name').open).toBe(true);
+   });
+ });

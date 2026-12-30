@@ -1,0 +1,14 @@
+diff --git a/react b/angular
+index 5b63408..e80a52b 100644
+--- a/react
++++ b/angular
+@@ -1,6 +1,5 @@
+-import type { ComponentType } from 'react';
++import type { Type } from '@angular/core';
+ import type { EditorKind as CoreEditorKind } from '@gridwise/core';
+-import type { CellEditorProps } from '../../types';
+ 
+-/** A column's editor: a built-in one, or the app's own React component. */
+-export type EditorKind = CoreEditorKind<ComponentType<CellEditorProps>>;
++/** A column's editor: a built-in one, or the app's own Angular component. */
++export type EditorKind = CoreEditorKind<Type<unknown>>;

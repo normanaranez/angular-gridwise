@@ -1,41 +1,18 @@
 diff --git a/react b/angular
-index 4849260..7822c85 100644
+index 4e6c95c..7822c85 100644
 --- a/react
 +++ b/angular
-@@ -1,10 +1,14 @@
+@@ -1,6 +1,6 @@
 -'use client';
 -import { useGridUi } from '../../components/GridContext';
 -import { IconClose } from '../../components/Icons';
--import { isColumnFilterValue, type ColumnFilterValue } from './filterFns';
--import type { GridLocale } from '../i18n/locales/en';
 +import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 +import { injectGridUi } from '../../components/GridContext';
 +import { Icon } from '../../components/Icons';
-+import { dateFilterTexts, dateOpNeedsValue, isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
-+import { splitConditions } from './conditions';
+ import { dateFilterTexts, dateOpNeedsValue, isColumnFilterValue, type ColumnFilterValue, type GridLocale } from '@gridwise/core';
+ import { splitConditions } from './conditions';
  
- export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
-+  if (v.kind !== 'set' && v.more?.length) {
-+    const join = (v.join === 'or' ? t.filterOr : t.filterAnd).toLowerCase();
-+    return splitConditions(v).map((c) => describeFilter(c, t)).reduce((first, second) => t.filterJoined(first, join, second));
-+  }
-   switch (v.kind) {
-     case 'text': {
-       const ops = { contains: t.filterContains, notContains: t.filterNotContains, equals: t.filterEquals, startsWith: t.filterStartsWith, endsWith: t.filterEndsWith, blank: t.filterBlank, notBlank: t.filterNotBlank };
-@@ -19,9 +23,10 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
-       return `${sym[op as keyof typeof sym]} ${v.value ?? ''}`;
-     }
-     case 'date': {
--      const ops = { on: t.filterOn, before: t.filterBefore, after: t.filterAfter, between: t.filterBetween, today: t.filterToday, last7Days: t.filterLast7Days, thisMonth: t.filterThisMonth, blank: t.filterBlank, notBlank: t.filterNotBlank };
-+      const text = dateFilterTexts(t)[v.op];
-       if (v.op === 'between') return `${v.value ?? ''} – ${v.valueTo ?? ''}`;
--      return v.value ? `${ops[v.op].toLowerCase()} ${v.value}` : ops[v.op];
-+      // A preset can still hold the date entered before it was chosen.
-+      return v.value && dateOpNeedsValue(v.op) ? `${text.toLowerCase()} ${v.value}` : text;
-     }
-     case 'set':
-       return v.values.length > 3 ? `${v.values.slice(0, 3).join(', ')} +${v.values.length - 3}` : v.values.join(', ');
-@@ -29,39 +34,53 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
+@@ -34,39 +34,53 @@ export function describeFilter(v: ColumnFilterValue, t: GridLocale): string {
  }
  
  /** One chip per active filter with a remove button, plus "Clear all filters". */

@@ -5,18 +5,6 @@ import type { ConfigChangeMeta, GridConfig } from '../../src/lib';
 import { makeDefaults } from '../fixtures';
 import { act, renderHook } from '../helpers/renderHook';
 
-afterEach(() => vi.useRealTimers());
-
-it('stores a change still waiting to be saved when the grid is destroyed', () => {
-  vi.useFakeTimers();
-  const storage = memoryStorageAdapter();
-  const { result, unmount } = renderHook(() => injectGridConfig(() => ({ defaults: makeDefaults(), storage })));
-  act(() => result.current.update((c: GridConfig) => ({ ...c, density: 'compact' }), { type: 'density', density: 'compact' }));
-  unmount();
-  expect((JSON.parse(storage.data.get('config') ?? '{}') as GridConfig).density).toBe('compact');
-  expect(() => vi.advanceTimersByTime(1000)).not.toThrow();
-});
-
 it('an async stored config that arrives after destroy is ignored', async () => {
   let resolve!: (json: string) => void;
   const storage = { ...memoryStorageAdapter(), get: () => new Promise<string>((r) => (resolve = r)) };

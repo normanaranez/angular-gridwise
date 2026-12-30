@@ -1,0 +1,22 @@
+diff --git a/react b/angular
+index e55ebcd..800525a 100644
+--- a/react
++++ b/angular
+@@ -2,7 +2,7 @@
+  * `types.ts` keeps this package's public types; `@gridwise/core` has its own copy of the framework-free ones its functions
+  * use. They must stay identical: a field added on one side only fails here (at `pnpm typecheck`).
+  */
+-import type { ComponentType } from 'react';
++import type { Type } from '@angular/core';
+ import type * as Core from '@gridwise/core';
+ import type * as Grid from '../../src/lib/types';
+ 
+@@ -33,7 +33,7 @@ const same: {
+   HotkeysOptions: Same<Core.HotkeysOptions, Grid.HotkeysOptions>;
+   GridHotkeyAction: Same<Core.GridHotkeyAction, Grid.GridHotkeyAction>;
+   SidebarOptions: Same<Core.SidebarOptions, Grid.SidebarOptions>;
+-  GridColumnMeta: Same<Core.GridColumnMeta<ComponentType<Grid.CellEditorProps>>, Grid.GridColumnMeta>;
++  GridColumnMeta: Same<Core.GridColumnMeta<Type<unknown>>, Grid.GridColumnMeta>;
+ } = {
+   Align: true,
+   Density: true,

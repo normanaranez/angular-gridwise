@@ -1,0 +1,93 @@
+diff --git a/react b/angular
+index 3f50b66..e55f801 100644
+--- a/react
++++ b/angular
+@@ -1,46 +1,65 @@
+-import { createRef } from 'react';
+-import { act, render } from '@testing-library/react';
+-import { DataGrid, DataGridThemeProvider, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src/lib';
++import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
++import { TestBed } from '@angular/core/testing';
++import { describe, expect, it } from 'vitest';
++import { DataGrid } from '../../src/lib/DataGrid';
++import { DataGridThemeProvider } from '../../src/lib/theme/ThemeProvider';
++import type { DataGridProps, GridColumnDef } from '../../src/lib/types';
+ 
+ interface Item {
+   id: string;
+   name: string;
+ }
+ const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
+-function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
+-  render(
+-    <DataGridThemeProvider density="compact">
+-      <DataGrid<Item> ref={ref} columns={columns} data={[{ id: 'a', name: 'Ada' }]} getRowId={(r) => r.id} height={300} {...props} />
+-    </DataGridThemeProvider>,
+-  );
+-  return ref;
++type InitialConfig = DataGridProps<Item>['initialConfig'];
++
++async function renderGrid(props: { initialConfig?: InitialConfig } = {}) {
++  @Component({
++    imports: [DataGrid, DataGridThemeProvider],
++    changeDetection: ChangeDetectionStrategy.OnPush,
++    template: `
++      <gw-data-grid-theme density="compact">
++        <gw-data-grid [columns]="columns" [data]="data" [getRowId]="getRowId" [height]="300" [initialConfig]="initialConfig" />
++      </gw-data-grid-theme>
++    `,
++  })
++  class Host {
++    readonly columns = columns;
++    readonly data: Item[] = [{ id: 'a', name: 'Ada' }];
++    readonly getRowId = (r: Item) => r.id;
++    readonly initialConfig = props.initialConfig;
++    readonly grid = viewChild.required<DataGrid<Item>>(DataGrid);
++  }
++  const fixture = TestBed.createComponent(Host);
++  await fixture.whenStable();
++  return { ref: { current: fixture.componentInstance.grid() }, settled: () => fixture.whenStable() };
+ }
+ const shown = () => document.querySelector('[data-dg-density]')!.getAttribute('data-dg-density');
+ 
+ describe('density on DataGridThemeProvider', () => {
+-  it('is the density a grid starts with', () => {
+-    const ref = renderGrid();
++  it('is the density a grid starts with', async () => {
++    const { ref } = await renderGrid();
+     expect(shown()).toBe('compact');
+-    expect(ref.current!.getConfig().density).toBe('compact');
++    expect(ref.current.getConfig().density).toBe('compact');
+   });
+ 
+-  it('gives way to the grid’s own initialConfig, which keeps its other settings', () => {
+-    renderGrid({ initialConfig: { density: 'comfortable' } });
++  it('gives way to the grid’s own initialConfig, which keeps its other settings', async () => {
++    await renderGrid({ initialConfig: { density: 'comfortable' } });
+     expect(shown()).toBe('comfortable');
+   });
+ 
+-  it('works beside an initialConfig that says nothing about density', () => {
+-    const ref = renderGrid({ initialConfig: { sorting: [{ id: 'name', desc: true }] } });
++  it('works beside an initialConfig that says nothing about density', async () => {
++    const { ref } = await renderGrid({ initialConfig: { sorting: [{ id: 'name', desc: true }] } });
+     expect(shown()).toBe('compact');
+-    expect(ref.current!.getConfig().sorting).toEqual([{ id: 'name', desc: true }]);
++    expect(ref.current.getConfig().sorting).toEqual([{ id: 'name', desc: true }]);
+   });
+ 
+-  it('gives way to the user’s choice, and is what resetting goes back to', () => {
+-    const ref = renderGrid();
+-    act(() => ref.current!.setConfig({ density: 'standard' }));
++  it('gives way to the user’s choice, and is what resetting goes back to', async () => {
++    const { ref, settled } = await renderGrid();
++    ref.current.setConfig({ density: 'standard' });
++    await settled();
+     expect(shown()).toBe('standard');
+-    act(() => ref.current!.resetConfig());
++    ref.current.resetConfig();
++    await settled();
+     expect(shown()).toBe('compact');
+   });
+ });

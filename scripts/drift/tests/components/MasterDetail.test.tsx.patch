@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index a2772e9..07ae4af 100644
+index 34b524b..e19504f 100644
 --- a/react
 +++ b/angular
 @@ -1,8 +1,11 @@
@@ -18,7 +18,7 @@ index a2772e9..07ae4af 100644
  
  interface Customer {
    id: string;
-@@ -21,14 +24,85 @@ const columns: GridColumnDef<Customer>[] = [
+@@ -21,14 +24,90 @@ const columns: GridColumnDef<Customer>[] = [
    { accessorKey: 'orders', header: 'Orders', meta: { dataType: 'number' } },
  ];
  
@@ -34,11 +34,7 @@ index a2772e9..07ae4af 100644
 +    this.el.remove();
 +  }
 +}
- 
--function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
--  const ref = createRef<DataGridRef<Customer>>();
--  const utils = render(
--    <DataGrid<Customer> ref={ref} columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} {...props} />,
++
 +// Angular: React's `renderDetail` functions are templates with the row as `$implicit`.
 +@Component({
 +  selector: 'gw-test-detail-templates',
@@ -55,6 +51,9 @@ index a2772e9..07ae4af 100644
 +    <ng-template #action><button type="button">Panel action</button></ng-template>
 +    <ng-template #nested>
 +      <gw-data-grid aria-label="Nested" [columns]="columns" [data]="customers" [getRowId]="nestedId" [height]="200" />
++    </ng-template>
++    <ng-template #nestedSameIds>
++      <gw-data-grid aria-label="Nested" [columns]="columns" [data]="customers" [getRowId]="sameId" [height]="200" />
 +    </ng-template>
 +    <ng-template #popup><div><input aria-label="Popup search" gwTestToBody /></div></ng-template>
 +    <ng-template #combo><button type="button" aria-expanded="true" aria-haspopup="listbox">Pick</button></ng-template>
@@ -73,10 +72,12 @@ index a2772e9..07ae4af 100644
 +  readonly columns = columns;
 +  readonly customers = customers;
 +  readonly nestedId = (r: Customer) => `n-${r.id}`;
++  readonly sameId = (r: Customer) => r.id;
 +  readonly detail = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('detail');
 +  readonly form = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('form');
 +  readonly action = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('action');
 +  readonly nested = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nested');
++  readonly nestedSameIds = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nestedSameIds');
 +  readonly popup = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('popup');
 +  readonly combo = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('combo');
 +  readonly note = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('note');
@@ -97,7 +98,11 @@ index a2772e9..07ae4af 100644
 +  ref.changeDetectorRef.detectChanges();
 +  return ref.instance;
 +}
-+
+ 
+-function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
+-  const ref = createRef<DataGridRef<Customer>>();
+-  const utils = render(
+-    <DataGrid<Customer> ref={ref} columns={columns} data={customers} getRowId={(r) => r.id} height={500} renderDetail={detail} {...props} />,
 +async function renderGrid(props: Partial<DataGridProps<Customer>> = {}) {
 +  const ref = { current: null as DataGrid<Customer> | null }; // Angular
 +  const utils = await render<Customer>(
@@ -110,7 +115,7 @@ index a2772e9..07ae4af 100644
  }
  
  const rowEl = (id: string) => document.querySelector<HTMLElement>(`[role="row"][data-row-id="${id}"]`)!;
-@@ -42,52 +116,62 @@ const focusCell = (el: HTMLElement) => {
+@@ -42,52 +121,62 @@ const focusCell = (el: HTMLElement) => {
  const altEnter = () => fireEvent.keyDown(screen.getByRole('grid'), { key: 'Enter', altKey: true });
  
  describe('master-detail', () => {
@@ -183,7 +188,7 @@ index a2772e9..07ae4af 100644
      expect(panelText()).toEqual(['Orders of Cy']);
      expect(onDetailExpandedChange.mock.calls).toEqual([
        [customers[0], false],
-@@ -95,49 +179,62 @@ describe('master-detail', () => {
+@@ -95,49 +184,62 @@ describe('master-detail', () => {
      ]);
  
      act(() => ref.current?.setDetailExpanded('b', true));
@@ -255,7 +260,7 @@ index a2772e9..07ae4af 100644
      expect(panelText()).toEqual(['Orders of Cy']);
      act(() => ref.current?.refresh());
      await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
-@@ -146,25 +243,23 @@ describe('master-detail', () => {
+@@ -146,25 +248,23 @@ describe('master-detail', () => {
  });
  
  describe('detail panel accessibility and keys', () => {
@@ -288,7 +293,7 @@ index a2772e9..07ae4af 100644
      const note = screen.getByRole('textbox', { name: 'Note for Ada' });
      note.focus();
      fireEvent.keyDown(note, { key: 'Escape' });
-@@ -172,8 +267,9 @@ describe('detail panel accessibility and keys', () => {
+@@ -172,8 +272,9 @@ describe('detail panel accessibility and keys', () => {
    });
  
    test('Escape already handled inside the panel stays there', async () => {
@@ -299,7 +304,7 @@ index a2772e9..07ae4af 100644
      const input = screen.getByRole('textbox', { name: 'Handles Escape' });
      input.focus();
      fireEvent.keyDown(input, { key: 'Escape' });
-@@ -182,15 +278,18 @@ describe('detail panel accessibility and keys', () => {
+@@ -182,15 +283,18 @@ describe('detail panel accessibility and keys', () => {
    });
  
    test('keys inside a panel never trigger grid shortcuts', async () => {
@@ -319,7 +324,7 @@ index a2772e9..07ae4af 100644
      expect(screen.queryByRole('dialog')).toBeNull();
      expect(arrow('a')).toHaveAttribute('aria-expanded', 'true');
      expect(note).toHaveFocus();
-@@ -199,14 +298,16 @@ describe('detail panel accessibility and keys', () => {
+@@ -199,14 +303,16 @@ describe('detail panel accessibility and keys', () => {
    test('typing and pasting in a panel input never edits the grid', async () => {
      const onCellsEdit = vi.fn();
      const onCellEdit = vi.fn();
@@ -338,7 +343,7 @@ index a2772e9..07ae4af 100644
      const note = screen.getByRole('textbox', { name: 'Note for Ada' });
      note.focus();
      fireEvent.keyDown(note, { key: 'x' });
-@@ -217,54 +318,54 @@ describe('detail panel accessibility and keys', () => {
+@@ -217,54 +323,54 @@ describe('detail panel accessibility and keys', () => {
      expect(onCellsEdit).not.toHaveBeenCalled();
    });
  
@@ -410,7 +415,7 @@ index a2772e9..07ae4af 100644
      fireEvent.keyDown(nested, { key: 'ArrowDown' });
      await waitFor(() => expect(nested.querySelector('[data-row-id="n-b"] [data-col-id="name"]')).toHaveFocus());
      // The outer grid still has row a focused.
-@@ -273,27 +374,24 @@ describe('panels own their keys', () => {
+@@ -273,27 +379,24 @@ describe('panels own their keys', () => {
  });
  
  describe('review fixes', () => {
@@ -446,7 +451,7 @@ index a2772e9..07ae4af 100644
      const popup = screen.getByRole('textbox', { name: 'Popup search' });
      popup.focus();
      const event = createEvent.keyDown(popup, { key: 'Escape' });
-@@ -303,20 +401,21 @@ describe('review fixes', () => {
+@@ -303,20 +406,21 @@ describe('review fixes', () => {
      expect(popup).toHaveFocus();
    });
  
@@ -473,7 +478,7 @@ index a2772e9..07ae4af 100644
      expect(warn.mock.calls.flat().join(' ')).not.toMatch(/already registered/);
      warn.mockRestore();
    });
-@@ -329,9 +428,10 @@ describe('panels with server data, double-clicks and row editing', () => {
+@@ -329,9 +433,10 @@ describe('panels with server data, double-clicks and row editing', () => {
        if (fail) throw new Error('offline');
        return { rows: customers.map((c) => ({ ...c })), totalCount: 3 };
      });
@@ -485,7 +490,7 @@ index a2772e9..07ae4af 100644
      fail = true;
      act(() => ref.current?.refresh());
      await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
-@@ -343,10 +443,11 @@ describe('panels with server data, double-clicks and row editing', () => {
+@@ -343,10 +448,11 @@ describe('panels with server data, double-clicks and row editing', () => {
      await waitFor(() => expect(panelText()).toEqual(['Orders of Cy']));
    });
  
@@ -499,7 +504,7 @@ index a2772e9..07ae4af 100644
      fireEvent.doubleClick(screen.getByRole('textbox', { name: 'Note' }));
      expect(onRowDoubleClick).not.toHaveBeenCalled();
      fireEvent.doubleClick(cellEl('a', 'name'));
-@@ -355,36 +456,88 @@ describe('panels with server data, double-clicks and row editing', () => {
+@@ -355,41 +461,70 @@ describe('panels with server data, double-clicks and row editing', () => {
  
    test("moving focus from a row edit into that row's panel saves the row edit", async () => {
      const editable: GridColumnDef<Customer>[] = [{ accessorKey: 'name', header: 'Name', meta: { editable: true } }, columns[1]!];
@@ -549,7 +554,7 @@ index a2772e9..07ae4af 100644
 +    // The outer row holds the nested grid's arrows too: take its own expand cell's.
 +    expect(rowEl('a').querySelector('[data-col-id="__expand__"] button')).toHaveAttribute('aria-expanded', 'true');
 +    expect(screen.getByRole('grid', { name: 'Nested' })).toBeInTheDocument();
-+  });
+   });
 +
 +  test('a detail template that throws shows the render error in the panel', async () => {
 +    const { settle } = await renderGrid({ renderDetail: templates().broken() });
@@ -557,7 +562,7 @@ index a2772e9..07ae4af 100644
 +    await settle();
 +    expect(screen.getByRole('region', { name: 'Details for row 2' })).toHaveTextContent('Error');
 +    expect(rowEl('b')).toBeInTheDocument();
-   });
++  });
 +});
 +
 +test('row editing in a grid nested in a panel keeps the row open when moving between its editors', async () => {
@@ -582,6 +587,39 @@ index a2772e9..07ae4af 100644
 +  await new Promise((r) => setTimeout(r, 20));
 +  await settle();
    expect(within(nested).queryByRole('textbox', { name: 'Edit Name' })).not.toBeNull();
+ });
+ 
+-// A nested grid may use the outer grid's row ids (two tables keyed 1, 2, 3).
+ describe('a nested grid with the same row ids', () => {
+   const outer = () => screen.getByRole('grid', { name: 'Data grid' });
+   const outerCell = (id: string) =>
+@@ -398,22 +533,45 @@ describe('a nested grid with the same row ids', () => {
+     )!;
+ 
+   test("never takes the outer grid's focus", async () => {
+-    renderGrid({
+-      renderDetail: () => <DataGrid<Customer> aria-label="Nested" columns={columns} data={customers} getRowId={(r) => r.id} height={200} />,
+-    });
++    const { settle } = await renderGrid({ renderDetail: templates().nestedSameIds() });
+     fireEvent.click(arrow('a')!);
++    await settle();
+     await screen.findByRole('grid', { name: 'Nested' });
+     focusCell(outerCell('a'));
++    await settle();
+     fireEvent.keyDown(outer(), { key: 'ArrowDown' });
+     await waitFor(() => expect(outerCell('b')).toHaveFocus());
+   });
+ });
+ 
+ test("a panel's row number matches its row with pinned rows and pages", async () => {
+-  renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
++  const { settle } = await renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
+   fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+   await waitFor(() => expect(rowEl('c')).not.toBeNull());
+   fireEvent.click(arrow('c')!);
++  await settle();
+   const index = rowEl('c').getAttribute('aria-rowindex');
+   expect(screen.getByRole('region', { name: `Details for row ${index}` })).toBeInTheDocument();
  });
 +
 +// Angular-only (plan Review Focus 3): a paste bubbles from the nested grid to the outer one, which must ignore it.

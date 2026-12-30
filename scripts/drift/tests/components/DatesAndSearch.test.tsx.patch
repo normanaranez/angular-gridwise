@@ -1,0 +1,56 @@
+diff --git a/react b/angular
+index dfcafa6..0af7b23 100644
+--- a/react
++++ b/angular
+@@ -1,8 +1,10 @@
+-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+-import { createRef } from 'react';
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
+ import { afterEach, describe, expect, test } from 'vitest';
+-import { DataGrid, type DataGridProps, type DataGridRef, type GridColumnDef } from '../../src/lib';
++import { renderGrid as render } from '../helpers/renderGrid';
++import type { DataGrid } from '../../src/lib/DataGrid';
++import type { DataGridProps, GridColumnDef } from '../../src/lib/types';
+ 
++// Twin of React's DatesAndSearch.test.tsx.
+ interface Item {
+   id: string;
+   name: string;
+@@ -24,11 +26,17 @@ const columns: GridColumnDef<Item>[] = [
+   { accessorKey: 'score', header: 'Score', meta: { exportValue: (v) => `${String(v)} pts`, valueFormatter: () => 'formatted' } },
+ ];
+ 
++let settle: () => Promise<unknown> = async () => undefined;
+ async function renderGrid(props: Partial<DataGridProps<Item>> = {}) {
+-  const ref = createRef<DataGridRef<Item>>();
+-  await act(async () => void render(<DataGrid<Item> ref={ref} columns={columns} data={data} getRowId={(r) => r.id} height={400} {...props} />));
++  const ref = { current: null as DataGrid<Item> | null };
++  const utils = await render<Item>({ columns, data, getRowId: (r) => r.id, height: 400, ...props }, { ref });
++  settle = () => utils.fixture.whenStable();
+   return { ref };
+ }
++const act = async (fn: () => unknown) => {
++  await fn();
++  await settle();
++};
+ const names = () => [...document.querySelectorAll('[role="gridcell"][data-col-id="name"]')].map((c) => c.textContent?.trim());
+ const copyAll = async (ref: { current: { copySelection: () => Promise<string> } | null }) => {
+   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => undefined } });
+@@ -84,7 +92,7 @@ describe('searches ignore accents', () => {
+     await renderGrid();
+     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Filter Població' })));
+     const box = await screen.findByRole('textbox', { name: /^Població / });
+-    await act(async () => void fireEvent.change(box, { target: { value: 'malaga' } }));
++    await act(async () => void fireEvent.input(box, { target: { value: 'malaga' } }));
+     expect(screen.getByRole('checkbox', { name: /Málaga/ })).toBeInTheDocument();
+     expect(screen.queryByRole('checkbox', { name: /Oslo/ })).toBeNull();
+   });
+@@ -92,7 +100,7 @@ describe('searches ignore accents', () => {
+   test('the column list in the sidebar', async () => {
+     await renderGrid({ initialConfig: { sidebarOpen: true } });
+     const box = await screen.findByRole('searchbox', { name: 'Search columns…' });
+-    await act(async () => void fireEvent.change(box, { target: { value: 'poblacio' } }));
++    await act(async () => void fireEvent.input(box, { target: { value: 'poblacio' } }));
+     const panel = box.closest<HTMLElement>('[role="tabpanel"], section, aside, [role="region"]') ?? box.parentElement!.parentElement!;
+     await waitFor(() => expect(within(panel).queryByText('Hired')).toBeNull());
+     expect(within(panel).getByText('Població')).toBeInTheDocument();

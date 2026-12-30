@@ -1,6 +1,6 @@
 # Feature parity: @gridwise/react → @gridwise/angular
 
-Every public piece of `@gridwise/react` at [`e57b2a9`](https://github.com/normanaranez/react-gridwise/tree/e57b2a9c29baaacce33524c4b828ce6b925d1f27) and its Angular counterpart. The pinned commit is the one in `scripts/core-drift.json`; moving it means re-running this inventory and the drift check. API mapping rules: spec §5.3 (`docs/superpowers/specs/2026-12-17-angular-port-design.md`). Intentional differences: `docs/DECISIONS.md`.
+Every public piece of `@gridwise/react` at [`c33b8fa`](https://github.com/normanaranez/react-gridwise/tree/c33b8faf7ba90ffa414a0ec07c02a350473ca8ee) (4.16.0) and its Angular counterpart. The pinned commit is the one in `scripts/core-drift.json`; moving it means re-running this inventory and the drift check. API mapping rules: spec §5.3 (`docs/superpowers/specs/2026-12-17-angular-port-design.md`). Intentional differences: `docs/DECISIONS.md`.
 
 **Status:** ☐ todo · ◐ in progress · ☑ done + tested · ⚠ needs decision. A row is ☑ only when its Angular twin exists and its tests (same names, same assertions) pass.
 
@@ -25,12 +25,9 @@ Every public piece of `@gridwise/react` at [`e57b2a9`](https://github.com/norman
 
 The pin moved from `ab7d19b` (4.6.1) to `e57b2a9` on 2026-12-26 (the user asked for every missing feature), with the ports of `133280f` (#66, `fitColumns` keeps the scrollbar's room), `d78d309` (#68, `width`) and `e57b2a9` (#70, fit to the true width).
 
-react-gridwise has these commits after `e57b2a9`. None is left to port:
+It moved to `c33b8fa` (4.16.0) on 2026-12-30. Everything React added in between (#72 to #101) was ported as React released it: `@gridwise/core`, column renaming, local dates and accent-free search, the fill series, ready-made languages, the selection summary, two-condition filters, date presets, export options and the fixes of #76, #87, #90, #99 and #100. Nothing is left to port.
 
-- `f01f4a9` chore: version packages (#71)
-- `aed373c` docs: page indexing and framework switcher (#72), ported in #22
-- `c5250f2` docs: Svelte in the framework switcher (#73), ported in #23
-- `2294671` refactor: use `@gridwise/core` (#74), done here in #25
+The counts under "Scope" are those of the first pin.
 
 ## Findings in React
 
@@ -39,11 +36,11 @@ Anything in React that looks like a bug is listed here and asked about, never si
 | Where | What | Status |
 | --- | --- | --- |
 | `src/core/warnOnce.ts` `isDev()` | Reads `globalThis.process?.env.NODE_ENV`. Bundlers replace `process.env.NODE_ENV`, not a `globalThis.process` access, so in browser builds without a `process` global (the Angular CLI, plain Vite) `isDev()` is always true and development warnings (e.g. config.ts's newer-`schemaVersion` warning) log in production | ✅ fixed for every package in `@gridwise/core` 0.1.1 (2026-12-26) |
-| `src/features/detail/DetailRow.tsx` `aria-label` | The panel is named `detailPanel(headerRowCount + index + 1)`, but `Row`'s `aria-rowindex` also counts `pinnedTopRows` and the rows of earlier pages (`pageOffset`). With pinned top rows or on page 2+, "Details for row N" names a different number than the row a screen reader announces | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/ReactFindings.spec.ts` |
-| `src/DataGrid.tsx` `focusCell`, the focus effect, row drag `refocus`; `src/features/rowDrag/useRowDrag.ts` `targetAt` | Rows are found with `scrollRef.querySelector('[data-row-id="…"] …')` / `closest('[data-row-id]')`. A grid nested in a detail panel sits inside the outer scroll element, so when its row ids overlap the outer grid's (two tables with ids 1, 2, 3), the outer grid's keyboard focus, row-drag refocus and pointer drop targets land on the inner grid's rows (ArrowDown from outer row 1 focuses the inner row 2) | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/ReactFindings.spec.ts` |
-| `src/features/rowDrag/useRowDrag.ts` | Turning `rowDrag` off while a row is lifted by keyboard keeps the window key handler: every key is swallowed until Tab, Escape or a click | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/ReactFindings.spec.ts` |
+| `src/features/detail/DetailRow.tsx` `aria-label` | The panel is named `detailPanel(headerRowCount + index + 1)`, but `Row`'s `aria-rowindex` also counts `pinnedTopRows` and the rows of earlier pages (`pageOffset`). With pinned top rows or on page 2+, "Details for row N" names a different number than the row a screen reader announces | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/MasterDetail.spec.ts` |
+| `src/DataGrid.tsx` `focusCell`, the focus effect, row drag `refocus`; `src/features/rowDrag/useRowDrag.ts` `targetAt` | Rows are found with `scrollRef.querySelector('[data-row-id="…"] …')` / `closest('[data-row-id]')`. A grid nested in a detail panel sits inside the outer scroll element, so when its row ids overlap the outer grid's (two tables with ids 1, 2, 3), the outer grid's keyboard focus, row-drag refocus and pointer drop targets land on the inner grid's rows (ArrowDown from outer row 1 focuses the inner row 2) | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/MasterDetail.spec.ts` and `RowDrag.spec.ts` |
+| `src/features/rowDrag/useRowDrag.ts` | Turning `rowDrag` off while a row is lifted by keyboard keeps the window key handler: every key is swallowed until Tab, Escape or a click | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26); `tests/components/RowDrag.spec.ts` |
 | `src/features/dnd/HeaderDndContext.tsx` announcements | A header dropped on the group panel announces `Dropped column X at __group_panel__.`: `getLabel` falls back to the panel's id | ✅ fixed in Angular (approved 2026-12-19) and in the other grids (2026-12-26): `Dropped column X on the group-by panel.`; `tests/components/GroupPanel.spec.ts` |
-| `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way | ✅ fixed in all four grids (approved 2026-12-26): the pending write is flushed on unmount; `injectGridConfig.spec.ts` |
+| `src/features/persistence/useGridConfig.ts` `persist` | The storage write is debounced (300 ms) with react-pacer's default unmount behaviour, which **cancels** a pending call: a layout change made in the last 300 ms before the grid unmounts is never stored. angular-pacer cancels the same way | ✅ fixed in all four grids (approved 2026-12-26): the pending write is flushed on unmount; `useGridConfig.spec.ts` |
 - Docs: `InstallTabs` re-reads `localStorage` on its own change event, so with storage blocked a click on pnpm, yarn or bun snaps back to npm. ✅ fixed in Angular (pre-approved): the event carries the choice; `install-tabs.spec.ts` ("falls back to npm when localStorage throws").
 - Docs: `DocLayout`'s `Toc` reads the page's headings one frame after navigation, before a lazily loaded page has rendered, so pages such as Theming show no table of contents on load. Angular's TOC follows the rendered headings (`PageHeadings`); the visual baselines differ by the TOC's 224 px.
 - Docs: an example card's heading id is its title's slug, so it equals the page's h1 id when they match (Pagination, Filtering, Export, Resizing, Pinning, Alignment); the table of contents entry then scrolls to the top. Kept as React (`LiveExample` + rehype-slug), found in the 5a review.

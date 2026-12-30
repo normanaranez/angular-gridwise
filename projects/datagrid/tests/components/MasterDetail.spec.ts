@@ -53,6 +53,9 @@ class ToBody implements OnInit, OnDestroy {
     <ng-template #nested>
       <gw-data-grid aria-label="Nested" [columns]="columns" [data]="customers" [getRowId]="nestedId" [height]="200" />
     </ng-template>
+    <ng-template #nestedSameIds>
+      <gw-data-grid aria-label="Nested" [columns]="columns" [data]="customers" [getRowId]="sameId" [height]="200" />
+    </ng-template>
     <ng-template #popup><div><input aria-label="Popup search" gwTestToBody /></div></ng-template>
     <ng-template #combo><button type="button" aria-expanded="true" aria-haspopup="listbox">Pick</button></ng-template>
     <ng-template #note><input aria-label="Note" /></ng-template>
@@ -70,10 +73,12 @@ class DetailTemplates {
   readonly columns = columns;
   readonly customers = customers;
   readonly nestedId = (r: Customer) => `n-${r.id}`;
+  readonly sameId = (r: Customer) => r.id;
   readonly detail = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('detail');
   readonly form = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('form');
   readonly action = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('action');
   readonly nested = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nested');
+  readonly nestedSameIds = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('nestedSameIds');
   readonly popup = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('popup');
   readonly combo = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('combo');
   readonly note = viewChild.required<TemplateRef<{ $implicit: GridRow<Customer> }>>('note');
@@ -518,6 +523,35 @@ test('row editing in a grid nested in a panel keeps the row open when moving bet
   await new Promise((r) => setTimeout(r, 20));
   await settle();
   expect(within(nested).queryByRole('textbox', { name: 'Edit Name' })).not.toBeNull();
+});
+
+describe('a nested grid with the same row ids', () => {
+  const outer = () => screen.getByRole('grid', { name: 'Data grid' });
+  const outerCell = (id: string) =>
+    [...outer().querySelectorAll<HTMLElement>(`[data-row-id="${id}"] [role="gridcell"][data-col-id="name"]`)].find(
+      (c) => c.closest('[role="grid"]') === outer(),
+    )!;
+
+  test("never takes the outer grid's focus", async () => {
+    const { settle } = await renderGrid({ renderDetail: templates().nestedSameIds() });
+    fireEvent.click(arrow('a')!);
+    await settle();
+    await screen.findByRole('grid', { name: 'Nested' });
+    focusCell(outerCell('a'));
+    await settle();
+    fireEvent.keyDown(outer(), { key: 'ArrowDown' });
+    await waitFor(() => expect(outerCell('b')).toHaveFocus());
+  });
+});
+
+test("a panel's row number matches its row with pinned rows and pages", async () => {
+  const { settle } = await renderGrid({ pinnedTopRows: [{ id: 'p', name: 'Pinned', orders: 0 }], pagination: true, pageSize: 2 });
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+  await waitFor(() => expect(rowEl('c')).not.toBeNull());
+  fireEvent.click(arrow('c')!);
+  await settle();
+  const index = rowEl('c').getAttribute('aria-rowindex');
+  expect(screen.getByRole('region', { name: `Details for row ${index}` })).toBeInTheDocument();
 });
 
 // Angular-only (plan Review Focus 3): a paste bubbles from the nested grid to the outer one, which must ignore it.

@@ -1,5 +1,5 @@
 diff --git a/react b/angular
-index 1f69c01..49142e3 100644
+index 43490c1..49142e3 100644
 --- a/react
 +++ b/angular
 @@ -1,9 +1,9 @@
@@ -24,73 +24,27 @@ index 1f69c01..49142e3 100644
    type RowData,
    type SortingState,
    type Updater,
-@@ -33,43 +32,53 @@ import {
-   buildTreeFromDefs,
-   getDefaultAlignment,
-   indexColumnDefs,
-+  isRenamable,
-   isSystemColumn,
-   asShape,
-   prepareColumnDefs,
-   type ColumnInfo,
- } from './columns';
- import {
-+  CONFIG_VERSION,
-+  countSelected,
-+  createOverlayStore,
-   getLeafIds,
-   getPinSide,
-   getRootId,
-   indexTree,
-+  normalizeFilter,
-+  isServerGroupOpen,
-+  isServerNode,
-+  mergeBounds,
-+  mergeLocale,
-   moveColumn as moveColumnInTree,
-   orderTree,
-   pinColumn as pinColumnInTree,
-+  sanitizeConfig,
-+  setColumnLabel,
-+  setRowsSelected,
-+  setTreeRowSelected,
-+  stableStringify,
-+  treeCheckState,
-+  valuesEqual,
-+  type ColumnFilterValue,
-   type ColumnNode,
--} from './columnTree';
--import { CONFIG_VERSION, sanitizeConfig, stableStringify, type ConfigDefaults } from '../features/persistence/config';
+@@ -68,18 +67,18 @@ import {
+   type GridLocale,
+   type OverlayEntry,
+ } from '@gridwise/core';
 -import { useGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 -import { useViews, type ViewsApi } from '../features/persistence/views';
 -import { useInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
--import { useRowSelection, countSelected, setRowsSelected, type RowSelectionApi } from '../features/selection/useRowSelection';
-+  type ConfigDefaults,
-+  type GridLocale,
-+  type OverlayEntry,
-+} from '@gridwise/core';
+-import { useRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
 +import { injectGridConfig, type GridConfigApi } from '../features/persistence/useGridConfig';
 +import { injectViews, type ViewsApi } from '../features/persistence/views';
 +import { injectInfiniteRows, type DataQuery, type InfiniteStatus } from '../features/infinite/useInfiniteRows';
 +import { injectRowSelection, type RowSelectionApi } from '../features/selection/useRowSelection';
  import { groupCheckState, groupLeafIds } from '../features/grouping/groupSelection';
 -import { useServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
--import { isServerGroupOpen, isServerNode } from '../features/grouping/serverGroups';
 -import { useWarnOnce } from './warnOnce';
--import { mergeLocale } from '../features/i18n/LocaleProvider';
--import type { GridLocale } from '../features/i18n/locales/en';
--import { isFilterEmpty } from '../features/filter/filterFns';
 -import { useTreeColumns, useTreeModel, type TreeState } from '../features/tree/useTreeData';
--import { setTreeRowSelected, treeCheckState } from '../features/tree/treeData';
 +import { injectServerGroups, type ServerGroupsApi } from '../features/grouping/useServerGroups';
 +import { injectWarnOnce } from './warnOnce';
 +import { injectTreeColumns, injectTreeModel, type TreeState } from '../features/tree/useTreeData';
  import type { GridEditingApi, GridHistory, GridPaginationApi, PaginationState, SelectionState } from '../types';
--import type { ColumnFilterValue } from '../features/filter/filterFns';
--import { createOverlayStore, type OverlayEntry } from '../features/editing/overlay';
 -import { useCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
--import { mergeBounds } from '../features/range/useCellRange';
--import { valuesEqual } from '../features/editing/parse';
 +import { injectCellEditing, type EditingInternal, type RangeContext } from '../features/editing/useCellEditing';
  
 -/** Props only the styled `<DataGrid>` reads: with `useDataGrid` you render (and size, and wire up) your own markup. */
@@ -98,19 +52,7 @@ index 1f69c01..49142e3 100644
  export type DataGridUiProps =
    | 'theme'
    | 'colorMode'
-@@ -82,7 +91,11 @@ export type DataGridUiProps =
-   | 'groupPanelSize'
-   | 'groupPanelHeight'
-   | 'showFooterTotals'
-+  | 'showSelectionSummary'
-   | 'floatingFilters'
-+  | 'filterConditions'
-+  | 'dateFilterPresets'
-+  | 'exportDefaults'
-   | 'checkboxSelection'
-   | 'copyHeaders'
-   | 'hotkeys'
-@@ -103,7 +116,7 @@ export type DataGridUiProps =
+@@ -117,7 +116,7 @@ export type DataGridUiProps =
    | 'detailExpandMode'
    | 'onDetailExpandedChange';
  
@@ -119,19 +61,7 @@ index 1f69c01..49142e3 100644
    /** Display-only columns prepended and pinned to the start (e.g. the checkbox column). */
    systemColumns?: GridColumnDef<TData>[];
  };
-@@ -167,16 +180,21 @@ export interface GridActions {
-   setGrouping: (grouping: string[]) => void;
-   /** Sets the width of the given columns, in pixels. Other columns keep theirs. */
-   setColumnSizes: (sizes: Record<string, number>) => void;
--  /** Resets a column's (or group's) width, visibility, alignment and pinning to the defaults. */
-+  /**
-+   * Gives a column (or column group) another title; `undefined` or an empty one restores the original. Works without
-+   * `columnRenaming`, which is about the grid's own UI. Does nothing for a column that isn't renamable (`meta.renamable`).
-+   */
-+  renameColumn: (id: string, label: string | undefined) => void;
-+  /** Resets a column's (or group's) title, width, visibility, alignment and pinning to the defaults. */
-   resetColumn: (id: string) => void;
-   /** Resets the whole layout, like `ref.resetConfig()`. */
+@@ -192,10 +191,10 @@ export interface GridActions {
    resetColumns: () => void;
  }
  
@@ -144,16 +74,7 @@ index 1f69c01..49142e3 100644
    /**
     * The rows to render, in display order: data rows plus group rows when grouped. Collapsed rows are left out. With
     * `pagination`, only the current page's rows.
-@@ -196,7 +214,7 @@ export interface DataGridInstance<TData extends RowData> {
-   columnIndex: Map<string, ColumnNode>;
-   /** A column's definition details (label, meta, parent group), or undefined for an unknown id. */
-   getColumnInfo: (id: string) => ColumnInfo | undefined;
--  /** A column's plain-text label: `meta.label`, else a string `header`, else the id. */
-+  /** A column's plain-text label: the title the user gave it, else `meta.label`, else a string `header`, else the id. */
-   getLabel: (id: string) => string;
-   /** Loading state and actions for the rows. */
-   data: DataState;
-@@ -227,188 +245,203 @@ export interface DataGridInstance<TData extends RowData> {
+@@ -246,188 +245,203 @@ export interface DataGridInstance<TData extends RowData> {
    views: ViewsApi;
    /** The UI text in use: English merged with the `locale` option. */
    locale: GridLocale;
@@ -488,7 +409,7 @@ index 1f69c01..49142e3 100644
        return {
          status: infinite.status,
          error: infinite.error,
-@@ -426,17 +459,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -445,17 +459,17 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        error: null,
        hasNextPage: false,
        isFetching: false,
@@ -509,7 +430,7 @@ index 1f69c01..49142e3 100644
      columnSizingStart: [],
      deltaOffset: null,
      deltaPercentage: null,
-@@ -444,332 +477,342 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -463,335 +477,342 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      startOffset: null,
      startSize: null,
    });
@@ -585,8 +506,11 @@ index 1f69c01..49142e3 100644
 -  const setFiltersConfig = useCallback(
 -    (updater: Updater<ColumnFiltersState>) => {
 -      const prev = configRef.current.columnFilters;
--      // isFilterEmpty is true for anything that isn't a ColumnFilterValue, so what's left is a FilterItem.
--      const next = functionalUpdate(updater, prev).filter((f): f is FilterItem => !isFilterEmpty(f.value));
+-      // normalizeFilter returns undefined for an unfinished filter and for anything that isn't a ColumnFilterValue.
+-      const next = functionalUpdate(updater, prev).flatMap((f): FilterItem[] => {
+-        const value = normalizeFilter(f.value as ColumnFilterValue);
+-        return value ? [value === f.value ? (f as FilterItem) : { ...f, value }] : [];
+-      });
 -      const changed =
 -        next.find((f) => prev.find((p) => p.id === f.id)?.value !== f.value) ??
 -        prev.find((p) => !next.some((f) => f.id === p.id));
@@ -1115,7 +1039,7 @@ index 1f69c01..49142e3 100644
      const set = new Set(state.mode === 'all' ? state.excludedIds : state.selectedIds);
      const has = (id: string) => (state.mode === 'all' ? !set.has(id) : set.has(id));
      const t = treeStateRef.current;
-@@ -779,12 +822,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -801,12 +822,11 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
      const out: TData[] = [];
      for (const r of leafByIdRef.current.values()) if (has(r.id)) out.push(r.original);
      return out;
@@ -1132,7 +1056,7 @@ index 1f69c01..49142e3 100644
        if (!row) return [];
        // A collapsed group stands for its rows; an open group's rows are in the range themselves.
        if (isGroupRow(row)) return row.getIsExpanded() ? [] : groupRowLeafIds(row);
-@@ -792,90 +834,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -814,90 +834,101 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        return [row.id];
      },
      isSelectable: selectableFn,
@@ -1307,7 +1231,7 @@ index 1f69c01..49142e3 100644
      getRow: getAnyRow,
      getSourceRow: (id) => {
        const t = treeStateRef.current;
-@@ -885,21 +938,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -907,21 +938,21 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
        }
        const server = serverGroupsRef.current;
        if (server) return { row: server.loadedRows().find((r, i) => getRowId(r, i) === id), gone: false };
@@ -1336,7 +1260,7 @@ index 1f69c01..49142e3 100644
        // Same column positions as copy: range indexes without the system columns.
        const ordered = Object.entries(table.getCellSelectionColumnIndexes()).sort((x, y) => x[1] - y[1]);
        const data = ordered.filter(([id]) => !isSystemColumn(id));
-@@ -922,306 +975,370 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
+@@ -944,323 +975,370 @@ export function useDataGrid<TData extends RowData>(options: UseDataGridOptions<T
          columnIds,
          bounds,
          focused: rowIndex >= 0 && columnIndex >= 0 ? { rowIndex, columnIndex } : null,
@@ -1447,7 +1371,14 @@ index 1f69c01..49142e3 100644
 -    for (const [rowId, columnId] of stale) overlay.delete(rowId, columnId);
 -    for (const [rowId, columnId, entry] of rebased) overlay.set(rowId, columnId, entry);
 -  }, [baseData, overlay, getAnyRow]);
--  const getLabel = useCallback((id: string) => columnInfo.get(id)?.label ?? id, [columnInfo]);
+-  const { columnLabels } = config;
+-  const getLabel = useCallback(
+-    (id: string) => {
+-      const info = columnInfo.get(id);
+-      return (isRenamable(info) ? columnLabels?.[id] : undefined) ?? info?.label ?? id;
+-    },
+-    [columnInfo, columnLabels],
+-  );
 +  });
 +  const getLabel = (id: string) => {
 +    const info = columnInfo().get(id);
@@ -1582,6 +1513,16 @@ index 1f69c01..49142e3 100644
 -          { type: 'align', columnId: id, target, from: prev[key], to: align },
 -        );
 -      },
+-      renameColumn: (id, label) => {
+-        const info = columnInfo.get(id);
+-        if (!isRenamable(info)) return;
+-        update((c) => setColumnLabel(c, id, label, info.label), {
+-          type: 'rename',
+-          columnId: id,
+-          from: configRef.current.columnLabels?.[id] ?? info.label,
+-          to: label?.trim() || info.label,
+-        });
+-      },
 -      setVisibility: (ids, visible) => {
 -        const leafIds = ids.flatMap((id) => {
 -          const node = columnIndex.get(id);
@@ -1597,7 +1538,7 @@ index 1f69c01..49142e3 100644
 -      setColumnFilter: (id, value) =>
 -        setFiltersConfig((prev) => {
 -          const rest = prev.filter((f) => f.id !== id);
--          return value === undefined || isFilterEmpty(value) ? rest : [...rest, { id, value }];
+-          return value === undefined ? rest : [...rest, { id, value }];
 -        }),
 -      clearFilters: () => {
 -        update((c) => ({ ...c, columnFilters: [], globalFilter: '' }), { type: 'filter', columnId: null, value: undefined });
@@ -1630,7 +1571,7 @@ index 1f69c01..49142e3 100644
 -              delete alignment[x];
 -            }
 -            return {
--              ...c,
+-              ...ids.reduce((next, x) => setColumnLabel(next, x), c),
 -              columnSizing: sizing,
 -              columnVisibility: visibility,
 -              alignment,
