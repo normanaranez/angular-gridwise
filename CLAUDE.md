@@ -62,11 +62,12 @@ Run from the repo root.
 | `DOCS_BASE=/angular-gridwise/ pnpm prerender` | After `pnpm build` with the same `DOCS_BASE`: puts each page's rendered HTML into its file (`scripts/prerender.mjs`, the deploy runs it; needs Playwright's Chromium, so run it in the Playwright image) |
 | `pnpm size` | Bundle budgets in `.size-limit.json` |
 | `pnpm check:drift` | Copied files still match React at the pinned commit |
+| `pnpm check:twins` | Every React test at the pinned commit has a twin here with the same file name and title. A title that names the framework goes in `titles`, a test that can't be ported in `notPorted` with its reason (`scripts/test-twins.json`) |
 | `pnpm check:pack` | The packed library installs and resolves every entry through its `exports` (after `pnpm build:lib`) |
 | `pnpm test:e2e:docker [spec…]` | Playwright in the same Docker image CI uses. **Use this, not `pnpm test:e2e`**, or visual snapshots differ by font rendering |
 | `pnpm changeset` | Add a changeset for any user-visible change |
 
-The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm check:drift` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
+The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test && pnpm size && pnpm check:drift && pnpm check:twins` all green, plus `pnpm test:e2e:docker` when UI, keyboard, focus, layout or ARIA changed.
 
 ## Testing standards
 

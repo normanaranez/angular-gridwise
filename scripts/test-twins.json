@@ -1,0 +1,8 @@
+{
+  "library": "projects/datagrid",
+  "titles": {
+    "e2e/frameworks.spec.ts > getting started points Vue, Angular, Svelte and Solid users to their docs": "getting started points React, Vue, Svelte and Solid users to their docs",
+    "tests/unit/publicTypes.test.ts > useDataGrid options leave out props only the styled grid reads": "injectDataGrid options leave out props only the styled grid reads"
+  },
+  "notPorted": {}
+}

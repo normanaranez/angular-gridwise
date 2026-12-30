@@ -39,8 +39,12 @@ jobs:
       - run: pnpm check:drift
         env:
           REACT_DIR: react-gridwise
-      # Informational (spec §5.4): Angular's visual baselines against React's, in the job summary. Never fails CI.
       - run: pnpm install --frozen-lockfile
+      # Every React test has a twin with the same file name and title (scripts/test-twins.json).
+      - run: pnpm check:twins
+        env:
+          REACT_DIR: react-gridwise
+      # Informational (spec §5.4): Angular's visual baselines against React's, in the job summary. Never fails CI.
       - run: pnpm report:visual-parity
         continue-on-error: true
         env:
