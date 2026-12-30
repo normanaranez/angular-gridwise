@@ -33,6 +33,8 @@ Or for part of a page, with the element or the attribute form:
 </gw-data-grid-theme>
 ```
 
+All of them also take `density`: the density each grid starts with. A grid's own `initialConfig`, a saved layout and the user's choice win over it.
+
 ## Class names
 
 For one-off changes, the `classNames` input adds classes to parts of the grid (`root`, `toolbar`, `header`, `headerCell`, `row`, `cell` and more).
