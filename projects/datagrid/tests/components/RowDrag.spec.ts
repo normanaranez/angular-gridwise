@@ -1,8 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
+import { ChangeDetectionStrategy, Component, createComponent, EnvironmentInjector, type TemplateRef, viewChild } from '@angular/core'; // Angular
+import { TestBed } from '@angular/core/testing'; // Angular
 import { describe, expect, test, vi } from 'vitest';
 import { act } from '../helpers/renderHook'; // Angular
 import { renderGrid as render } from '../helpers/renderGrid'; // Angular
-import type { DataGridProps, GridColumnDef, RowDropEvent } from '../../src/lib/types'; // Angular
+import { DataGrid } from '../../src/lib/DataGrid'; // Angular
+import type { DataGridProps, GridColumnDef, GridRow, RowDropEvent } from '../../src/lib/types'; // Angular
 
 interface Item {
   id: string;
@@ -316,4 +319,75 @@ describe('row drag with tree data', () => {
     expect(heard.some((t) => t.includes('Ada'))).toBe(false);
     expect(heard).toContain('Docs: inside Bob');
   });
+});
+
+// Angular: React's inline `renderDetail` is a template.
+@Component({
+  selector: 'gw-test-nested-row-drag',
+  imports: [DataGrid],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<ng-template #nested><gw-data-grid aria-label="Nested" [columns]="columns" [data]="items" [getRowId]="id" [height]="200" [rowDrag]="true" /></ng-template>`,
+})
+class NestedRowDrag {
+  readonly columns = columns;
+  readonly items = items;
+  readonly id = (r: Item) => r.id;
+  readonly nested = viewChild.required<TemplateRef<{ $implicit: GridRow<Item> }>>('nested');
+}
+function nestedDetail(): TemplateRef<{ $implicit: GridRow<Item> }> {
+  // Not TestBed.createComponent: that removes the other fixtures' root elements (CLAUDE.md lesson).
+  const ref = createComponent(NestedRowDrag, { environmentInjector: TestBed.inject(EnvironmentInjector) });
+  ref.changeDetectorRef.detectChanges();
+  return ref.instance.nested();
+}
+
+test("a nested grid's row with an outer row's id is no drop target", async () => {
+  const { onRowDrop } = await renderGrid({ renderDetail: nestedDetail() });
+  fireEvent.click(rowEl('b').querySelector('button[aria-label="Expand row"]')!);
+  await settle();
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  const inner = await waitFor(() => {
+    const el = nested.querySelector<HTMLElement>('[role="row"][data-row-id="c"]');
+    expect(el).not.toBeNull();
+    return el!;
+  });
+  inner.getBoundingClientRect = () => rect;
+  const original = document.elementFromPoint;
+  document.elementFromPoint = () => inner;
+  try {
+    fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+    fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
+    await settle();
+    // Angular: no drop mark on the outer row with that id either.
+    expect(document.querySelector('[data-drop]')).toBeNull();
+    fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
+    await settle();
+  } finally {
+    document.elementFromPoint = original;
+  }
+  expect(onRowDrop).not.toHaveBeenCalled();
+});
+
+test("a keyboard drop puts focus on the outer row's grip, not a nested one", async () => {
+  await renderGrid({ renderDetail: nestedDetail() });
+  fireEvent.click(rowEl('a').querySelector('button[aria-label="Expand row"]')!);
+  await settle();
+  const nested = await screen.findByRole('grid', { name: 'Nested' });
+  // The panel of row a comes before row b, so its rows are found first.
+  const grip = [...document.querySelectorAll<HTMLElement>('[data-row-id="b"] [data-dg-drag-handle]')].find((g) => !nested.contains(g))!;
+  act(() => grip.focus());
+  await key(' ');
+  await key('Escape');
+  grip.blur();
+  await waitFor(() => expect(grip).toHaveFocus());
+});
+
+test('turning rowDrag off mid keyboard drag releases the keys', async () => {
+  const { rerender } = await renderGrid();
+  await lift('a');
+  await rerender({ columns, data: items, getRowId: (r) => r.id, height: 400, rowDrag: false });
+  await settle();
+  // Not prevented: the keys reach the page again.
+  expect(fireEvent.keyDown(document.body, { key: 'ArrowDown' })).toBe(true);
+  expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
 });

@@ -1,0 +1,88 @@
+diff --git a/react b/angular
+index 50492f8..ddbfa9d 100644
+--- a/react
++++ b/angular
+@@ -1,13 +1,20 @@
+-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
++import { fireEvent, screen, waitFor, within } from '@testing-library/dom';
+ import { beforeAll, describe, expect, test } from 'vitest';
+-import { DataGrid, ar, de, en, es, fr, ja, type DataGridProps } from '../../src/lib';
++import { ar, de, en, es, fr, ja, type DataGridProps } from '../../src/lib';
+ import * as headless from '../../src/lib/headless';
++import { renderGrid as render } from '../helpers/renderGrid';
+ import { flatColumns, makePeople, type Person } from '../fixtures';
+ 
+-const renderGrid = (props: Partial<DataGridProps<Person>> = {}) => {
+-  const ui = (p: Partial<DataGridProps<Person>>) => <DataGrid<Person> columns={flatColumns} data={makePeople(3)} getRowId={(r) => r.id} height={300} {...p} />;
+-  const utils = render(ui(props));
+-  return { rerender: async (p: Partial<DataGridProps<Person>>) => utils.rerender(ui(p)) };
++const renderGrid = async (props: Partial<DataGridProps<Person>> = {}) => {
++  const all = (p: Partial<DataGridProps<Person>>) => ({ columns: flatColumns, data: makePeople(3), getRowId: (r: Person) => r.id, height: 300, ...p });
++  const utils = await render<Person>(all(props));
++  await utils.fixture.whenStable();
++  return {
++    rerender: async (p: Partial<DataGridProps<Person>>) => {
++      await utils.rerender(all(p));
++      await utils.fixture.whenStable();
++    },
++  };
+ };
+ 
+ beforeAll(() => {
+@@ -27,7 +34,7 @@ beforeAll(() => {
+ 
+ const header = (id: string) => document.querySelector<HTMLElement>(`[role="columnheader"][data-col-id="${id}"]`)!;
+ const press = async (el: Element, key: string) => {
+-  fireEvent.keyDown(el, { key, code: key === ' ' ? 'Space' : key });
++  await fireEvent.keyDown(el, { key, code: key === ' ' ? 'Space' : key });
+ };
+ 
+ describe('ready-made languages', () => {
+@@ -39,7 +46,7 @@ describe('ready-made languages', () => {
+   });
+ 
+   test('one import puts the whole grid in that language', async () => {
+-    renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
++    await renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
+     expect(screen.getByRole('grid', { name: 'Datentabelle' })).toBeInTheDocument();
+     expect(screen.getByText('3 von 3 Zeilen')).toBeInTheDocument();
+     const texts = [...document.querySelectorAll<HTMLElement>('[aria-label], [title], [placeholder]')].flatMap((el) =>
+@@ -50,33 +57,32 @@ describe('ready-made languages', () => {
+   });
+ 
+   test('dragging a column is described and announced in the language', async () => {
+-    renderGrid({ locale: de });
++    await renderGrid({ locale: de });
+     const first = header('firstName');
+     expect(first).toHaveAttribute('aria-roledescription', 'verschiebbare Spaltenüberschrift');
+     await waitFor(() => expect(first).toHaveAccessibleDescription(de.columnDragInstructions));
+     first.focus();
+     await press(first, ' ');
+-    // dnd-kit announces the pick-up and being over itself at once: the second one stays.
+-    await waitFor(() => expect(screen.getByText('Spalte First name ist über First name.')).toBeInTheDocument());
++    await waitFor(() => expect(screen.getByText('Spalte First name aufgenommen.')).toBeInTheDocument());
+     await press(document.activeElement ?? first, 'Escape');
+     await waitFor(() => expect(screen.getByText('Verschieben der Spalte First name abgebrochen.')).toBeInTheDocument());
+   });
+ 
+   test('the sidebar names what its grips do', async () => {
+-    renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
++    await renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
+     const grip = within(screen.getByRole('complementary')).getByRole('button', { name: 'First name verschieben' });
+     expect(grip).toHaveAttribute('aria-roledescription', 'verschiebbar');
+   });
+ 
+   test("long texts leave room for the sidebar's column names", async () => {
+-    renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
++    await renderGrid({ locale: de, initialConfig: { sidebarOpen: true } });
+     const pin = within(screen.getByRole('complementary')).getAllByRole('combobox', { name: /^Fixieren/ })[0]!;
+     expect(pin).toHaveStyle({ maxWidth: '96px' });
+   });
+ 
+   test('changing the language changes the drag instructions too', async () => {
+     const grouped = { showGroupPanel: true, initialConfig: { grouping: ['city'] } };
+-    const { rerender } = renderGrid({ locale: de, ...grouped });
++    const { rerender } = await renderGrid({ locale: de, ...grouped });
+     const chip = () => document.querySelector<HTMLElement>('[data-dg-group-panel] [aria-describedby]')!;
+     await waitFor(() => expect(header('firstName')).toHaveAccessibleDescription(de.columnDragInstructions));
+     await waitFor(() => expect(chip()).toHaveAccessibleDescription(de.groupChipInstructions));

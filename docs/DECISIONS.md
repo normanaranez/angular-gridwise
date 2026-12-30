@@ -3,7 +3,7 @@
 Every dependency choice and every intentional difference from `@gridwise/react`, with the reason. The design is
 [`superpowers/specs/2026-12-17-angular-port-design.md`](superpowers/specs/2026-12-17-angular-port-design.md); this file
 records what was decided or found while building it. The port follows React at the commit pinned in
-`scripts/core-drift.json` (`e57b2a9` since 2026-12-26; the port was built from `ab7d19b`, `@gridwise/react` 4.6.1).
+`scripts/core-drift.json` (`c33b8fa`, `@gridwise/react` 4.16.0, since 2026-12-30; the port was built from `ab7d19b`, `@gridwise/react` 4.6.1).
 
 ## Dependencies
 
@@ -383,4 +383,10 @@ From the approved design for two-condition filters in `core-gridwise` (step 1).
 - **`./headless` exports `isColumnFilterValue`, `isFilterEmpty`, `toDayKey` and `toText` as functions.** They were types only, as in React before its #99.
 - **The provider's `density` is the density a grid starts with.** The grid's own `initialConfig`, a saved layout and the user's choice win. It had no effect before, as in React before its #99.
 - **Already right here:** Space on a focused header leaves the row selection alone, and the "select all" box keeps its mixed mark. React needed fixes for both; `components/HeaderAndSelectAll` pins them.
-- **The React pin stays where it is.** These fixes are recorded as patches in `scripts/drift/`; moving the pin means reviewing everything React changed since.
+- **The React pin moved** the same day, see the next section.
+
+## The React pin moved to 4.16.0 (user, 2026-12-30)
+
+- **The port follows React at `c33b8fa` (4.16.0)**, before that `e57b2a9` (4.7.1). Every change to React's library source between the two was compared with this repo. Its features and fixes had been ported as React released them, so no behaviour was missing.
+- **Every React test has a twin with the same file name and title.** The tests in `ReactFindings.spec.ts` moved to `MasterDetail.spec.ts` and `RowDrag.spec.ts`, where React has them since its #76. Three were missing: a keyboard drop's focus with a nested grid, nothing stored when nothing changed, and the group panel's announcement in the browser.
+- **`core-drift.json` lists no moved files any more:** React has deleted the modules that are in `@gridwise/core`.

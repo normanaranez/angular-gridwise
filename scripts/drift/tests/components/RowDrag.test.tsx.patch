@@ -1,19 +1,22 @@
 diff --git a/react b/angular
-index ced8e89..29905ba 100644
+index 874a703..f680c78 100644
 --- a/react
 +++ b/angular
-@@ -1,6 +1,8 @@
+@@ -1,6 +1,11 @@
 -import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 +import { fireEvent, screen, waitFor } from '@testing-library/dom'; // Angular
++import { ChangeDetectionStrategy, Component, createComponent, EnvironmentInjector, type TemplateRef, viewChild } from '@angular/core'; // Angular
++import { TestBed } from '@angular/core/testing'; // Angular
  import { describe, expect, test, vi } from 'vitest';
 -import { DataGrid, type DataGridProps, type GridColumnDef, type RowDropEvent } from '../../src/lib';
 +import { act } from '../helpers/renderHook'; // Angular
 +import { renderGrid as render } from '../helpers/renderGrid'; // Angular
-+import type { DataGridProps, GridColumnDef, RowDropEvent } from '../../src/lib/types'; // Angular
++import { DataGrid } from '../../src/lib/DataGrid'; // Angular
++import type { DataGridProps, GridColumnDef, GridRow, RowDropEvent } from '../../src/lib/types'; // Angular
  
  interface Item {
    id: string;
-@@ -16,142 +18,153 @@ const items: Item[] = [
+@@ -16,142 +21,153 @@ const items: Item[] = [
  ];
  const columns: GridColumnDef<Item>[] = [{ accessorKey: 'name', header: 'Name' }];
  
@@ -225,7 +228,7 @@ index ced8e89..29905ba 100644
        expect(rowEl('c')).toHaveAttribute('data-drop', 'after');
        fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
      } finally {
-@@ -160,8 +173,8 @@ describe('row drag', () => {
+@@ -160,8 +176,8 @@ describe('row drag', () => {
      expect(dropOf(onRowDrop)).toBe('a after c');
    });
  
@@ -236,7 +239,7 @@ index ced8e89..29905ba 100644
      fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
      fireEvent.mouseUp(document, { clientX: 10, clientY: 20 });
      expect(onRowDrop).not.toHaveBeenCalled();
-@@ -169,17 +182,19 @@ describe('row drag', () => {
+@@ -169,17 +185,19 @@ describe('row drag', () => {
  });
  
  describe('row drag: review fixes', () => {
@@ -259,7 +262,7 @@ index ced8e89..29905ba 100644
        expect(rowEl('c')).not.toHaveAttribute('data-drop');
        fireEvent.mouseUp(document, { clientX: 11, clientY: 136 });
      } finally {
-@@ -188,24 +203,26 @@ describe('row drag: review fixes', () => {
+@@ -188,24 +206,26 @@ describe('row drag: review fixes', () => {
      expect(onRowDrop).not.toHaveBeenCalled();
    });
  
@@ -295,7 +298,7 @@ index ced8e89..29905ba 100644
        const typed = fireEvent.keyDown(input, { key: 'x' });
        expect(typed).toBe(true);
        fireEvent.keyDown(input, { key: 'Enter' });
-@@ -215,35 +232,40 @@ describe('row drag: review fixes', () => {
+@@ -215,35 +235,40 @@ describe('row drag: review fixes', () => {
      }
    });
  
@@ -342,7 +345,7 @@ index ced8e89..29905ba 100644
      } finally {
        document.elementFromPoint = original;
      }
-@@ -251,12 +273,14 @@ describe('row drag preview', () => {
+@@ -251,12 +276,14 @@ describe('row drag preview', () => {
      expect(document.body.style.cursor).toBe('');
    });
  
@@ -359,7 +362,7 @@ index ced8e89..29905ba 100644
      expect(document.querySelector('[data-dg-drag-preview]')).toBeNull();
    });
  });
-@@ -269,23 +293,23 @@ describe('row drag with tree data', () => {
+@@ -269,23 +296,23 @@ describe('row drag with tree data', () => {
    ];
    const treeProps = { data: tree, treeData: { getParentId: (r: Item) => r.parentId ?? null, getLabel: (r: Item) => r.name, defaultExpanded: -1 } } as Partial<DataGridProps<Item>>;
  
@@ -393,3 +396,90 @@ index ced8e89..29905ba 100644
        await waitFor(() => expect(announcer()?.textContent).toMatch(/Docs: /));
        heard.push(announcer()!.textContent!);
      }
+@@ -294,24 +321,47 @@ describe('row drag with tree data', () => {
+   });
+ });
+ 
++// Angular: React's inline `renderDetail` is a template.
++@Component({
++  selector: 'gw-test-nested-row-drag',
++  imports: [DataGrid],
++  changeDetection: ChangeDetectionStrategy.OnPush,
++  template: `<ng-template #nested><gw-data-grid aria-label="Nested" [columns]="columns" [data]="items" [getRowId]="id" [height]="200" [rowDrag]="true" /></ng-template>`,
++})
++class NestedRowDrag {
++  readonly columns = columns;
++  readonly items = items;
++  readonly id = (r: Item) => r.id;
++  readonly nested = viewChild.required<TemplateRef<{ $implicit: GridRow<Item> }>>('nested');
++}
++function nestedDetail(): TemplateRef<{ $implicit: GridRow<Item> }> {
++  // Not TestBed.createComponent: that removes the other fixtures' root elements (CLAUDE.md lesson).
++  const ref = createComponent(NestedRowDrag, { environmentInjector: TestBed.inject(EnvironmentInjector) });
++  ref.changeDetectorRef.detectChanges();
++  return ref.instance.nested();
++}
++
+ test("a nested grid's row with an outer row's id is no drop target", async () => {
+-  const { onRowDrop } = renderGrid({
+-    renderDetail: () => <DataGrid<Item> aria-label="Nested" columns={columns} data={items} getRowId={(r) => r.id} height={200} rowDrag />,
+-  });
++  const { onRowDrop } = await renderGrid({ renderDetail: nestedDetail() });
+   fireEvent.click(rowEl('b').querySelector('button[aria-label="Expand row"]')!);
++  await settle();
+   const nested = await screen.findByRole('grid', { name: 'Nested' });
+   const inner = await waitFor(() => {
+     const el = nested.querySelector<HTMLElement>('[role="row"][data-row-id="c"]');
+     expect(el).not.toBeNull();
+     return el!;
+   });
+-  inner.getBoundingClientRect = () => ({ top: 100, bottom: 140, height: 40, left: 0, right: 300, width: 300, x: 0, y: 100, toJSON: () => ({}) });
++  inner.getBoundingClientRect = () => rect;
+   const original = document.elementFromPoint;
+   document.elementFromPoint = () => inner;
+   try {
+     fireEvent.mouseDown(handleOf('a'), { button: 0, clientX: 10, clientY: 20 });
+     fireEvent.mouseMove(document, { clientX: 10, clientY: 135 });
++    await settle();
++    // Angular: no drop mark on the outer row with that id either.
++    expect(document.querySelector('[data-drop]')).toBeNull();
+     fireEvent.mouseUp(document, { clientX: 10, clientY: 135 });
++    await settle();
+   } finally {
+     document.elementFromPoint = original;
+   }
+@@ -319,23 +369,25 @@ test("a nested grid's row with an outer row's id is no drop target", async () =>
+ });
+ 
+ test("a keyboard drop puts focus on the outer row's grip, not a nested one", async () => {
+-  renderGrid({
+-    renderDetail: () => <DataGrid<Item> aria-label="Nested" columns={columns} data={items} getRowId={(r) => r.id} height={200} rowDrag />,
+-  });
++  await renderGrid({ renderDetail: nestedDetail() });
+   fireEvent.click(rowEl('a').querySelector('button[aria-label="Expand row"]')!);
++  await settle();
+   const nested = await screen.findByRole('grid', { name: 'Nested' });
+   // The panel of row a comes before row b, so its rows are found first.
+   const grip = [...document.querySelectorAll<HTMLElement>('[data-row-id="b"] [data-dg-drag-handle]')].find((g) => !nested.contains(g))!;
+-  grip.focus();
+-  key(' ');
+-  key('Escape');
++  act(() => grip.focus());
++  await key(' ');
++  await key('Escape');
+   grip.blur();
+   await waitFor(() => expect(grip).toHaveFocus());
+ });
+ 
+ test('turning rowDrag off mid keyboard drag releases the keys', async () => {
+-  const { rerender } = renderGrid();
+-  lift('a');
+-  rerender(<DataGrid<Item> columns={columns} data={items} getRowId={(r) => r.id} height={400} />);
++  const { rerender } = await renderGrid();
++  await lift('a');
++  await rerender({ columns, data: items, getRowId: (r) => r.id, height: 400, rowDrag: false });
++  await settle();
++  // Not prevented: the keys reach the page again.
+   expect(fireEvent.keyDown(document.body, { key: 'ArrowDown' })).toBe(true);
++  expect(fireEvent.keyDown(document.body, { key: ' ' })).toBe(true);
+ });
