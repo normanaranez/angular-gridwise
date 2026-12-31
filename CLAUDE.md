@@ -101,6 +101,7 @@ The definition of done: `pnpm lint && pnpm typecheck && pnpm build && pnpm test 
 
 Framework-free lessons carried over from react-gridwise (they apply to the same copied code):
 
+- 2026-12-31: An `effect` that copies grid state into a plain field runs late, so an input event can come first and be undone by it (`GlobalSearch` dropped a letter). Read a `linkedSignal`, which is always current, instead of keeping a copy.
 - TanStack keys groups by `` `${value}` ``, so `null` becomes `"null"`. Normalise in `getGroupingValue`, not in the label.
 - `autoResetExpanded` must stay `false` grid-wide, or new data collapses every opened group.
 - Server group nodes aren't `getIsGrouped()`; always test with `grid.isGroupRow(row)`.

@@ -38,24 +38,21 @@ export class GlobalSearch {
   protected readonly ui = injectGridUi();
   readonly wait = input(250);
   protected readonly inputEl = viewChild<ElementRef<HTMLInputElement>>('input');
-  // Follows the committed search (ref.setSearch, a reset, a view) and the user's typing.
+  // The latest text the user wants: follows the committed search (ref.setSearch, a reset, a view) and the user's
+  // typing. A debounced commit for older text is dropped, so clearing with Escape isn't undone by a commit still
+  // waiting from typing. No copy of it is kept in an effect: that runs late, and dropped a letter typed before it ran.
   protected readonly text = linkedSignal(() => this.ui.grid.config.globalFilter ?? '');
-  // The latest text the user wants; a debounced commit for older text is dropped,
-  // so clearing with Escape isn't undone by a commit still waiting from typing.
-  private latest = '';
 
   private readonly commit = injectDebouncer(
-    (v: string) => {
-      if (v === this.latest) untracked(() => this.ui.grid.actions.setGlobalFilter(v));
-    },
+    (v: string) =>
+      untracked(() => {
+        if (v === this.text()) this.ui.grid.actions.setGlobalFilter(v);
+      }),
     // The wait is read once, like React's first render.
     { wait: untracked(this.wait) },
   );
 
   constructor() {
-    effect(() => {
-      this.latest = this.ui.grid.config.globalFilter ?? '';
-    });
     // The grid's focusSearch shortcut focuses this box.
     effect(() => {
       const el = this.inputEl()?.nativeElement;
@@ -65,7 +62,6 @@ export class GlobalSearch {
   }
 
   protected onInput(v: string): void {
-    this.latest = v;
     this.text.set(v);
     this.commit.maybeExecute(v);
   }
@@ -78,7 +74,6 @@ export class GlobalSearch {
   }
 
   protected clear(): void {
-    this.latest = '';
     this.text.set('');
     // Angular: typing and clearing before a render leaves the binding's last value ('') unchanged, so it would not
     // write the DOM; clear the box itself.

@@ -1437,9 +1437,10 @@ export class DataGrid<TData extends RowData> implements OnInit, DataGridRef<TDat
   protected readonly skeletonRows = Array.from({ length: 8 }, (_, i) => i);
 
   protected readonly isInitialLoading = computed(() => this.grid.data.status === 'loading' && this.grid.rows.length === 0);
+  // Client rows are all here, so count the ones left by search and filters: there `totalCount` is every row.
   protected readonly dataRowCount = computed(() => {
     const grid = this.grid;
-    return grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length));
+    return grid.pagination?.rowCount ?? (grid.tree || grid.serverGroups || !grid.data.isServer ? grid.rows.length : (grid.data.totalCount ?? grid.rows.length));
   });
   protected readonly isEmpty = computed(() => !this.isInitialLoading() && this.grid.rows.length === 0 && this.grid.data.status !== 'error');
   protected readonly hasEditableColumns = computed(() => (this.grid.editing as EditingInternal<TData>).hasEditableColumns);
