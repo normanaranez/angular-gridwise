@@ -1,5 +1,11 @@
 # @gridwise/angular
 
+## 1.10.1
+
+### Patch Changes
+
+- [#56](https://github.com/normanaranez/angular-gridwise/pull/56) [`33187c9`](https://github.com/normanaranez/angular-gridwise/commit/33187c9de32420760bdc8699516303af39ef5695) Thanks [@normanaranez](https://github.com/normanaranez)! - `aria-rowcount` now counts the rows left by a search or filter on client data, instead of all rows. A letter typed in the search box just as the previous search is applied is now searched for too, instead of only showing in the box.
+
 ## 1.10.0
 
 ### Minor Changes
